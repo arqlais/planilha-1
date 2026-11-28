@@ -1358,6 +1358,34 @@ body.v2-chatv.kb nav.bottom{display:none}
 .v2-composer input{flex:1;min-width:0;padding:13px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font-weight:600;font-size:15px}
 .ia-cta{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 16px;padding:14px 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--text);text-align:left}
 .ia-cta .grow{display:grid;gap:2px}.ia-cta small{color:var(--muted);font-weight:600;font-size:12.5px}.ia-cta>.v2i{width:20px;height:20px;opacity:.6}
+/* Biblioteca de exercícios (desenho 2.0) */
+.bib-chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 10px;padding:0 16px 2px;scrollbar-width:none}.bib-chips::-webkit-scrollbar{display:none}
+.bib-chips button{flex:none;padding:8px 13px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font-weight:700;font-size:13px;white-space:nowrap}
+.bib-chips button small{color:var(--muted);font-weight:700;margin-left:2px}
+.bib-chips button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.bib-chips button.on small{color:inherit;opacity:.7}
+.bib-chips.bib-eq{margin-bottom:6px}.bib-chips.bib-eq button{padding:6px 12px;font-size:12.5px}
+.bib-grid{display:grid;gap:8px}
+.bib-row{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px 8px 8px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:var(--text);text-align:left;min-width:0}
+.bib-row .grow{flex:1;min-width:0;display:grid;gap:2px}.bib-row b{font-weight:800;font-size:14.5px;line-height:1.25;overflow-wrap:break-word;hyphens:none}
+.bib-row small{color:var(--muted);font-weight:600;font-size:12px}.bib-row>.v2i{width:18px;height:18px;opacity:.5}
+.bib-th{width:64px;height:46px;border-radius:12px;background:#1A2A5E;--halo:#1A2A5E}
+.bib-none{display:grid;place-items:center;color:var(--muted);background:rgba(255,255,255,.06)}.bib-none .v2i{width:22px;height:22px;opacity:.6}
+.bib-h{overflow-wrap:break-word;line-height:1.2}
+.bib-stage{position:relative;border-radius:26px;background:#1A2A5E;padding:8px;margin-bottom:12px}
+.bib-big{width:100%;aspect-ratio:120/84;height:auto;border-radius:20px;background:transparent;--halo:#1A2A5E}
+div.bib-big.bib-none{gap:8px;align-content:center;background:transparent;aspect-ratio:auto;min-height:150px}div.bib-big.bib-none .v2i{width:40px;height:40px}div.bib-big.bib-none small{font-weight:700}
+.bib-var{display:flex;width:max-content;margin:4px auto 4px;background:rgba(10,19,48,.6)}
+.bib-how{font-weight:700;font-size:15.5px;line-height:1.4;margin:0 2px 4px}
+.bib-steps ol{margin:0;padding:0;list-style:none;counter-reset:bs;display:grid;gap:12px}
+.bib-steps li{counter-increment:bs;display:flex;gap:12px;align-items:flex-start;font-weight:600;line-height:1.4}
+.bib-steps li::before{content:counter(bs);flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:800;font-size:13px}
+.bib-tip{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:14px 16px;border-radius:20px;background:rgba(255,138,104,.12);border:1.5px solid rgba(255,138,104,.35)}
+.bib-tip>.v2i{color:var(--coral);margin-top:1px}.bib-tip .grow{display:grid;gap:2px}.bib-tip small{font-weight:600;font-size:13.5px;line-height:1.4;color:var(--text)}
+.bib-cta{margin-top:16px}
+body.desk .bib-d2 .col>.v2-sec:first-child{margin-top:4px}
+@media (min-width:700px){.bib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.desk .bib-chips{margin:0 auto 10px;padding:0;flex-wrap:wrap;overflow:visible}
+@media (min-width:1024px){body.desk .bib-grid{grid-template-columns:repeat(3,minmax(0,1fr))}body.desk .bib-d2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}body.desk .bib-d2 .bib-grid{grid-template-columns:minmax(0,1fr)}}
 .ia-badge{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);flex:none}.ia-badge .v2i{width:22px;height:22px}
 .ia-hello{display:grid;justify-items:center;gap:6px;text-align:center;margin:0}.ia-hello small{color:var(--muted);font-weight:600}
 .ia-sugs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -2118,7 +2146,7 @@ const VIEWS = [['treino', 'Treino'], ['historico', 'Histórico'], ['evolucao', '
 // O aluno não vê a evolução (o professor mostra no celular dele): só treino, calendário e recados
 const STUDENT_VIEWS = [['treino', 'Treino'], ['historico', 'Calendário'], ['config', 'Configurações']];
 // telas que o aluno abre por dentro de Configurações
-const STUDENT_SUB = ['recados', 'medidas'];
+const STUDENT_SUB = ['recados', 'medidas', 'biblio'];
 // Computador (tela larga), só para o professor: menu lateral com mais áreas
 const DESK_VIEWS = [['treino', 'Meu treino'], ['alunos', 'Alunos'], ['montar', 'Montar treinos'], ['pagamentos', 'Pagamentos'], ['historico', 'Histórico'], ['evolucao', 'Evolução']];
 const deskMq = matchMedia('(min-width: 1024px)');
@@ -2738,6 +2766,7 @@ function render0() {
   document.body.classList.toggle('v2-stu', skinOn());
   document.body.classList.toggle('no-figs', skinOn() && ui.profile === ME); // treino do professor: sem os bonequinhos fazendo o exercício document.body.classList.remove('v2-done');
   if (ui.wkPost) return renderWeekPost();
+  if (ui.view === 'biblio') { if (skinOn()) return renderBiblioV2(); ui.view = 'treino'; }
   if (ui.mPost) return renderMonthPost();
   if (v2Prof()) {
     const R = { painel: renderPainelV2, ajustes: renderAjustesV2, eu: renderMeuPerfilV2, ia: renderIa, ...(desk ? {} : { alunos: renderAlunosV2, perfil: renderPerfilV2 }) }[ui.view];
@@ -2752,6 +2781,7 @@ function render0() {
 deskMq.addEventListener && deskMq.addEventListener('change', () => { if (!document.body.classList.contains('locked')) render(); });
 function go(view) {
   if (ui.studentMode && !STUDENT_VIEWS.some(v => v[0] === view) && !STUDENT_SUB.includes(view)) view = 'treino';
+  if (view === 'biblio' && ui.bib) ui.bib.open = null;
   stopDemo(); ui.demo = false; ui.wkPost = null; ui.mPost = null; ui.view = view === 'perfil' && ui.profile === ME ? 'alunos' : view; saveUi(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
 // ---------- Treino ----------
@@ -3300,6 +3330,216 @@ const HOWTO = {
   pv_leg: 'No leg press, só a ponta dos pés na plataforma: empurre com a ponta dos pés e volte devagar.',
   prancha: 'Corpo reto apoiado nos antebraços: segure parado, sem deixar o quadril cair.',
 };
+// Frases de "Como fazer" que faltavam (desenhos que já existiam sem explicação)
+Object.assign(HOWTO, {
+  flexao: 'Mãos no chão e corpo reto: desça o peito até perto do chão e empurre de volta.',
+  graviton: 'Joelhos na plataforma do graviton: puxe o corpo até o queixo passar da barra e desça devagar.',
+  crucinv: 'Tronco inclinado ou de frente para a máquina: abra os braços para trás, apertando as costas.',
+  encolhimento: 'Em pé, peso nas mãos: suba os ombros em direção às orelhas e desça devagar.',
+  roscacabo: 'De frente para a polia baixa, cotovelos colados: suba as mãos dobrando os cotovelos.',
+  concentrada: 'Sentado, cotovelo apoiado na parte de dentro da coxa: suba o halter dobrando o cotovelo.',
+  infra: 'Deitado, pernas esticadas: suba as pernas juntas sem tirar a lombar do chão e desça devagar.',
+  sumo: 'Pés bem afastados e pontas para fora: agache com a coluna reta e suba apertando o glúteo.',
+  pelvica: 'Costas apoiadas no banco, barra no quadril: suba o quadril até alinhar com o tronco e desça.',
+  ponte: 'Deitado, joelhos dobrados: suba o quadril apertando o glúteo e desça devagar.',
+  abdutora: 'Sentado na abdutora: abra as pernas empurrando as almofadas para fora e feche devagar.',
+  adutora: 'Sentado na adutora: feche as pernas apertando as almofadas e abra devagar.',
+  gluteocabo: 'Apoiado à frente: leve a perna para trás e para cima, apertando o glúteo, e volte devagar.',
+  pantsentado: 'Sentado, almofada em cima dos joelhos: suba os calcanhares o mais alto que der e desça devagar.',
+});
+// ===== Biblioteca de exercícios (desenho Passos Fit 2.0) =====
+// Mesma lista de nomes do Montar (CATALOG), com bonequinho e "como fazer" de cada um. Só leitura: não mexe em treino nem carga.
+// Passo a passo de cada desenho: 3 passos + 1 cuidado
+const BIB_STEPS = {
+  supino: ['Deite no banco reto com os olhos embaixo da barra e os pés firmes no chão.', 'Segure a barra um pouco mais aberto que os ombros e tire do suporte.', 'Desça devagar até perto do meio do peito e empurre para cima soltando o ar.', 'Não tire o quadril do banco e não deixe a barra quicar no peito.'],
+  supinohalter: ['Deite no banco reto com um halter em cada mão.', 'Leve os halteres para o lado do peito, cotovelos um pouco abaixo dos ombros.', 'Empurre para cima até quase esticar os braços e desça devagar.', 'Desça controlando: o halter não pode cair de uma vez.'],
+  supinoinc: ['Ajuste o banco inclinado, mais ou menos 30 graus.', 'Segure a barra um pouco mais aberto que os ombros.', 'Desça até o alto do peito e empurre para cima soltando o ar.', 'Banco muito em pé vira exercício de ombro.'],
+  supinoinchalter: ['Banco inclinado, um halter em cada mão ao lado do peito.', 'Empurre os halteres para cima, aproximando lá no alto.', 'Desça devagar até sentir alongar o peito.', 'Costas e quadril sempre encostados no banco.'],
+  chestpress: ['Ajuste o banco para as alças ficarem na altura do meio do peito.', 'Costas bem apoiadas no encosto, segure as alças.', 'Empurre para a frente soltando o ar e volte devagar.', 'Não trave os cotovelos lá na frente.'],
+  chestpressinc: ['Ajuste o banco para as alças ficarem na altura do alto do peito.', 'Costas apoiadas, segure as alças.', 'Empurre para cima e para a frente e volte devagar.', 'Não tire as costas do encosto.'],
+  crucifixo: ['Deite no banco com um halter em cada mão, braços para cima.', 'Cotovelos levemente dobrados, abra os braços devagar, como num abraço.', 'Desça até sentir alongar o peito e feche em cima do peito.', 'Peso leve: os cotovelos não esticam totalmente.'],
+  crucmaq: ['Sente com as costas no encosto e segure as manoplas.', 'Braços quase esticados, na altura do peito.', 'Feche os braços na frente do peito e abra devagar.', 'O peito faz a força: nada de tranco na volta.'],
+  peck: ['Sente com as costas apoiadas e os braços nas almofadas.', 'Cotovelos na altura dos ombros.', 'Feche os braços na frente do peito e abra devagar até sentir alongar.', 'Movimento lento, sem deixar o peso bater.'],
+  cross: ['Fique no meio do aparelho, um pé à frente, segurando as alças.', 'Cotovelos levemente dobrados, traga as mãos para a frente do corpo em arco.', 'Junte as mãos e volte devagar.', 'O tronco fica parado: só os braços se movem.'],
+  flexao: ['Mãos no chão um pouco mais abertas que os ombros, corpo reto da cabeça aos pés.', 'Desça o peito em direção ao chão dobrando os cotovelos.', 'Empurre o chão e volte, sem deixar o quadril cair.', 'Se estiver difícil, apoie os joelhos no chão.'],
+  puxada: ['Sente e prenda as coxas embaixo do apoio.', 'Segure a barra mais aberto que os ombros.', 'Puxe a barra até a parte de cima do peito e suba devagar até esticar os braços.', 'Não jogue o corpo para trás para ajudar.'],
+  graviton: ['Ajoelhe na plataforma e segure a barra de cima.', 'Quanto mais peso no aparelho, mais ajuda você recebe.', 'Puxe o corpo até o queixo passar da barra e desça devagar.', 'Comece com bastante ajuda e vá diminuindo.'],
+  remadabaixa: ['Sente com os pés na plataforma e os joelhos levemente dobrados.', 'Coluna reta e peito aberto, braços esticados.', 'Puxe o triângulo até a barriga e volte devagar.', 'O tronco quase não se mexe: não balance para trás.'],
+  remada: ['Pés na largura do quadril e joelhos levemente dobrados.', 'Incline o tronco para a frente com a coluna reta.', 'Puxe a barra até o umbigo e desça devagar.', 'Coluna sempre reta, sem arredondar.'],
+  cavalinho: ['Fique com a barra entre as pernas e o tronco inclinado.', 'Coluna reta, segure a pegada com as duas mãos.', 'Puxe até a barriga e desça devagar.', 'Não arredonde as costas.'],
+  cavalinhomaq: ['Apoie o peito no banco da máquina.', 'Segure as alças com os braços esticados.', 'Puxe até o peito levando os cotovelos para trás e solte devagar.', 'O peito não sai do apoio.'],
+  remadamaq: ['Peito encostado no apoio da frente.', 'Segure as pegadas com os braços esticados.', 'Puxe levando os cotovelos para trás e volte devagar.', 'Junte as escápulas no fim do movimento, sem tirar o peito do apoio.'],
+  serrote: ['Apoie a mão e o joelho do mesmo lado no banco.', 'Com a outra mão, segure o halter com o braço esticado.', 'Puxe o halter até a cintura e desça devagar. Depois troque o lado.', 'Costas retas, sem girar o tronco.'],
+  terra: ['Barra no chão, perto da canela, pés na largura do quadril.', 'Desça com a coluna reta e segure a barra.', 'Suba esticando pernas e quadril juntos, com a barra rente ao corpo.', 'Nunca arredonde a lombar.'],
+  stiff: ['Em pé, barra ou halteres na frente das coxas.', 'Joelhos quase esticados, leve o quadril para trás.', 'Desça o peso rente às pernas até sentir alongar atrás da coxa e suba.', 'Costas sempre retas.'],
+  desenv: ['Sente com as costas apoiadas.', 'Comece com os halteres na altura das orelhas.', 'Empurre para cima até quase esticar os braços e desça devagar.', 'Não arqueie a lombar.'],
+  desenvmaq: ['Ajuste o banco para as alças ficarem na altura dos ombros.', 'Costas apoiadas, segure as alças.', 'Empurre para cima e desça devagar.', 'Não arqueie a lombar.'],
+  lateral: ['Em pé, um halter em cada mão ao lado do corpo.', 'Cotovelos levemente dobrados.', 'Suba os braços pelos lados até a altura dos ombros e desça devagar.', 'Não suba acima dos ombros nem balance o corpo.'],
+  lateralmaq: ['Sente com os braços nas almofadas.', 'Costas apoiadas e peito aberto.', 'Suba os cotovelos pelos lados até a altura dos ombros e desça devagar.', 'Sem tranco: o ombro faz a força.'],
+  elevfrontal: ['Em pé, peso na frente das coxas.', 'Braços quase esticados.', 'Suba pela frente até a altura dos ombros e desça devagar.', 'Não balance o tronco para ajudar.'],
+  crucinv: ['Tronco inclinado para a frente, ou peito apoiado na máquina.', 'Braços na frente do corpo, cotovelos levemente dobrados.', 'Abra os braços para trás apertando as costas e volte devagar.', 'Peso leve: quem trabalha é a parte de trás do ombro.'],
+  encolhimento: ['Em pé, peso nas mãos ao lado ou na frente do corpo.', 'Braços esticados e relaxados.', 'Suba os ombros em direção às orelhas, segure 1 segundo e desça.', 'Não gire os ombros: só sobe e desce.'],
+  rosca: ['Em pé, segure o peso com as palmas para a frente.', 'Cotovelos colados no corpo.', 'Dobre os braços até perto do peito e desça devagar até esticar.', 'Não balance o tronco: os cotovelos não saem do lugar.'],
+  martelo: ['Em pé, um halter em cada mão, palmas viradas uma para a outra.', 'Cotovelos colados no corpo.', 'Suba os halteres dobrando só os cotovelos e desça devagar.', 'Ombros parados, sem balançar o corpo.'],
+  scott: ['Apoie a parte de trás dos braços na almofada.', 'Segure a barra com as palmas para cima.', 'Dobre os braços trazendo a barra para perto do rosto e desça devagar.', 'Não tire os braços da almofada.'],
+  roscacabo: ['De frente para a polia baixa, segure a barra ou a alça.', 'Cotovelos colados no corpo.', 'Suba as mãos dobrando os cotovelos e desça devagar.', 'Não incline o corpo para trás.'],
+  concentrada: ['Sente no banco com as pernas afastadas.', 'Apoie o cotovelo na parte de dentro da coxa, halter na mão.', 'Suba o halter dobrando o cotovelo e desça devagar. Depois troque o lado.', 'O braço fica parado na coxa.'],
+  triceps: ['De frente para a polia, segure a barra com as palmas para baixo.', 'Cotovelos colados no corpo.', 'Empurre para baixo até esticar os braços e volte até a altura do peito.', 'Só o antebraço se move.'],
+  tricorda: ['De frente para a polia, segure a corda.', 'Cotovelos colados no corpo.', 'Estique os braços para baixo, abrindo a corda no final, e volte devagar.', 'Os cotovelos não saem do lugar.'],
+  tricoice: ['Tronco inclinado, cotovelo colado no corpo.', 'Braço dobrado, peso na mão.', 'Estique o braço para trás e volte devagar.', 'O cotovelo fica parado: só o antebraço se move.'],
+  testa: ['Deite no banco segurando a barra com os braços para cima.', 'Cotovelos apontando para o teto.', 'Dobre só os cotovelos levando a barra até a testa e estique de volta.', 'Os cotovelos não abrem para os lados.'],
+  frances: ['Sentado ou em pé, peso atrás da cabeça.', 'Cotovelos apontando para a frente, perto da cabeça.', 'Estique os braços para cima e desça devagar atrás da cabeça.', 'Barriga firme para não arquear a lombar.'],
+  mergulho: ['Sente na beira do banco e apoie as mãos ao lado do quadril.', 'Tire o quadril do banco, pernas à frente.', 'Desça dobrando os cotovelos e suba esticando.', 'Cotovelos apontando para trás, não para os lados.'],
+  agacha: ['Pés na largura dos ombros, peso apoiado nas costas ou na frente do peito.', 'Desça como se fosse sentar numa cadeira, coluna reta.', 'Vá até a coxa ficar paralela ao chão e suba empurrando o chão.', 'Joelhos na direção dos pés e calcanhar sempre no chão.'],
+  smith: ['Barra do Smith apoiada nas costas, pés um pouco à frente do corpo.', 'Destrave a barra girando o punho.', 'Agache como se fosse sentar e suba. No fim, trave a barra no gancho.', 'Bom para começar: a barra corre no trilho.'],
+  legpress: ['Sente com as costas e o quadril bem encostados.', 'Pés na plataforma na largura dos ombros. Destrave.', 'Desça dobrando os joelhos até 90 graus e empurre de volta.', 'O quadril não sai do banco e o joelho não trava no fim.'],
+  hack: ['Costas e ombros encostados no apoio.', 'Pés na plataforma na largura dos ombros. Destrave.', 'Desça até os joelhos dobrarem 90 graus e suba empurrando com os pés inteiros.', 'Joelhos acompanham a direção dos pés.'],
+  extensora: ['Sente com as costas apoiadas e o rolo na frente do tornozelo.', 'Segure nas alças ao lado do banco.', 'Estique as pernas até ficarem retas e desça devagar.', 'Sem tranco na subida nem na descida.'],
+  cadflexora: ['Sente com as costas apoiadas e o rolo atrás do tornozelo.', 'Prenda as coxas com o apoio de cima.', 'Puxe o rolo para baixo dobrando os joelhos e volte devagar.', 'Não tire o quadril do banco.'],
+  flexora: ['Deite de bruços com o rolo atrás do tornozelo.', 'Segure nas alças da frente.', 'Dobre os joelhos trazendo o rolo em direção ao bumbum e volte devagar.', 'O quadril fica colado no banco.'],
+  afundo: ['Dê um passo largo, um pé à frente e outro atrás.', 'Tronco reto, peso no pé da frente.', 'Desça até o joelho de trás quase tocar o chão e suba. Depois troque a perna.', 'O joelho da frente não passa muito da ponta do pé.'],
+  sumo: ['Pés bem afastados, pontas viradas para fora.', 'Segure o peso na frente do corpo, coluna reta.', 'Agache com os joelhos abrindo para fora e suba apertando o glúteo.', 'Joelhos na direção das pontas dos pés.'],
+  pelvica: ['Sente no chão com as costas apoiadas na beira do banco.', 'Barra em cima do quadril, joelhos dobrados e pés no chão.', 'Suba o quadril até alinhar com o tronco, aperte o glúteo e desça.', 'Olhe para a frente e não arqueie a lombar no alto.'],
+  ponte: ['Deite de barriga para cima, joelhos dobrados e pés no chão.', 'Braços ao lado do corpo.', 'Suba o quadril apertando o glúteo, segure 1 segundo e desça.', 'A força vem do glúteo, não da lombar.'],
+  abdutora: ['Sente com as costas apoiadas e as almofadas por fora dos joelhos.', 'Segure nas alças do banco.', 'Abra as pernas o máximo que conseguir e feche devagar.', 'Não deixe o peso bater na volta.'],
+  adutora: ['Sente com as costas apoiadas e as almofadas por dentro dos joelhos.', 'Comece com as pernas abertas.', 'Feche as pernas apertando as almofadas e abra devagar.', 'Abra só até onde for confortável.'],
+  gluteocabo: ['Apoie as mãos à frente (na máquina, no banco ou no chão).', 'Prenda a perna na polia, na máquina ou na caneleira.', 'Leve a perna para trás e para cima, apertando o glúteo, e volte devagar. Depois troque.', 'Não arqueie a lombar para subir mais.'],
+  pant: ['Fique com a ponta dos pés no degrau e o calcanhar para fora.', 'Joelhos esticados, mas sem travar.', 'Suba na ponta dos pés o mais alto que der e desça até alongar bem.', 'Movimento completo vale mais que peso alto.'],
+  pantsentado: ['Sente com a almofada em cima dos joelhos.', 'Ponta dos pés na plataforma.', 'Suba os calcanhares o mais alto que der e desça devagar.', 'Segure 1 segundo lá em cima.'],
+  pv_empe: ['Em pé no degrau, halteres nas mãos, calcanhar para fora.', 'Joelhos esticados, sem travar.', 'Suba na ponta dos pés o mais alto que der e desça devagar.', 'Movimento completo vale mais que peso alto.'],
+  pv_maq: ['Encaixe os ombros nas almofadas da máquina.', 'Ponta dos pés no degrau, calcanhar para fora.', 'Suba na ponta dos pés o mais alto que der e desça devagar.', 'Segure 1 segundo lá em cima.'],
+  pv_smith: ['Barra do Smith nas costas, ponta dos pés no degrau.', 'Destrave a barra.', 'Suba na ponta dos pés e desça devagar. No fim, trave a barra.', 'Joelhos esticados, sem travar.'],
+  pv_uni: ['Fique em um pé só no degrau, mão apoiada para equilíbrio.', 'Halter na outra mão, se tiver.', 'Suba na ponta do pé e desça devagar. Depois troque a perna.', 'Desça até alongar bem a panturrilha.'],
+  pv_leg: ['Sente no leg press e apoie só a ponta dos pés na plataforma.', 'Pernas quase esticadas, sem travar o joelho.', 'Empurre com a ponta dos pés e volte devagar.', 'Não destrave a máquina para este exercício.'],
+  abdo: ['Deite de barriga para cima, joelhos dobrados.', 'Mãos atrás da cabeça ou cruzadas no peito.', 'Suba o tronco tirando os ombros do chão, soltando o ar, e desça devagar.', 'Não puxe o pescoço com as mãos.'],
+  infra: ['Deite de barriga para cima, mãos ao lado do corpo.', 'Pernas esticadas e juntas.', 'Suba as pernas sem tirar a lombar do chão e desça devagar.', 'Se doer a lombar, dobre um pouco os joelhos.'],
+  obliq: ['Deite de barriga para cima, joelhos dobrados.', 'Mãos atrás da cabeça.', 'Suba girando o tronco, levando o cotovelo na direção do joelho do outro lado. Alterne.', 'Não puxe o pescoço.'],
+  abdbici: ['Deite de barriga para cima, mãos atrás da cabeça.', 'Tire os pés do chão.', 'Leve um joelho ao peito e estique a outra perna, girando o tronco. Alterne os lados.', 'Movimento lento e controlado.'],
+  abdmaq: ['Sente na máquina e segure as alças perto dos ombros.', 'Costas apoiadas.', 'Dobre o tronco para a frente contraindo o abdômen e volte devagar.', 'A força vem da barriga, não dos braços.'],
+  abdpolia: ['Ajoelhe de frente para a polia alta, corda atrás da cabeça.', 'Quadril parado.', 'Dobre o tronco para baixo contraindo o abdômen e volte devagar.', 'Quem dobra é o tronco, não o quadril.'],
+  prancha: ['Apoie os antebraços no chão, cotovelos embaixo dos ombros.', 'Corpo reto da cabeça aos pés, barriga firme.', 'Segure parado pelo tempo combinado, respirando normal.', 'Não deixe o quadril cair nem subir demais.'],
+};
+// Nome do catálogo com desenho diferente do que o nome sugere: aqui fica o desenho certo ('' = ainda sem desenho)
+const BIB_FIX = {
+  'supino reto no smith': 'supino', 'remada no smith': 'remada', 'desenvolvimento no smith': 'desenv', 'afundo no smith': 'afundo', 'agachamento bulgaro no smith': 'afundo', 'stiff no smith': 'stiff', 'panturrilha no smith': 'pv_smith',
+  'crossover unilateral': 'cross', 'puxada unilateral na polia': 'puxada', 'desenvolvimento unilateral com halter': 'desenv', 'elevacao lateral unilateral na polia': 'lateral', 'rosca unilateral na polia': 'roscacabo',
+  'leg press unilateral': 'legpress', 'cadeira extensora unilateral': 'extensora', 'mesa flexora unilateral': 'flexora', 'panturrilha unilateral com halter': 'pv_uni',
+  'squeeze press com halteres': 'supinohalter', 'jm press': 'testa', 'triceps frances unilateral': 'frances', 'remada na polia com corda': 'remadabaixa', 'levantamento terra romeno': 'stiff', 'terra romeno com halteres': 'stiff',
+  'barra fixa': 'graviton', 'barra fixa supinada': 'graviton', 'barra fixa com elastico': 'graviton', 'elevacao de joelhos na paralela': 'infra', 'abdominal tesoura': 'infra', 'avanco caminhando': 'afundo',
+  'panturrilha no leg press': 'pv_leg', 'panturrilha na maquina em pe': 'pv_maq', 'panturrilha no hack': 'pv_maq', 'panturrilha em pe': 'pv_empe', 'panturrilha no degrau': 'pv_empe',
+  'pullover com halter': '', 'pullover na polia': '', 'svend press': '', 'flexao lateral com halter': '', 'flexao nordica': '', 'mergulho nas paralelas (peito)': '', 'mergulho nas paralelas': '', 'mergulho na maquina': '',
+  'remada alta na polia': '', 'remada alta': '', 'remada alta com halteres': '', 'remada invertida': '', 'hiperextensao lombar': '', 'banco lombar': '', 'superman': '', 'good morning': '', 'good morning no smith': '',
+  'face pull': '', 'rotacao externa na polia': '', 'rotacao externa com halter': '', 'rosca de punho': '', 'rosca de punho inversa': '', 'rolo de punho': '',
+  'abducao de quadril na polia': '', 'abducao deitado com caneleira': '', 'aducao na polia': '', 'ostra com elastico': '', 'frog pump': '',
+  'dead bug': '', 'perdigueiro': '', 'escalador (mountain climber)': '', 'roda abdominal': '', 'pallof press': '', 'lenhador na polia': '', 'hollow hold': '', 'abdominal russo (giro)': '',
+  'agachamento na parede (isometria)': '', 'sissy squat': '', 'subida no banco (step up)': '', 'agachamento pistola': '', 'passada lateral com elastico': '', 'caminhada lateral com elastico': '',
+  'flexora em pe': '', 'flexora com bola': '', 'pull through na polia': '', 'kettlebell swing': '', 'tibial anterior': '', 'panturrilha burrinho': '',
+};
+// "Como fazer" próprio do nome (frase + 3 passos + cuidado), para os que não têm desenho ou pedem explicação diferente
+const BIB_NAME = {
+  'barra fixa': ['Pendurado na barra: puxe o corpo até o queixo passar da barra e desça devagar.', 'Segure a barra com as palmas para a frente, um pouco mais aberto que os ombros.', 'Pendure com os braços esticados.', 'Puxe o corpo até o queixo passar da barra e desça devagar.', 'Sem balançar as pernas para subir.'],
+  'barra fixa supinada': ['Palmas viradas para você: puxe o corpo até o queixo passar da barra.', 'Segure a barra com as palmas viradas para você, na largura dos ombros.', 'Pendure com os braços esticados.', 'Puxe até o queixo passar da barra e desça devagar.', 'Sem balançar as pernas para subir.'],
+  'barra fixa com elastico': ['Com o elástico ajudando: puxe o corpo até o queixo passar da barra.', 'Prenda o elástico na barra e apoie o pé ou o joelho nele.', 'Segure a barra um pouco mais aberto que os ombros.', 'Puxe até o queixo passar da barra e desça devagar.', 'Elástico mais grosso dá mais ajuda.'],
+  'pullover com halter': ['Deitado, halter seguro com as duas mãos: leve para trás da cabeça e volte em cima do peito.', 'Deite no banco e segure um halter com as duas mãos acima do peito.', 'Cotovelos levemente dobrados, leve o halter para trás da cabeça.', 'Volte em arco até em cima do peito.', 'Não desça além do confortável para o ombro.'],
+  'pullover na polia': ['De frente para a polia alta: puxe a barra em arco até as coxas, braços quase esticados.', 'De frente para a polia alta, segure a barra ou a corda.', 'Braços quase esticados, tronco levemente inclinado.', 'Puxe em arco até as coxas e volte devagar.', 'Os cotovelos quase não dobram.'],
+  'svend press': ['Aperte uma anilha entre as mãos na frente do peito e estique os braços para a frente.', 'Em pé, segure uma anilha entre as palmas na frente do peito.', 'Aperte as mãos uma contra a outra.', 'Estique os braços para a frente e volte, sem parar de apertar.', 'Quem trabalha é o aperto: anilha leve.'],
+  'flexao lateral com halter': ['Em pé, halter numa mão: incline o tronco para o lado do peso e volte.', 'Em pé, halter numa mão ao lado do corpo.', 'A outra mão na cintura ou atrás da cabeça.', 'Incline o tronco para o lado do halter e volte. Depois troque o lado.', 'Só inclina para o lado, sem ir para a frente.'],
+  'flexao nordica': ['Ajoelhado, pés presos: desça o corpo para a frente bem devagar, segurando com a parte de trás da coxa.', 'Ajoelhe com os pés presos (por alguém ou num apoio).', 'Corpo reto dos joelhos à cabeça.', 'Desça para a frente o mais devagar possível e use as mãos para voltar.', 'Exercício avançado: comece descendo só um pouco.'],
+  'mergulho nas paralelas (peito)': ['Nas paralelas, tronco inclinado para a frente: desça dobrando os cotovelos e suba.', 'Segure nas paralelas com os braços esticados.', 'Incline o tronco um pouco para a frente.', 'Desça dobrando os cotovelos e suba empurrando.', 'Desça só até onde o ombro ficar confortável.'],
+  'mergulho nas paralelas': ['Nas paralelas, tronco reto: desça dobrando os cotovelos e suba esticando.', 'Segure nas paralelas com os braços esticados.', 'Tronco reto e cotovelos apontando para trás.', 'Desça dobrando os cotovelos e suba esticando.', 'Desça só até onde o ombro ficar confortável.'],
+  'mergulho na maquina': ['Sentado na máquina: empurre as alças para baixo até esticar os braços.', 'Sente e segure as alças ao lado do corpo.', 'Cotovelos apontando para trás.', 'Empurre para baixo até esticar os braços e volte devagar.', 'Não levante os ombros.'],
+  'remada alta': ['Em pé, barra na frente das coxas: puxe até o peito levando os cotovelos para cima.', 'Em pé, segure a barra com as mãos perto.', 'Barra na frente das coxas.', 'Puxe até a altura do peito, cotovelos subindo, e desça devagar.', 'Os cotovelos não passam da altura dos ombros.'],
+  'remada alta com halteres': ['Em pé, halteres na frente das coxas: puxe até o peito levando os cotovelos para cima.', 'Em pé, um halter em cada mão na frente das coxas.', 'Halteres perto do corpo.', 'Puxe até a altura do peito, cotovelos subindo, e desça devagar.', 'Os cotovelos não passam da altura dos ombros.'],
+  'remada alta na polia': ['De frente para a polia baixa: puxe a barra até o peito levando os cotovelos para cima.', 'De frente para a polia baixa, segure a barra.', 'Barra perto do corpo.', 'Puxe até a altura do peito, cotovelos subindo, e desça devagar.', 'Os cotovelos não passam da altura dos ombros.'],
+  'remada invertida': ['Deitado embaixo de uma barra baixa: puxe o peito até a barra com o corpo reto.', 'Deite embaixo de uma barra baixa (Smith ou suporte) e segure-a.', 'Corpo reto, calcanhar no chão.', 'Puxe o peito até a barra e desça devagar.', 'Pés mais perto do corpo deixam mais fácil.'],
+  'hiperextensao lombar': ['No banco romano: desça o tronco com as costas retas e suba até alinhar com as pernas.', 'Encaixe o quadril no apoio e prenda os pés.', 'Braços cruzados no peito.', 'Desça o tronco e suba até alinhar com as pernas.', 'Não suba além da linha do corpo.'],
+  'banco lombar': ['No banco lombar: desça o tronco com as costas retas e suba até alinhar com as pernas.', 'Encaixe o quadril no apoio e prenda os pés.', 'Braços cruzados no peito.', 'Desça o tronco e suba até alinhar com as pernas.', 'Não suba além da linha do corpo.'],
+  'superman': ['Deitado de bruços: tire braços e pernas do chão ao mesmo tempo e desça devagar.', 'Deite de bruços com os braços esticados à frente.', 'Olhe para o chão.', 'Tire braços e pernas do chão, segure 1 segundo e desça.', 'Suba pouco: não precisa forçar a lombar.'],
+  'good morning': ['Barra nas costas, joelhos levemente dobrados: incline o tronco à frente com as costas retas e volte.', 'Barra apoiada nas costas, pés na largura do quadril.', 'Joelhos levemente dobrados.', 'Leve o quadril para trás inclinando o tronco e volte.', 'Costas sempre retas, peso leve.'],
+  'good morning no smith': ['Barra do Smith nas costas: incline o tronco à frente com as costas retas e volte.', 'Barra do Smith nas costas, pés na largura do quadril.', 'Joelhos levemente dobrados. Destrave a barra.', 'Leve o quadril para trás inclinando o tronco e volte.', 'Costas sempre retas, peso leve.'],
+  'face pull': ['Na polia alta com corda: puxe em direção ao rosto, abrindo os cotovelos.', 'Polia na altura do rosto, segure a corda.', 'Dê um passo para trás, braços esticados.', 'Puxe a corda em direção ao rosto abrindo os cotovelos e volte.', 'Peso leve, movimento controlado.'],
+  'rotacao externa na polia': ['Cotovelo colado no corpo: gire o antebraço para fora, puxando a alça da polia.', 'De lado para a polia, na altura da cintura.', 'Cotovelo dobrado a 90 graus e colado no corpo.', 'Gire o antebraço para fora e volte devagar. Depois troque o lado.', 'Peso bem leve: é para proteger o ombro.'],
+  'rotacao externa com halter': ['Deitado de lado, cotovelo colado no corpo: gire o antebraço para cima.', 'Deite de lado, halter na mão de cima.', 'Cotovelo dobrado a 90 graus e colado no corpo.', 'Gire o antebraço para cima e desça devagar. Depois troque o lado.', 'Peso bem leve: é para proteger o ombro.'],
+  'rosca de punho': ['Antebraço apoiado, palma para cima: suba e desça só o punho.', 'Sente e apoie o antebraço na coxa ou no banco, palma para cima.', 'Só a mão fica para fora.', 'Suba e desça o punho devagar.', 'O antebraço não sai do apoio.'],
+  'rosca de punho inversa': ['Antebraço apoiado, palma para baixo: suba e desça só o punho.', 'Sente e apoie o antebraço na coxa ou no banco, palma para baixo.', 'Só a mão fica para fora.', 'Suba e desça o punho devagar.', 'Peso leve.'],
+  'rolo de punho': ['Braços esticados à frente: gire o rolo para enrolar a corda com o peso e desenrole devagar.', 'Segure o rolo com os braços esticados à frente.', 'A corda com o peso fica pendurada.', 'Gire os punhos para enrolar a corda e depois desenrole devagar.', 'Os braços ficam parados.'],
+  'abducao de quadril na polia': ['De lado para a polia baixa: leve a perna de fora para o lado e volte devagar.', 'Prenda a caneleira da polia no tornozelo de fora.', 'Segure no aparelho para ter equilíbrio.', 'Leve a perna para o lado e volte devagar. Depois troque.', 'Tronco reto, sem inclinar.'],
+  'abducao deitado com caneleira': ['Deitado de lado: suba a perna de cima e desça devagar.', 'Deite de lado com a caneleira no tornozelo.', 'Perna de baixo dobrada para apoiar.', 'Suba a perna de cima e desça devagar. Depois troque.', 'Ponta do pé virada para a frente.'],
+  'aducao na polia': ['De lado para a polia baixa: traga a perna de dentro para a frente da outra e volte.', 'Prenda a caneleira da polia no tornozelo de dentro.', 'Segure no aparelho para ter equilíbrio.', 'Traga a perna para dentro, cruzando à frente da outra, e volte. Depois troque.', 'Movimento lento.'],
+  'ostra com elastico': ['Deitado de lado, joelhos dobrados e elástico nas coxas: abra o joelho de cima sem separar os pés.', 'Deite de lado, joelhos dobrados, elástico acima dos joelhos.', 'Pés juntos.', 'Abra o joelho de cima e feche devagar. Depois troque o lado.', 'O quadril não gira para trás.'],
+  'frog pump': ['Deitado, solas dos pés juntas: suba o quadril apertando o glúteo.', 'Deite de barriga para cima, solas dos pés juntas e joelhos abertos.', 'Braços ao lado do corpo.', 'Suba o quadril apertando o glúteo e desça.', 'Muitas repetições, ritmo constante.'],
+  'dead bug': ['Deitado, braços e pernas para cima: estique um braço e a perna do outro lado, alternando.', 'Deite de barriga para cima, braços para o teto e joelhos dobrados no ar.', 'Lombar colada no chão.', 'Estique um braço para trás e a perna do outro lado. Volte e troque.', 'A lombar não sai do chão.'],
+  'perdigueiro': ['De quatro apoios: estique um braço e a perna do outro lado, alternando.', 'Fique de quatro, mãos embaixo dos ombros e joelhos embaixo do quadril.', 'Costas retas.', 'Estique um braço à frente e a perna do outro lado para trás. Volte e troque.', 'Não gire o quadril.'],
+  'escalador (mountain climber)': ['Em posição de flexão: traga os joelhos ao peito alternando, rápido.', 'Mãos no chão embaixo dos ombros, corpo reto.', 'Barriga firme.', 'Traga um joelho ao peito e troque, alternando rápido.', 'O quadril não sobe.'],
+  'roda abdominal': ['Ajoelhado, mãos na roda: role para a frente com a barriga firme e volte.', 'Ajoelhe e segure a roda no chão à frente dos joelhos.', 'Barriga firme, costas retas.', 'Role para a frente o quanto conseguir e volte.', 'Se a lombar afundar, vá menos longe.'],
+  'pallof press': ['De lado para a polia: estique os braços para a frente sem deixar o corpo girar.', 'De lado para a polia na altura do peito, segure a alça com as duas mãos.', 'Mãos no peito, barriga firme.', 'Estique os braços para a frente, segure e volte. Depois troque o lado.', 'O tronco não pode girar.'],
+  'lenhador na polia': ['De lado para a polia: puxe em diagonal, girando o tronco, como quem corta lenha.', 'De lado para a polia, segure a alça com as duas mãos.', 'Pés firmes, braços quase esticados.', 'Puxe em diagonal girando o tronco e volte devagar. Depois troque o lado.', 'Gire o tronco, não só os braços.'],
+  'hollow hold': ['Deitado: tire ombros e pernas do chão e segure parado, como uma banana.', 'Deite de barriga para cima, braços para trás.', 'Lombar colada no chão.', 'Tire ombros e pernas do chão e segure o tempo combinado.', 'Se a lombar sair do chão, suba mais as pernas.'],
+  'abdominal russo (giro)': ['Sentado, pés fora do chão: gire o tronco de um lado para o outro.', 'Sente com os joelhos dobrados e incline o tronco para trás.', 'Tire os pés do chão (ou deixe apoiados para facilitar).', 'Gire o tronco levando as mãos de um lado para o outro.', 'Costas retas, sem arredondar.'],
+  'agachamento na parede (isometria)': ['Costas na parede, joelhos a 90 graus: segure parado.', 'Encoste as costas na parede.', 'Desça até os joelhos ficarem a 90 graus.', 'Segure parado pelo tempo combinado.', 'Joelhos em cima dos tornozelos.'],
+  'sissy squat': ['Calcanhares no apoio: incline o corpo para trás dobrando só os joelhos e volte.', 'Prenda os calcanhares no apoio ou segure em algo firme.', 'Corpo reto dos joelhos à cabeça.', 'Dobre os joelhos levando o corpo para trás e volte.', 'Exercício avançado: desça pouco no começo.'],
+  'subida no banco (step up)': ['Suba no banco com uma perna, fique em pé lá em cima e desça devagar.', 'Fique de frente para um banco ou caixa firme.', 'Apoie um pé inteiro em cima.', 'Suba fazendo força com essa perna e desça devagar. Depois troque.', 'Não dê impulso com a perna de baixo.'],
+  'agachamento pistola': ['Em uma perna só, a outra esticada à frente: agache e suba.', 'Fique em um pé só, a outra perna esticada à frente.', 'Braços à frente para equilibrar.', 'Agache o quanto conseguir e suba.', 'Exercício avançado: comece sentando num banco.'],
+  'passada lateral com elastico': ['Elástico nas pernas: dê passos para o lado com os joelhos levemente dobrados.', 'Elástico acima dos joelhos ou nos tornozelos.', 'Joelhos levemente dobrados, como meio agachamento.', 'Dê passos para o lado, sem juntar os pés. Depois volte.', 'O elástico fica sempre esticado.'],
+  'caminhada lateral com elastico': ['Elástico nas pernas: caminhe de lado com os joelhos levemente dobrados.', 'Elástico acima dos joelhos ou nos tornozelos.', 'Joelhos levemente dobrados, como meio agachamento.', 'Caminhe de lado alguns passos e volte.', 'O elástico fica sempre esticado.'],
+  'flexora em pe': ['Em pé na máquina: dobre o joelho trazendo o calcanhar para o bumbum e volte.', 'Fique em pé com o rolo atrás do tornozelo.', 'Segure no aparelho e mantenha o tronco parado.', 'Dobre o joelho trazendo o calcanhar para o bumbum e volte. Depois troque.', 'A coxa fica parada.'],
+  'flexora com bola': ['Deitado, calcanhares na bola: suba o quadril e puxe a bola para perto.', 'Deite de barriga para cima com os calcanhares em cima da bola.', 'Suba o quadril.', 'Puxe a bola para perto dobrando os joelhos e volte.', 'O quadril fica no alto o tempo todo.'],
+  'pull through na polia': ['De costas para a polia baixa, corda entre as pernas: leve o quadril para trás e volte apertando o glúteo.', 'De costas para a polia baixa, corda passando entre as pernas.', 'Joelhos levemente dobrados.', 'Leve o quadril para trás e volte em pé apertando o glúteo.', 'Costas retas, sem puxar com os braços.'],
+  'kettlebell swing': ['Kettlebell nas mãos: jogue o quadril para a frente e deixe o peso subir até o peito.', 'Pés afastados, kettlebell nas duas mãos.', 'Leve o quadril para trás com as costas retas.', 'Empurre o quadril para a frente e deixe o peso subir até o peito.', 'A força vem do quadril, não dos braços.'],
+  'tibial anterior': ['Calcanhares no chão: suba a ponta dos pés o mais alto que der e desça.', 'Encoste as costas na parede, calcanhares um pouco à frente.', 'Pernas esticadas.', 'Suba a ponta dos pés e desça devagar.', 'Movimento curto e controlado.'],
+  'panturrilha burrinho': ['Tronco inclinado à frente: suba na ponta dos pés e desça devagar.', 'Ponta dos pés no degrau, tronco inclinado e mãos apoiadas.', 'Joelhos quase esticados.', 'Suba na ponta dos pés e desça até alongar.', 'Segure 1 segundo lá em cima.'],
+};
+// Desenho e "como fazer" de um nome da lista
+function bibOf(name, group) {
+  const n = normName(name), fx = BIB_FIX[n], key = fx !== undefined ? fx : PFA.guessAnim(name, group), own = BIB_NAME[n];
+  const st = own ? own.slice(1) : BIB_STEPS[key] || null;
+  return { key, how: own ? own[0] : HOWTO[key] || '', steps: st ? st.slice(0, 3) : [], tip: st ? st[3] : '' };
+}
+const BIB_EQ = { livre: 'Halter e barra', maq: 'Máquina', polia: 'Polia', corpo: 'Peso do corpo' };
+const bibAll = () => Object.entries(CATALOG).flatMap(([g, l]) => l.map(n => [g, n]));
+const bibStatic = (key, cls) => key ? `<span class="anim ${cls}"><svg viewBox="0 0 120 84" aria-hidden="true"><g>${(PFA.POSES[key] || {}).st || ''}</g><g>${PFA.figure(key, 1)}</g></svg></span>`
+  : `<span class="anim ${cls} bib-none">${v2Ico('<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>')}</span>`;
+function bibList() {
+  const B = ui.bib || (ui.bib = { g: 'Todos', eq: '', q: '' }), q = normName(B.q || '');
+  const words = q.split(' ').filter(Boolean), hit = n => { const t = normName(n); return words.every(w => t.includes(w)); };
+  return bibAll().filter(([g, n]) => (q ? hit(n) : B.g === 'Todos' || g === B.g) && (!B.eq || equipOf(n) === B.eq));
+}
+function bibListHtml() {
+  const L = bibList(), B = ui.bib, row = ([g, n]) => `<button class="bib-row" data-act="bib-open" data-g="${esc(g)}" data-n="${esc(n)}">${bibStatic(bibOf(n, g).key, 'bib-th')}<span class="grow"><b>${esc(n)}</b><small>${esc(g)} · ${BIB_EQ[equipOf(n)]}</small></span>${v2Ico('<path d="M9 6l6 6-6 6"/>')}</button>`;
+  if (!L.length) return '<section class="card v2-muted" style="text-align:center;margin:0">Nenhum exercício com esse nome.</section>';
+  if (B.q || B.g !== 'Todos') return `<div class="bib-grid">${L.map(row).join('')}</div>`;
+  const by = {}; L.forEach(x => (by[x[0]] = by[x[0]] || []).push(x));
+  return Object.entries(by).map(([g, l]) => `<div class="v2-sec"><h3>${esc(g)}</h3><span class="v2-muted" style="margin:0;font-size:13px">${l.length}</span></div><div class="bib-grid">${l.map(row).join('')}</div>`).join('');
+}
+function renderBiblioV2() {
+  const B = ui.bib || (ui.bib = { g: 'Todos', eq: '', q: '' }), back = ui.studentMode ? 'config' : 'painel', total = bibAll().length;
+  if (B.open) return renderBibExV2(B.open);
+  const chip = (act, v, on, l) => `<button class="${on ? 'on' : ''}" data-act="${act}" data-v="${esc(v)}">${l}</button>`;
+  $main.innerHTML = `<div class="v2-top">${isDesk() ? '' : `<button class="v2-icbtn" data-view="${back}" aria-label="Voltar">${V2I.back}</button>`}<div class="grow"><small>${total} exercícios · toque para ver como fazer</small><h2>Exercícios</h2></div></div>
+    <label class="v2-search">${v2Ico('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input id="bibQ" placeholder="Buscar exercício" value="${esc(B.q || '')}" aria-label="Buscar exercício" autocomplete="off"></label>
+    <div class="bib-chips" role="group" aria-label="Grupo muscular">${['Todos', ...Object.keys(CATALOG)].map(g => chip('bib-g', g, g === B.g && !B.q, `${esc(g)} <small>${g === 'Todos' ? total : CATALOG[g].length}</small>`)).join('')}</div>
+    <div class="bib-chips bib-eq" role="group" aria-label="Equipamento">${EQUIPS.map(([v, l]) => chip('bib-eq', v, v === B.eq, esc(l))).join('')}</div>
+    <div id="bibList">${bibListHtml()}</div>
+    ${v2Sign()}`;
+}
+function renderBibExV2([g, n]) {
+  const B = ui.bib, base = bibOf(n, g), pr = base.key && PFA.pairOf(base.key), key = pr && B.var ? pr[B.var === 'maq' ? 1 : 0] : base.key;
+  const x = key === base.key ? base : { ...base, key, how: HOWTO[key] || base.how, steps: (BIB_STEPS[key] || []).slice(0, 3), tip: (BIB_STEPS[key] || [])[3] || base.tip };
+  const others = (CATALOG[g] || []).filter(m => m !== n && bibOf(m, g).key === base.key && base.key).slice(0, 6);
+  $main.innerHTML = `<div class="v2-top"><button class="v2-icbtn" data-act="bib-back" aria-label="Voltar">${V2I.back}</button><div class="grow"><small>${esc(g)} · ${BIB_EQ[equipOf(n)]}</small><h2 class="bib-h">${esc(n)}</h2></div></div>
+    <div class="bib-d2"><div class="col">
+    <section class="bib-stage">${key ? PFA.animHtml(key, 'bib-big big-anim') : `<div class="bib-big bib-none">${v2Ico('<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>')}<small>Desenho em breve</small></div>`}
+      ${pr ? `<span class="v2-eq bib-var">${[['livre', 'Livre'], ['maq', 'Máquina']].map(([v, l]) => `<button class="${(B.var || (base.key === pr[1] ? 'maq' : 'livre')) === v ? 'on' : ''}" data-act="bib-var" data-v="${v}">${l}</button>`).join('')}</span>` : ''}</section>
+    ${x.how ? `<p class="bib-how">${esc(x.how)}</p>` : ''}
+    </div><div class="col">
+    <div class="v2-sec"><h3>Como fazer</h3></div>
+    <section class="card bib-steps">${x.steps.length ? `<ol>${x.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '<p class="v2-muted" style="margin:0">Faça devagar e com controle. Na dúvida, peça ajuda ao professor.</p>'}</section>
+    ${x.tip ? `<section class="bib-tip">${v2Ico('<path d="M12 3.5 21 19.5H3z"/><path d="M12 10v4.5M12 17.2v.1"/>')}<span class="grow"><b>Cuidado</b><small>${esc(x.tip)}</small></span></section>` : ''}
+    ${others.length ? `<div class="v2-sec"><h3>Parecidos</h3></div><div class="bib-grid">${others.map(m => `<button class="bib-row" data-act="bib-open" data-g="${esc(g)}" data-n="${esc(m)}">${bibStatic(base.key, 'bib-th')}<span class="grow"><b>${esc(m)}</b><small>${esc(g)} · ${BIB_EQ[equipOf(m)]}</small></span>${v2Ico('<path d="M9 6l6 6-6 6"/>')}</button>`).join('')}</div>` : ''}
+    </div></div>
+    ${v2Sign()}`;
+  PFA.start();
+}
 function v2HowHtml(ex, lock) {
   const k = v2Key(ex), pr = PFA.pairOf(k), eq = pr ? (k === pr[1] ? 'maq' : 'livre') : '', demo = !!demoFor(ex);
   const can = !ui.studentMode || !lock;
@@ -3592,6 +3832,7 @@ function renderEuV2() {
     <div class="v2-sec"><h3>Seus recordes</h3></div>
     <section class="card">${recs.map(r => `<div class="v2-row">${PFA.animHtml(v2Key(r.ex), 'v2-thumb sm')}<div class="grow"><b>${esc(r.ex.name)}</b><small>melhor série</small></div><b>${fmt(r.x.carga)} kg × ${r.x.reps}</b></div>`).join('') || '<p class="v2-muted" style="margin:0">Os recordes aparecem depois dos primeiros treinos.</p>'}</section>
     ${bodySummaryHtml(p)}
+    <button class="ia-cta bib-cta" data-view="biblio"><span class="ia-badge">${v2Ico(V2PNAV.biblio)}</span><span class="grow"><b>Exercícios</b><small>Veja como fazer cada exercício</small></span>${v2Ico('<path d="M5 12h14M13 6l6 6-6 6"/>')}</button>
     ${meStu() ? `<div class="v2-sec"><h3>Área do professor</h3></div><section class="card"><div class="v2-row" style="border:0;padding:0"><div class="grow"><b>Alunos, pagamentos e montar</b><small>Suas ferramentas de trabalho</small></div><button class="v2-btn sm line" data-act="prof-menu">Abrir</button></div></section>` : ''}
     <div class="v2-sec"><h3>Ajustes</h3></div>
     <section class="card">
@@ -4010,11 +4251,12 @@ const V2PNAV = {
   evolucao: '<path d="M4 19.5h16M5.5 15l4-4.5 3.5 3 6-7"/>',
   ajustes: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>',
   pp: '<path d="M7 20c-1.7 0-3-1.3-3-3 0-2.5 1.5-3 1.5-6S4 6 6.5 4 11 5 10 9s-1 5-1 8c0 1.7-.3 3-2 3zM17 20c1.7 0 3-1.3 3-3 0-2.5-1.5-3-1.5-6S20 6 17.5 4 13 5 14 9s1 5 1 8c0 1.7.3 3 2 3z"/>',
+  biblio: '<rect x="3.5" y="4" width="7" height="16" rx="1.5"/><rect x="12.5" y="4" width="4" height="16" rx="1.5"/><path d="M18.5 5.2l2.6 14.4"/>',
   ia: '<path d="M11 3.5l1.9 4.8 4.8 1.9-4.8 1.9L11 17l-1.9-4.9-4.8-1.9 4.8-1.9z"/><path d="M18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>',
 };
 // Tudo que é do professor (treino, histórico, evolução, montar) fica numa aba só: Meu perfil
 const V2_PROF_VIEWS = [['painel', 'Painel'], ['alunos', 'Alunos'], ['pagamentos', 'Pagamentos'], ['eu', 'Meu perfil']];
-const V2_PROF_DESK = [...V2_PROF_VIEWS, ['ia', 'Assistente'], ['ajustes', 'Ajustes e backup']];
+const V2_PROF_DESK = [...V2_PROF_VIEWS, ['biblio', 'Exercícios'], ['ia', 'Assistente'], ['ajustes', 'Ajustes e backup']];
 const MY_VIEWS = ['eu', 'treino', 'historico', 'evolucao', 'medidas', 'montar'];
 const v2Prof = () => skinOn() && !ui.studentMode;
 const v2Ico = d => `<svg viewBox="0 0 24 24" class="v2i">${d}</svg>`;
@@ -4160,6 +4402,7 @@ function renderPainelV2() {
       <div class="v2-tile acc"><b>${todayL.length}</b><span>treinaram hoje</span></div><div class="v2-tile lil"><b>${week.length}</b><span>ativos na semana</span></div></div>
     ${linkReviewHtml()}
     <button class="ia-cta" data-view="ia"><span class="ia-badge">${v2Ico(V2PNAV.ia)}</span><span class="grow"><b>Assistente</b><small>Pergunte qualquer coisa sobre seus alunos e o app</small></span>${v2Ico('<path d="M5 12h14M13 6l6 6-6 6"/>')}</button>
+    ${isDesk() ? '' : `<button class="ia-cta" data-view="biblio"><span class="ia-badge">${v2Ico(V2PNAV.biblio)}</span><span class="grow"><b>Exercícios</b><small>Bonequinho e como fazer de cada exercício</small></span>${v2Ico('<path d="M5 12h14M13 6l6 6-6 6"/>')}</button>`}
     ${reqs}
     <div class="v2-d2"><div class="col">
     <div class="v2-sec"><h3>Precisa de atenção</h3><span class="v2-chipwarn">${att.length}</span></div>
@@ -8053,6 +8296,7 @@ $date.addEventListener('change', () => { if ($date.value) { ui.date = $date.valu
 // Digitar carga/reps: atualiza os números sem redesenhar os campos (não perde o foco)
 $main.addEventListener('input', e => {
   if (e.target.id === 'wkSearch' && ui.wk) { ui.wk.q = e.target.value; const l = document.getElementById('wkList'); if (l) l.innerHTML = wkListHtml(ui.profile); return; }
+  if (e.target.id === 'bibQ' && ui.bib) { ui.bib.q = e.target.value; const l = document.getElementById('bibList'); if (l) l.innerHTML = bibListHtml(); document.querySelectorAll('[data-act="bib-g"]').forEach(x => x.classList.toggle('on', !ui.bib.q && x.dataset.v === ui.bib.g)); return; }
   if (e.target.id === 'v2Q') {
     ui.q = e.target.value; const q = ui.q.trim().toLowerCase();
     const f = ui.v2filter || 'Todos', el = document.getElementById('v2List');
@@ -8392,6 +8636,11 @@ $main.addEventListener('click', e => {
     case 'v2-save': return v2SharePost(true);
     case 'v2-mytreino': ui.profile = ME; ui.date = today(); ui.month = ui.date.slice(0, 7); ui.v2done = null; return go('treino');
     case 'v2-filter': ui.v2filter = b.dataset.f; return render();
+    case 'bib-g': ui.bib.g = b.dataset.v; ui.bib.q = ''; return render();
+    case 'bib-eq': ui.bib.eq = b.dataset.v; return render();
+    case 'bib-open': ui.bib.back = ui.bib.open ? ui.bib.back : window.scrollY; ui.bib.open = [b.dataset.g, b.dataset.n]; ui.bib.var = ''; render(); return window.scrollTo({ top: 0 });
+    case 'bib-back': { const y = ui.bib.back || 0; ui.bib.open = null; render(); return window.scrollTo({ top: y }); }
+    case 'bib-var': ui.bib.var = b.dataset.v; return render();
     case 'cw-week': ui.cwOff = Math.max(0, Math.min(52, (ui.cwOff || 0) + +b.dataset.d)); return render();
     case 'v2-paused-list': ui.v2filter = 'Pausados'; ui.q = ''; return go('alunos');
     case 'pause-student': {
@@ -10394,7 +10643,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '23/11-21:31';
+const APP_VERSION = '28/11-16:35';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
