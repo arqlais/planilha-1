@@ -16,6 +16,7 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return; // Firebase (nuvem) cuida de si mesmo
   if (url.pathname.endsWith('version.json')) return; // sempre da internet
+  if (/\/videos\//.test(url.pathname)) return; // vídeos dos exercícios: direto da internet (o celular pede o vídeo em pedaços)
   if (/^\/(portal|primeiro-passo)\//.test(url.pathname.slice(new URL(self.registration.scope).pathname.length - 1))) return; // portal e Primeiro Passo: nunca guardados como o app (o Primeiro Passo tem a própria cópia)
   const isPage = req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname) || url.pathname.endsWith('config.js');
   if (url.pathname.endsWith('config.js')) { // configuração quase nunca muda: abre na hora com a cópia guardada e atualiza a cópia por trás
