@@ -1252,10 +1252,13 @@ body.desk .v2-greet{font-size:46px}
 :root[data-skin="v2"] .auth-brand,:root[data-skin="v2"] .auth-slogan,:root[data-skin="v2"] .auth-logo{display:none!important}
 :root[data-skin="v2"] #authSub{font-family:'Outfit','Archivo',sans-serif;font-weight:500;font-size:26px;line-height:1.1;margin:0 0 6px;letter-spacing:-.02em;color:#fff}
 .v2-auth-lead{margin:0 0 16px;color:rgba(255,255,255,.75);font-weight:500;line-height:1.45;font-size:14px}
-:root[data-skin="v2"] #authForm label.f{font-size:0;margin-bottom:10px}
-:root[data-skin="v2"] #authForm input:not([type=checkbox]){width:100%;padding:16px 18px;border-radius:18px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font-size:16px;font-weight:600}
-:root[data-skin="v2"] #authForm input::placeholder{color:rgba(255,255,255,.6)}
-:root[data-skin="v2"] #authForm .chk-line,:root[data-skin="v2"] #authMsg{color:rgba(255,255,255,.8)}
+:root[data-skin="v2"] #authForm label.f,:root[data-skin="v2"] #coachForm label.f{font-size:0;margin-bottom:10px}
+:root[data-skin="v2"] #coachForm input,:root[data-skin="v2"] #authForm input:not([type=checkbox]){width:100%;padding:16px 18px;border-radius:18px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font-size:16px;font-weight:600}
+:root[data-skin="v2"] #authForm input::placeholder,:root[data-skin="v2"] #coachForm input::placeholder{color:rgba(255,255,255,.6)}
+:root[data-skin="v2"] #authForm .chk-line,:root[data-skin="v2"] #authMsg,:root[data-skin="v2"] #coachBox .hint{color:rgba(255,255,255,.8)}
+#coachForm input{display:block;width:100%;margin-top:5px;background:var(--input);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font:inherit}
+#coachBox .link{display:block;margin:12px auto 0;font-size:14px}:root[data-skin="v2"] #coachBox .link{color:rgba(255,255,255,.8)}
+:root[data-skin="v2"] #coachForm .btn.primary{width:100%;background:#fff;color:#0A1330;border:0;border-radius:99px;min-height:58px;font-weight:800;letter-spacing:.06em}
 :root[data-skin="v2"] #authOk{display:flex;align-items:center;justify-content:space-between;width:100%;background:#fff;color:#0A1330;border:0;border-radius:99px;padding:6px 6px 6px 22px!important;font-weight:800;letter-spacing:.06em;font-size:14px;margin-top:6px;min-height:58px}
 :root[data-skin="v2"] #authOk .c{width:46px;height:46px;border-radius:50%;background:#0A1330;color:#fff;display:grid;place-items:center}
 :root[data-skin="v2"] .auth-links .link{color:rgba(255,255,255,.8)}
@@ -1658,12 +1661,14 @@ img,video,canvas{max-width:100%}
       <p class="hint" id="authMsg" role="status"></p>
       <button class="btn primary" id="authOk" style="width:100%;padding:12px">Entrar</button>
     </form>
+    <div id="coachBox" hidden></div>
     <div class="auth-links">
       <button class="link" id="authToggle" type="button">Primeiro acesso? Criar conta</button>
       <button class="link" id="authForgot" type="button">Esqueci a senha</button>
       <button class="link" id="authCodeT" type="button" hidden>Tenho um código de convite</button>
       <button class="btn" id="authRescue" type="button" hidden style="width:100%;margin-top:10px"><i class="ic ic-down"></i> Baixar cópia dos meus treinos (envie ao professor)</button>
       <button class="link" id="authOut" type="button" hidden>Sair desta conta</button>
+      <button class="link" id="authCoach" type="button" hidden>Sou professor: criar conta de professor</button>
     </div>
   </div>
 </div>
@@ -4120,7 +4125,7 @@ const VERSOS = [
   ['O Senhor não vê como vê o homem, pois o homem vê o que está diante dos olhos, porém o Senhor olha para o coração.', '1 Samuel 16:7'],
 ];
 const VERSO = VERSOS[Math.floor(Math.random() * VERSOS.length)];
-const versoHtml = () => `<figure class="v2-verso">${v2Ico('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M12 6.5v7M9.5 9h5"/>')}<blockquote>${VERSO[0]}<cite>${VERSO[1]}</cite></blockquote></figure>`;
+const versoHtml = () => cloud && cloud.root ? '' : `<figure class="v2-verso">${v2Ico('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M12 6.5v7M9.5 9h5"/>')}<blockquote>${VERSO[0]}<cite>${VERSO[1]}</cite></blockquote></figure>`;
 function v2BrandHtml() {
   const inner = `<span class="v2-mk">${v2Mark()}</span><span><span class="v2-wm sm">passos<em>.fit</em></span><small>por ${esc(v2Coach())}</small></span>`;
   // Professor: tocar no logo abre a troca para o app do Primeiro Passo
@@ -4150,7 +4155,7 @@ function renderPainelV2() {
   const att = sts.filter(p => v2Status(p)[0] === 'warn'), nPaused = sts.filter(isPaused).length;
   const me = profile(ME), myPlan = liveWorkouts(ME).map(w => w.id).filter(g => dayPlan(me, today()).includes(g)), myW = myPlan[0] || firstWorkout(ME);
   const myEx = myW ? letterExs(myW, ME)[0] : null;
-  const reqs = CLOUD && cloud ? requestsHtml() : '';
+  const reqs = CLOUD && cloud ? ((cloud.coaches || []).some(c => c.status === 'pending') ? coachesHtml() : '') + requestsHtml() : '';
   $main.innerHTML = `<div class="v2-top">${v2BrandHtml()}<span class="grow"></span>
       <button class="v2-icbtn" data-view="ia" aria-label="Assistente">${v2Ico(V2PNAV.ia)}</button>
       <button class="v2-icbtn" data-view="acessos" aria-label="Acessos">${v2Ico('<path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>')}${reqs ? '<span class="dot"></span>' : ''}</button>
@@ -4237,7 +4242,7 @@ function renderAjustesV2() {
     <section class="card"><div class="v2-row" style="border:0;padding:0"><button class="v2-phbtn" data-act="photo-edit" data-pid="${ME}" aria-label="Mudar sua foto"><span class="av">${avIn(profile(ME))}</span><span class="v2-phcam"><i class="ic ic-cam"></i></span></button>
       <div class="grow"><b>Sua foto</b><small>Aparece para os alunos nos recados</small></div><button class="v2-btn sm line" data-act="photo-edit" data-pid="${ME}">${okPhoto((profile(ME) || {}).photo) ? 'Mudar' : 'Colocar'}</button></div>
       ${!isStandalone() ? '<div class="v2-row" style="padding-bottom:0"><div class="grow"><b>App na tela de início</b><small>iPhone ou Android</small></div><button class="v2-btn sm line" data-act="install-guide">Como fazer</button></div>' : ''}</section>
-    ${CLOUD && cloud ? requestsHtml() : ''}
+    ${CLOUD && cloud ? coachCardsHtml() + requestsHtml() : ''}
     ${appUsageHtml()}
     ${signupLinkHtml()}
     ${rescueHtml()}
@@ -4271,7 +4276,7 @@ const selfTab = () => { let t = null; try { t = localStorage.getItem('planilha-a
 const selfTabsHtml = () => selfTabs().length < 2 ? '' : `<div class="self-tabs">${selfTabs().map(([id, l]) => `<button class="${selfTab() === id ? 'on' : ''}" data-act="self-tab" data-t="${id}">${l}</button>`).join('')}</div>`;
 // Quem usa só o app: área que apresenta a consultoria (com botão para falar com o professor)
 function renderConsultTab(p, greet) {
-  const cn = p.coachName || (!CLOUD || (cloud && cloud.role === 'admin') ? (profile(ME) || {}).name : ''), coach = cn ? firstName({ name: cn }) : 'seu professor', asked = p.consultReq;
+  const cn = p.coachName || (!CLOUD || isProf() ? (profile(ME) || {}).name : ''), coach = cn ? firstName({ name: cn }) : 'seu professor', asked = p.consultReq;
   const msg = `Oi, ${coach}! Aqui é ${firstName(p)}, uso o app PassosFit e quero saber mais sobre a consultoria.`;
   $main.innerHTML = `${greet}${selfTabsHtml()}
     <section class="card consult-card"><h2 style="margin:0 0 6px">Treine com acompanhamento</h2>
@@ -4873,7 +4878,7 @@ function sendStatusHtml(exs) {
 }
 function sendHtml() {
   if ((ui.date !== today() && !dayUnlocked(ui.date)) || (ui.profile !== ME && !ui.studentMode)) return '';
-  if (ui.studentMode && !meStu() && CLOUD && cloud && cloud.role === 'admin' && !(profile(ui.profile) || {}).test) return `<p class="hint" style="text-align:center;margin:14px 0">No app do aluno aparece aqui o botão <b>✓ Enviar treino</b>. Na pré-visualização ele fica desligado.</p>`;
+  if (ui.studentMode && !meStu() && CLOUD && isProf() && !(profile(ui.profile) || {}).test) return `<p class="hint" style="text-align:center;margin:14px 0">No app do aluno aparece aqui o botão <b>✓ Enviar treino</b>. Na pré-visualização ele fica desligado.</p>`;
   const exs = sendableExs(); if (!exs.length) return '';
   const sent = exs.map(e => sentAt(e.id)).filter(Boolean).sort();
   if (sent.length === exs.length) return `<section class="card sent-card"><div class="card-h"><span class="pill up" style="font-size:14px">✓</span><div class="grow"><h3>Treino enviado</h3>
@@ -4887,7 +4892,7 @@ function sendHtml() {
 // Aluno confirmou a última série do treino do dia: o app já pergunta se quer enviar
 const askedSend = new Set();
 function maybeAskSend() {
-  const mine = !ui.studentMode && ui.profile === ME, student = ui.studentMode && (meStu() || !(CLOUD && cloud && cloud.role === 'admin') || (profile(ui.profile) || {}).test);
+  const mine = !ui.studentMode && ui.profile === ME, student = ui.studentMode && (meStu() || !(CLOUD && isProf()) || (profile(ui.profile) || {}).test);
   if ((!mine && !student) || (ui.date !== today() && !dayUnlocked(ui.date))) return;
   const exs = sendableExs(), key = ui.profile + today();
   if (!exs.length || askedSend.has(key) || exs.every(e => sentAt(e.id)) || !exs.filter(e => !sentAt(e.id)).every(e => isComplete(e.id))) return;
@@ -4913,7 +4918,7 @@ async function sendWorkout(auto) {
 }
 // ---------- Check-in: arte do treino feito para postar (estilo Strava / Gympass) ----------
 // quem está usando o próprio app (aluno, ou o professor no treino dele / no perfil de teste)
-const canCheckin = () => (ui.studentMode && (meStu() || !(CLOUD && cloud && cloud.role === 'admin') || (profile(ui.profile) || {}).test)) || (!ui.studentMode && ui.profile === ME);
+const canCheckin = () => (ui.studentMode && (meStu() || !(CLOUD && isProf()) || (profile(ui.profile) || {}).test)) || (!ui.studentMode && ui.profile === ME);
 // Tempo do treino do dia (o mesmo número em todas as telas e artes):
 // musculação = da primeira série tocada até a última série marcada; cardio = os minutos anotados; total = os dois somados.
 // Antes o app pegava "primeira série até enviar" e tirava o cardio dessa conta: quem fez o cardio ANTES da musculação
@@ -6151,7 +6156,7 @@ function renderAlunos() {
   const shown = students.filter(p => !q || p.name.toLowerCase().includes(q));
   $main.innerHTML = `
     ${ui.profile !== ME ? `<div class="actions" style="margin:0 0 4px"><button class="btn" data-act="open-profile" data-pid="${ME}" data-v="treino">← Voltar para o meu treino</button></div>` : ''}
-    ${CLOUD && cloud ? requestsHtml() : ''}
+    ${CLOUD && cloud ? coachCardsHtml() + requestsHtml() : ''}
     ${appUsageHtml()}
       ${signupLinkHtml()}
     ${rescueHtml()}
@@ -6370,7 +6375,7 @@ function saveBody() {
 }
 
 // Convite para o aluno criar a conta dele e entrar no portal
-const inviteLink = p => `${location.origin}${location.pathname}?convite=${p.id}-${p.inviteCode}`;
+const inviteLink = p => `${location.origin}${location.pathname}?convite=${p.id}-${p.inviteCode}${isCoach() && cloud.coach && cloud.coach.code ? '&prof=' + cloud.coach.code : ''}`;
 const appLink = () => `${location.origin}${location.pathname}`;
 // mensagem com o link do app, explicada passo a passo (pensando em quem tem dificuldade com celular)
 function appLinkText(p) {
@@ -6711,7 +6716,7 @@ function renderAlunosDesk() {
       <div id="studentList">${shown.filter(p => !isPaused(p)).map(row).join('')}${shown.some(isPaused) ? `<p class="slist-sep">${v2Ico(V2_PAUSE)} Pausados</p>${shown.filter(isPaused).map(row).join('')}` : ''}${shown.length ? '' : `<p class="empty">${students.length ? 'Nenhum aluno encontrado.' : 'Nenhum aluno ainda.'}</p>`}</div>
     </aside>
     <section class="spane">${sel ? perfilHtml(sel, true) : `
-      ${CLOUD && cloud ? requestsHtml() : ''}
+      ${CLOUD && cloud ? coachCardsHtml() + requestsHtml() : ''}
       ${appUsageHtml()}
       ${signupLinkHtml()}
       ${rescueHtml()}
@@ -7000,7 +7005,7 @@ function prevCandidates(ex) {
   });
   return [...out.values()].sort((a, b) => (b.word - a.word) || b.last.date.localeCompare(a.last.date)).slice(0, 8);
 }
-const canPullPrev = () => !CLOUD || (cloud && cloud.role === 'admin');
+const canPullPrev = () => !CLOUD || isProf();
 function prevPullHtml(ex) {
   if (!canPullPrev() || prevSession(ex.id, ui.date)) return '';
   const list = ui.v2find === ex.id ? prevCandidates(ex) : null;
@@ -8272,6 +8277,17 @@ $main.addEventListener('click', e => {
       return;
     }
     case 'open-profile': ui.profile = b.dataset.pid; ui.date = today(); ui.month = ui.date.slice(0, 7); return go(b.dataset.v);
+    case 'coach-set': {
+      const c = (cloud.coaches || []).find(x => x.uid === b.dataset.uid), s = b.dataset.s;
+      if (!c) return;
+      const go = () => { b.disabled = true; return cloud.fs.doc('coaches/' + c.uid).update({ status: s, ...(s === 'active' && !c.okAt ? { okAt: new Date().toISOString() } : {}) })
+        .then(() => toast(s === 'active' ? `✓ ${esc(firstName(c))} liberado. O app já abre para essa pessoa.` : `${esc(firstName(c))} pausado.`), err => { b.disabled = false; cloudError(err); }); };
+      if (s !== 'paused') return go();
+      confirmAsk(`Pausar ${c.name}?`, 'O professor não consegue entrar enquanto estiver pausado. Os alunos dele continuam treinando. Dá para reativar depois.', 'Pausar').then(ok => ok && go());
+      return;
+    }
+    case 'coach-copy': copyText(coachLink(cloud.coach)).then(ok => toast(ok ? 'Link copiado.' : 'Copie o link manualmente.')); return;
+    case 'coach-wa': { const t = `Oi! Vou acompanhar seus treinos pelo PassosFit. Crie sua conta por este link: ${coachLink(cloud.coach)}`; location.href = `whatsapp://send?text=${encodeURIComponent(t)}`; return; }
     case 'req-ok': b.disabled = true; return acceptRequest(b.dataset.uid).catch(err => { b.disabled = false; cloudError(err); });
     case 'req-no': {
       const q = (cloud.requests || []).find(x => x.uid === b.dataset.uid);
@@ -9120,7 +9136,7 @@ function visitSrc(inv) {
   return SRC_TAG[tag] || (tag ? ref || 'link de primeiro acesso' : inv ? 'convite' : ref || 'direto');
 }
 // marca de onde a pessoa veio (qr, wa, ig): aparece para o professor em Acessos, em "veio por"
-const signupLink = tag => `${location.origin}${location.pathname}?cadastro${tag ? '=' + tag : ''}`;
+const signupLink = tag => `${location.origin}${location.pathname}?cadastro${tag ? '=' + tag : ''}${isCoach() && cloud.coach && cloud.coach.code ? '&prof=' + cloud.coach.code : ''}`; // professor: o pedido vai para ele
 const SRC_TAG = { qr: 'QR code', wa: 'WhatsApp', ig: 'Instagram' };
 // sem marca no link: tenta pelo site de onde a pessoa clicou (só o nome do site, nada pessoal)
 function refSrc() {
@@ -9141,12 +9157,33 @@ const plain = v => JSON.parse(JSON.stringify(v));
 // então o texto dele é calculado uma vez só (antes era refeito para TODOS os documentos a cada novidade da nuvem e o app travava).
 const canonMemo = new WeakMap();
 const canonR = v => { if (!v || typeof v !== 'object') return canon(v); let c = canonMemo.get(v); if (c === undefined) { c = canon(v); canonMemo.set(v, c); } return c; };
-const writable = path => cloud.role === 'admin' || path.includes('/months/');
+const writable = path => isProf() || path.includes('/months/');
 
 function loadScript(src, ordered) {
   return new Promise((ok, fail) => { const el = document.createElement('script'); el.src = src; if (ordered) el.async = false; el.onload = ok; el.onerror = fail; document.head.appendChild(el); });
 }
+// ---------- Vários professores ----------
+// O Igor e os alunos dele continuam em "profiles" (nada muda para eles). Cada professor novo tem um espaço só dele:
+// coaches/{uid}/profiles e coaches/{uid}/requests. O app continua escrevendo "profiles/..." e "requests/...":
+// aqui esses caminhos ganham o começo do espaço do professor (cloud.root). Para o Igor e os alunos dele, cloud.root é vazio.
+function scopedFs(raw) {
+  const fx = path => cloud && cloud.root && /^(profiles|requests)(\/|$)/.test(path) ? cloud.root + path : path;
+  return { raw, doc: path => raw.doc(fx(path)), collection: path => raw.collection(fx(path)), batch: () => raw.batch(),
+    runTransaction: f => raw.runTransaction(f), enablePersistence: o => raw.enablePersistence(o), useEmulator: (h, port) => raw.useEmulator(h, port) };
+}
+const PROF_KEY = 'planilha-prof'; // código do professor do link ?prof=CODIGO (aluno novo entra na turma dele)
+const COACH_KEY = 'planilha-quero-ser-professor'; // tocou em "Sou professor" (ou veio pelo link ?professor)
+const ROLE_KEY = uid => 'planilha-papel-' + uid; // "coach" ou "cs:<uid do professor>" (aluno de outro professor): abre mais rápido
+const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+const isProf = () => !!cloud && (cloud.role === 'admin' || cloud.role === 'coach');
+const isCoach = () => !!cloud && cloud.role === 'coach';
+const cleanCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 async function cloudBoot() {
+  { const qs = new URLSearchParams(location.search), pc = cleanCode(qs.get('prof'));
+    if (pc) lsSet(PROF_KEY, pc);
+    if (qs.has('professor')) lsSet(COACH_KEY, '1');
+    if (qs.has('prof') || qs.has('professor')) { qs.delete('prof'); qs.delete('professor'); history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '')); } }
   const inv = new URLSearchParams(location.search).get('convite');
   if (inv) { try { localStorage.setItem(INVITE_KEY, inv.trim()); } catch (e) {} history.replaceState(null, '', location.pathname); }
   if (new URLSearchParams(location.search).has('cadastro')) { const tag = new URLSearchParams(location.search).get('cadastro'); try { localStorage.setItem(NEW_KEY, SRC_TAG[tag] ? tag : '1'); } catch (e) {} history.replaceState(null, '', location.pathname); }
@@ -9158,7 +9195,7 @@ async function cloudBoot() {
   try { await Promise.all(['app', 'auth', 'firestore'].map(f => loadScript(`vendor/firebase/firebase-${f}-compat.js`, true))); } // baixa os três juntos (mais rápido) e roda na ordem certa
   catch (e) { return showAuth('login', 'Sem conexão para carregar o app. Tente de novo.'); }
   firebase.initializeApp(CFG.firebase);
-  const auth = firebase.auth(), fs = firebase.firestore();
+  const auth = firebase.auth(), fs = scopedFs(firebase.firestore());
   if (CFG.emulator) { auth.useEmulator(CFG.emulator.auth); fs.useEmulator(CFG.emulator.host, CFG.emulator.port); }
   if (!CFG.emulator || CFG.emulator.persist) { try { await fs.enablePersistence({ synchronizeTabs: true }); } catch (e) {} } // funciona offline e guarda a cópia do resgate
   try { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) {} // login fica salvo no aparelho
@@ -9183,8 +9220,17 @@ async function startSession(user) {
   const isAdm = !!ADMIN_EMAIL && (user.email || '').toLowerCase() === ADMIN_EMAIL;
   await saveRescueFromCache(user, isAdm);
   if (isAdm) { cloud.role = 'admin'; return startAdmin(); }
-  cloud.role = 'student';
+  cloud.role = 'student'; cloud.root = '';
+  // professor (conta de professor) ou quem tocou em "Sou professor": vai para a área do professor
+  const known = lsGet(ROLE_KEY(user.uid));
+  if (known === 'coach' || lsGet(COACH_KEY)) {
+    const c = await readCoach(user.uid);
+    if (c) return coachGate(c);
+    if (lsGet(COACH_KEY)) return showCoach('form');
+  }
+  if (known.startsWith('cs:')) cloud.root = coachRoot(known.slice(3)); // aluno de outro professor (já abriu neste aparelho)
   const inv = pendingInvite();
+  if (inv && !cloud.root && lsGet(PROF_KEY)) { const pc = await readCode(lsGet(PROF_KEY)); if (pc) cloud.root = coachRoot(pc.uid); } // convite de aluno de outro professor
   if (inv) {
     try { await cloud.fs.doc('profiles/' + inv.pid).update({ uid: user.uid, claim: inv.code }); } catch (e) {}
     clearInvite();
@@ -9194,7 +9240,22 @@ async function startSession(user) {
   let q = null;
   if (!inv) try { q = await cloud.fs.collection('profiles').where('uid', '==', user.uid).limit(1).get({ source: 'cache' }); if (q.empty || q.docs[0].data().deleted) q = null; } catch (e) { q = null; }
   if (!q) q = await cloud.fs.collection('profiles').where('uid', '==', user.uid).limit(1).get();
-  if (q.empty || q.docs[0].data().deleted) return noProfile(user);
+  if ((q.empty || q.docs[0].data().deleted) && !cloud.root) { // não é aluno do Igor: pode ser aluno de outro professor, ou professor
+    const m = await cloud.fs.doc('members/' + user.uid).get().catch(() => null);
+    if (m && m.exists && m.data().coach) {
+      cloud.root = coachRoot(m.data().coach);
+      q = await cloud.fs.collection('profiles').where('uid', '==', user.uid).limit(1).get();
+    } else {
+      const c = await readCoach(user.uid);
+      if (c) return coachGate(c);
+    }
+  }
+  if (q.empty || q.docs[0].data().deleted) {
+    // veio pelo link de um professor: o pedido de acesso vai para esse professor
+    const pc = !cloud.root && lsGet(PROF_KEY) ? await readCode(lsGet(PROF_KEY)) : null;
+    if (pc) { cloud.root = coachRoot(pc.uid); cloud.profName = pc.name || ''; }
+    return noProfile(user);
+  }
   startStudent(q.docs[0].id);
 }
 // ---------- Resgate ----------
@@ -9304,6 +9365,106 @@ async function sendAccessRequest(name) {
   await cloud.fs.doc('requests/' + user.uid).set(req);
   cloud.myRequest = req;
 }
+// ---------- Professores (outros personal trainers usando o app, de graça) ----------
+const coachRoot = cuid => `coaches/${cuid}/`;
+async function readCoach(uid) { try { const d = await cloud.fs.doc('coaches/' + uid).get(); return d.exists ? { ...d.data(), uid } : null; } catch (e) { return null; } }
+async function readCode(code) { code = cleanCode(code); if (code.length < 4) return null; try { const d = await cloud.fs.doc('codes/' + code).get(); return d.exists ? d.data() : null; } catch (e) { return null; } }
+const coachLink = c => `${location.origin}${location.pathname}?prof=${c.code}`;
+function coachGate(c) {
+  lsSet(ROLE_KEY(cloud.user.uid), 'coach'); lsSet(COACH_KEY, '');
+  cloud.coach = c;
+  if (c.status === 'active') return startCoach(c);
+  showCoach(c.status === 'paused' ? 'paused' : 'wait');
+  if (cloud.waitCoach) cloud.waitCoach();
+  cloud.waitCoach = cloud.fs.doc('coaches/' + c.uid).onSnapshot(d => { // o Igor aprovou: abre sozinho
+    if (d.metadata.fromCache || !d.exists || d.data().status !== 'active') return;
+    cloud.waitCoach(); cloud.waitCoach = null; startCoach({ ...d.data(), uid: c.uid });
+  }, () => {});
+}
+function startCoach(c) {
+  cloud.role = 'coach'; cloud.coach = c; cloud.root = coachRoot(c.uid); cloud.visits = 'off';
+  startAdmin();
+  cloud.unsubs.push(cloud.fs.doc('coaches/' + c.uid).onSnapshot(d => {
+    if (d.metadata.fromCache || !d.exists) return;
+    cloud.coach = { ...d.data(), uid: c.uid };
+    if (cloud.coach.status !== 'active') location.reload(); // pausado: volta para a tela de professor pausado
+  }, () => {}));
+}
+// Quantos alunos o professor tem (o Igor vê esse número na lista de professores, sem ver os alunos)
+function coachCount() {
+  if (!isCoach() || !cloud.ready || !cloud.serverSeen) return;
+  const n = db.profiles.filter(p => p.id !== ME && !p.test).length;
+  if (n === cloud.coach.n) return;
+  cloud.coach.n = n; cloud.fs.doc('coaches/' + cloud.coach.uid).update({ n }).catch(() => {});
+}
+function showCoach(mode, msg = '') {
+  showAuth('coach');
+  const c = cloud.coach || {}, box = document.getElementById('coachBox');
+  document.getElementById('authSub').textContent = { form: 'Conta de professor', wait: 'Cadastro enviado', paused: 'Conta pausada' }[mode];
+  box.hidden = false;
+  box.innerHTML = mode === 'form' ? `<form id="coachForm">
+      <p class="hint" style="margin:0 0 12px">Use o PassosFit com os seus alunos, de graça. Cada aluno entra pelo seu link e só você vê os seus alunos. O cadastro é conferido antes de liberar.</p>
+      <label class="f">Seu nome<input name="name" required maxlength="60" autocomplete="name" placeholder="Seu nome completo" value="${esc(savedName())}"></label>
+      <label class="f">CREF<input name="cref" required maxlength="20" autocapitalize="characters" placeholder="CREF (ex.: 123456-G/SP)"></label>
+      <label class="f">Cidade<input name="city" required maxlength="40" placeholder="Cidade"></label>
+      <label class="f">WhatsApp<input name="wa" inputmode="tel" maxlength="20" placeholder="WhatsApp com DDD"></label>
+      <p class="hint" id="coachMsg" role="status">${esc(msg)}</p>
+      <button class="btn primary" style="width:100%;padding:12px">ENVIAR CADASTRO</button></form>
+    <button class="link" type="button" id="coachBack">Não sou professor: sou aluno</button>`
+    : mode === 'wait' ? `<p class="hint" style="margin:0"><i class="ic ic-okc"></i> <b>Recebemos o seu cadastro, ${esc(firstName(c))}.</b> Assim que for aprovado, o app abre sozinho aqui.</p>`
+    : `<p class="hint" style="margin:0">Sua conta de professor está pausada no momento. Fale com o PassosFit para reativar.</p>`;
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'coachForm') return;
+  e.preventDefault();
+  const f = e.target, say = t => { document.getElementById('coachMsg').textContent = t; };
+  const v = k => f[k].value.trim().replace(/\s+/g, ' ');
+  const data = { name: v('name').slice(0, 60), cref: v('cref').toUpperCase().slice(0, 20), city: v('city').slice(0, 40), wa: v('wa').replace(/[^\d+ ()-]/g, '').slice(0, 20) };
+  if (!data.name || !data.cref || !data.city) return say('Preencha nome, CREF e cidade.');
+  const btn = f.querySelector('button'); btn.disabled = true; say('Enviando…');
+  const user = cloud.user, fs = cloud.fs.raw;
+  try {
+    for (let i = 0; i < 6; i++) { // código curto do link (ex.: ANA4K2): tenta de novo se já existir
+      const code = (cleanCode(firstName(data)).replace(/[^A-Z]/g, '').slice(0, 3) || 'PF') + Math.random().toString(36).slice(2, 5).toUpperCase().replace(/[^A-Z0-9]/g, '7');
+      const ok = await fs.runTransaction(async tx => {
+        const cs = fs.doc('codes/' + code);
+        if ((await tx.get(cs)).exists) return false;
+        tx.set(cs, { uid: user.uid, name: data.name });
+        tx.set(fs.doc('coaches/' + user.uid), { ...data, uid: user.uid, email: (user.email || '').slice(0, 80), code, status: 'pending', at: new Date().toISOString() });
+        return true;
+      });
+      if (ok) { rememberName(data.name); return coachGate(await readCoach(user.uid) || { ...data, uid: user.uid, code, status: 'pending' }); }
+    }
+    throw { code: 'sem-codigo' };
+  } catch (err) { btn.disabled = false; say('Não foi possível enviar (' + (err.code || 'erro') + '). Tente de novo.'); }
+});
+document.addEventListener('click', e => {
+  if (e.target.id === 'coachBack') { lsSet(COACH_KEY, ''); lsSet(ROLE_KEY(cloud.user.uid), ''); document.getElementById('coachBox').hidden = true; startSession(cloud.user); }
+});
+// Igor: lista de professores (aprovar, pausar, reativar). O Igor vê o número de alunos de cada um, não os alunos.
+function coachesHtml() {
+  if (!cloud || cloud.role !== 'admin' || !(cloud.coaches || []).length) return '';
+  const st = { pending: ['Aguardando aprovação', 0], active: ['Ativo', 1], paused: ['Pausado', 2] };
+  const list = cloud.coaches.slice().sort((a, b) => (st[a.status] || [0, 3])[1] - (st[b.status] || [0, 3])[1] || (a.name || '').localeCompare(b.name || '', 'pt-BR'));
+  const wait = list.filter(c => c.status === 'pending').length;
+  return `<section class="card"${wait ? ' style="border:2px solid var(--acc)"' : ''}><div class="card-h"><div class="grow"><h3>Professores (${list.length})</h3>
+      <small>${wait ? `<b>${wait} aguardando aprovação.</b> ` : ''}Outros professores usando o PassosFit com os alunos deles, de graça. Cada um só vê os próprios alunos.</small></div></div>
+    ${list.map(c => `<div class="list-row" style="flex-wrap:wrap;gap:8px"><div class="grow" style="min-width:170px"><b>${esc(c.name || 'Sem nome')}</b>
+        <small style="display:block;color:var(--muted)">CREF ${esc(c.cref || '—')} · ${esc(c.city || '')}${c.wa ? ' · ' + esc(c.wa) : ''}</small>
+        <small style="display:block;color:var(--muted)">${esc(c.email || '')} · ${(st[c.status] || ['?'])[0]}${c.status === 'active' ? ` · ${c.n || 0} aluno${c.n === 1 ? '' : 's'}` : ''}</small></div>
+      ${c.status === 'active' ? `<button class="btn" data-act="coach-set" data-uid="${esc(c.uid)}" data-s="paused">Pausar</button>`
+        : `<button class="btn primary" data-act="coach-set" data-uid="${esc(c.uid)}" data-s="active">${c.status === 'paused' ? 'Reativar' : 'Aprovar'}</button>`}</div>`).join('')}
+    <p class="hint" style="margin:8px 0 0">Para convidar um professor, mande o link: <b>${esc(location.origin + location.pathname)}?professor</b></p></section>`;
+}
+// Professor: o link de convite da turma dele
+function coachLinkHtml() {
+  if (!isCoach() || !cloud.coach || !cloud.coach.code) return '';
+  return `<section class="card"><div class="card-h"><div class="grow"><h3>Seu link de convite</h3>
+      <small>Mande para os seus alunos. Eles criam a conta por este link e o pedido chega aqui para você aceitar.</small></div></div>
+    <p style="margin:0 0 10px;word-break:break-all"><b>${esc(coachLink(cloud.coach))}</b></p>
+    <div class="actions"><button class="btn primary" data-act="coach-copy">Copiar link</button><button class="btn" data-act="coach-wa">Enviar pelo WhatsApp</button></div></section>`;
+}
+const coachCardsHtml = () => coachesHtml() + coachLinkHtml();
 // Professor: pedidos de acesso
 function requestsHtml() {
   const list = (cloud && cloud.requests) || [];
@@ -9758,6 +9919,12 @@ function startAdmin() {
     cloud.requests = snap.docs.map(d => d.data()).sort((a, b) => (a.at || '').localeCompare(b.at || ''));
     if (cloud.ready && ui.view === 'alunos' && !isTyping()) render();
   }, err => console.warn('pedidos (atualize as regras do Firebase):', err.code)));
+  if (cloud.role !== 'admin') return; // professor: sem visitantes do site e sem lista de professores
+  cloud.coaches = [];
+  cloud.unsubs.push(cloud.fs.collection('coaches').onSnapshot(snap => {
+    cloud.coaches = snap.docs.map(d => ({ ...d.data(), uid: d.id }));
+    if (cloud.ready && ['alunos', 'painel'].includes(ui.view) && !isTyping()) render();
+  }, err => console.warn('professores (atualize as regras do Firebase):', err.code)));
   cloud.visits = null;
   cloud.unsubs.push(cloud.fs.collection('visits').onSnapshot(snap => {
     cloud.visits = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -9776,6 +9943,13 @@ function startStudent(pid) {
   // o aluno sempre abre direto no treino de hoje
   ui.view = 'treino'; ui.date = today(); ui.month = ui.date.slice(0, 7); ui.histDay = null;
   cloud.pid = pid; cloud.months = new Map(); cloud.waiting = new Set(); cloud.gotProfiles = false; cloud.lost = false;
+  if (cloud.root) { // aluno de outro professor: guarda de quem é, para abrir direto na turma certa (neste e em outros aparelhos)
+    const cuid = cloud.root.split('/')[1];
+    lsSet(ROLE_KEY(cloud.user.uid), 'cs:' + cuid);
+    if (lsGet('planilha-turma-ok') !== cloud.user.uid + '|' + cuid + '|' + pid)
+      cloud.fs.doc('members/' + cloud.user.uid).set({ coach: cuid, pid }).then(() => lsSet('planilha-turma-ok', cloud.user.uid + '|' + cuid + '|' + pid), e => console.warn('turma:', e.code || e));
+    lsSet(PROF_KEY, '');
+  }
   // internet fraca: abre com a cópia do aparelho (só se ela já tem os treinos; aparelho novo espera o servidor como antes)
   setTimeout(() => { if (cloud.pid === pid && !cloud.ready && cloud.gotProfiles && cloud.cacheM) { cloud.cacheOk = true; cloud.waiting.clear(); onRemote(); } }, CACHE_WAIT);
   cloud.unsubs.push(cloud.fs.doc('profiles/' + pid).onSnapshot(doc => {
@@ -9793,11 +9967,11 @@ function startStudent(pid) {
 // Dados que valem para começar: vieram do servidor, ou o aparelho está sem internet / o servidor demorou
 const freshSnap = snap => !snap.metadata.fromCache || !navigator.onLine || (cloud && cloud.cacheOk);
 async function onRemote() {
-  if (cloud.ready) { runFixes(); return applyRemote(); }
-  if (cloud.cacheOk && cloud.role === 'admin' && cloud.months && cloud.profilesSeen) { cloud.gotProfiles = true; cloud.waiting.clear(); }
+  if (cloud.ready) { runFixes(); setTimeout(coachCount, 0); return applyRemote(); }
+  if (cloud.cacheOk && isProf() && cloud.months && cloud.profilesSeen) { cloud.gotProfiles = true; cloud.waiting.clear(); }
   if (!cloud.gotProfiles || cloud.waiting.size) return;
   cloud.ready = true;
-  if (cloud.role === 'admin' && !remote.size) return firstRun();
+  if (isProf() && !remote.size) return firstRun();
   // fichas alteradas sem internet numa visita anterior: entram no app e sobem juntando com a nuvem
   loadPending();
   let srv = remote;
@@ -9810,7 +9984,7 @@ async function onRemote() {
   enterApp();
   if (cloud.role === 'admin') { runFixes(); setTimeout(dailyBackup, 4000); } // ajustes pontuais + cópia do dia
   // perfis antigos sem código de convite ganham um (e já sobem para a nuvem)
-  if (cloud.role === 'admin' && db.profiles.some(p => p.id !== ME && !p.inviteCode)) { ensureCloudFields(db); scheduleSync(); }
+  if (isProf() && db.profiles.some(p => p.id !== ME && !p.inviteCode)) { ensureCloudFields(db); scheduleSync(); }
 }
 // Ajustes pontuais: só depois de receber os dados do servidor (nunca em cima de uma cópia antiga do aparelho)
 function runFixes() {
@@ -9830,6 +10004,7 @@ async function firstRun() {
   let local = null;
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.exercises)) local = migrate(d); } catch (e) {}
   enterApp(true);
+  if (isCoach()) return coachFirstRun();
   const up = local && (await ask({ title: 'Enviar seus dados para a nuvem?', ok: 'Enviar',
     msg: 'Encontramos treinos salvos neste aparelho. Eles vão para a sua conta e ficam disponíveis em qualquer celular.' })).action === 'ok';
   db = up ? local : seed();
@@ -9840,6 +10015,19 @@ async function firstRun() {
   await syncNow(); render();
   toast(up ? 'Dados enviados para a nuvem.' : 'Conta pronta! Cadastre seus alunos na aba Alunos.');
   setTimeout(dailyBackup, 4000);
+}
+// Primeira vez de um professor novo: o perfil dele com os exercícios básicos (sem cargas) e sem alunos
+async function coachFirstRun() {
+  const c = cloud.coach || {};
+  db = seed();
+  db.sessions = []; db.cardio = []; db.seeded = ['lais'];
+  db.exercises.forEach(e => (e.sets || []).forEach(x => { x.carga = null; }));
+  Object.assign(profile(ME), { name: c.name || 'Professor', ...(c.wa ? { wa: c.wa } : {}) });
+  ensureCloudFields(db);
+  db.profiles.forEach(p => cloud.fullLoaded && cloud.fullLoaded.add(p.id));
+  lastSynced = new Map();
+  await syncNow(); fixUi(); render();
+  toast(`Bem-vindo, ${esc(firstName(profile(ME)))}! O seu link de convite para os alunos fica na área de Alunos.`);
 }
 function ensureCloudFields(d) {
   d.profiles.forEach(p => {
@@ -9914,7 +10102,7 @@ function oneCardioPerDay(list) {
 // O app (db) dividido nos documentos da nuvem
 function splitDb() {
   const out = new Map(), own = new Set(cloud.role === 'student' ? [cloud.pid] : db.profiles.map(p => p.id));
-  if (cloud.role === 'admin') for (const p of db.profiles) {
+  if (isProf()) for (const p of db.profiles) {
     const { id, color, body, ctMode, consultReq, seen, seenAt, days, cardioDays, loginEmail, replies, photo, ...meta } = p;
     if (id === ME && photo) meta.photo = photo;
     // o aluno não lê o perfil do professor: nome e WhatsApp do professor vão na ficha de cada aluno
@@ -10307,11 +10495,17 @@ function showAuth(mode, msg = '') {
   const v2 = isV2(), art = document.getElementById('authArt');
   art.hidden = document.getElementById('authTop').hidden = !v2 || mode === 'loading';
   if (v2 && !art.innerHTML) { art.innerHTML = `<div class="v2-ph-art">${PFA.animHtml('agacha', 'v2-ph-ghost')}${PFA.animHtml('agacha', 'v2-ph-fig')}</div><div class="v2-ph-shade"></div>`; document.getElementById('authMark').innerHTML = v2Mark('var(--on-accent)'); PFA.start(); }
-  document.getElementById('authLead').hidden = !(v2 && mode === 'login');
+  // aluno de outro professor (ou o próprio professor): a tela de entrar não fala "do Igor"
+  const notIgor = !!lsGet(PROF_KEY) || !!lsGet(COACH_KEY) || (() => { try { return Object.keys(localStorage).some(k => k.startsWith('planilha-papel-') && /^(cs:|coach)/.test(localStorage.getItem(k) || '')); } catch (e) { return false; } })();
+  document.getElementById('authLead').hidden = !(v2 && mode === 'login') || notIgor;
+  { const by = document.querySelector('#authTop .v2-by'); if (by) by.textContent = notIgor ? 'treino guiado' : 'por Igor Pedro · treino guiado'; }
   document.body.classList.add('locked'); $auth.hidden = false;
   const inv = pendingInvite(), isSignup = mode === 'signup';
-  document.getElementById('authSub').textContent = { loading: 'Carregando…', login: v2 ? 'Entre para treinar' : 'Entre na sua conta', signup: inv ? 'Você recebeu um convite! Crie sua conta.' : 'Criar conta', noprofile: 'Falta o professor liberar seu acesso.' }[mode];
-  $authForm.hidden = mode === 'loading' || mode === 'noprofile';
+  const wantCoach = !!lsGet(COACH_KEY) && !inv;
+  document.getElementById('authSub').textContent = { loading: 'Carregando…', login: v2 ? 'Entre para treinar' : 'Entre na sua conta', signup: inv ? 'Você recebeu um convite! Crie sua conta.' : wantCoach ? 'Crie sua conta de professor' : 'Criar conta', noprofile: 'Falta o professor liberar seu acesso.', coach: '' }[mode];
+  $authForm.hidden = mode === 'loading' || mode === 'noprofile' || mode === 'coach';
+  document.getElementById('coachBox').hidden = true;
+  document.getElementById('authCoach').hidden = !['login', 'signup', 'noprofile'].includes(mode) || !!inv || !!lsGet(PROF_KEY) || (wantCoach && mode === 'signup');
   document.getElementById('authCodeF').hidden = !isSignup;
   document.getElementById('authNameF').hidden = !(isSignup && !inv);
   document.getElementById('authCodeT').hidden = true;
@@ -10319,10 +10513,10 @@ function showAuth(mode, msg = '') {
   $authForm.pass.autocomplete = isSignup ? 'new-password' : 'current-password';
   document.getElementById('authOk').textContent = isSignup ? 'Criar conta' : 'Entrar';
   if (v2) document.getElementById('authOk').innerHTML = `${isSignup ? 'CRIAR CONTA' : 'ENTRAR'}<span class="c"><svg viewBox="0 0 24 24" class="v2i"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
-  document.getElementById('authToggle').hidden = mode === 'loading' || mode === 'noprofile';
+  document.getElementById('authToggle').hidden = mode === 'loading' || mode === 'noprofile' || mode === 'coach';
   document.getElementById('authToggle').textContent = isSignup ? 'Já tenho conta: entrar' : 'Primeiro acesso? Criar conta';
   document.getElementById('authForgot').hidden = mode !== 'login';
-  document.getElementById('authOut').hidden = mode !== 'noprofile';
+  document.getElementById('authOut').hidden = mode !== 'noprofile' && mode !== 'coach';
   document.getElementById('authRescue').hidden = !(mode === 'noprofile' && myRescuePids().length && !(cloud && cloud.myRequest)); // se o pedido não foi, dá para mandar o arquivo
   document.getElementById('authMsg').textContent = msg;
   if ((mode === 'signup' || mode === 'login') && !logVisit.done) { logVisit.done = true; logVisit.src = visitSrc(inv); logVisit(); }
@@ -10338,7 +10532,8 @@ function showAuth(mode, msg = '') {
     document.getElementById('authOk').hidden = sent && !useCode;
     document.getElementById('authOk').textContent = useCode ? 'Usar código' : 'Pedir acesso ao professor';
     document.getElementById('authCodeT').hidden = useCode;
-    document.getElementById('authMsg').innerHTML = msg || (sent ? '<i class="ic ic-okc"></i> <b>Pedido enviado.</b> Assim que o professor aceitar, o app abre sozinho.' : 'Toque para pedir acesso: o pedido chega para o seu professor aceitar.');
+    const pn = cloud && cloud.profName ? esc(cloud.profName) : '';
+    document.getElementById('authMsg').innerHTML = msg || (sent ? `<i class="ic ic-okc"></i> <b>Pedido enviado${pn ? ' para ' + pn : ''}.</b> Assim que ${pn ? 'for aceito' : 'o professor aceitar'}, o app abre sozinho.` : `Toque para pedir acesso: o pedido chega para ${pn || 'o seu professor'} aceitar.`);
   } else { $authForm.email.parentElement.hidden = $authForm.pass.parentElement.hidden = false; document.getElementById('authOk').hidden = false; }
 }
 const NO_LOGIN = 'E-mail ou senha incorretos. Confira e tente de novo, ou toque em "Esqueci a senha". Ainda não tem conta? Toque em "Primeiro acesso? Criar conta".';
@@ -10370,7 +10565,12 @@ $authForm.addEventListener('submit', async e => {
 });
 document.getElementById('authToggle').onclick = () => showAuth(authMode === 'signup' ? 'login' : 'signup');
 document.getElementById('authCodeT').onclick = () => { cloud.useCode = true; showAuth('noprofile'); };
-document.getElementById('authOut').onclick = () => cloud.auth.signOut();
+document.getElementById('authOut').onclick = () => { lsSet(COACH_KEY, ''); cloud.auth.signOut(); };
+document.getElementById('authCoach').onclick = () => {
+  lsSet(COACH_KEY, '1');
+  if (cloud && cloud.user) return startSession(cloud.user); // já tem conta: vai para o cadastro de professor
+  showAuth('signup');
+};
 // Aluno cujo perfil sumiu da nuvem: baixa a cópia que ficou no aparelho para o professor recuperar
 const myRescuePids = () => { const r = readRescue(), me = cloud && cloud.user && cloud.user.uid; return me ? Object.keys(r).filter(pid => (r[pid].docs['profiles/' + pid] || {}).uid === me) : []; };
 document.getElementById('authRescue').onclick = () => downloadText(`resgate-${today()}.json`, rescueFile(myRescuePids()));
@@ -10394,7 +10594,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '23/11-21:31';
+const APP_VERSION = '05/12-01:30';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';

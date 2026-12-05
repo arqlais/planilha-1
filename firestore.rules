@@ -5,6 +5,7 @@ rules_version = '2';
 // - Aluno: lê o próprio perfil (treinos, divisão, recados) e lê/grava as próprias marcações.
 // - Convite: o aluno liga a conta dele a um perfil informando o código de convite daquele perfil.
 // - Pedido de acesso: quem cria conta sem código manda um pedido; o professor aceita no app.
+// - Outros professores: cada um num espaço só dele (coaches/{uid}); o Igor aprova ou pausa.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -65,6 +66,88 @@ service cloud.firestore {
     // Cópias automáticas diárias (só o professor)
     match /backups/{id} {
       allow read, write: if isAdmin();
+    }
+
+    // ---------- Vários professores (de graça) ----------
+    // Cada professor novo tem um espaço só dele: coaches/{uid}/profiles e coaches/{uid}/requests.
+    // O Igor aprova ou pausa o professor (status). O Igor vê o cadastro e o número de alunos, não os alunos.
+    function coachActive(c) {
+      return request.auth != null && request.auth.uid == c
+        && get(/databases/$(database)/documents/coaches/$(c)).data.status == 'active';
+    }
+    function coachOwner(c, pid) {
+      return request.auth != null
+        && get(/databases/$(database)/documents/coaches/$(c)/profiles/$(pid)).data.uid == request.auth.uid;
+    }
+    function short(d, k, n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
+
+    // Código do link do professor (passosfit.com.br/?prof=CODIGO): quem tem conta lê; o professor cria o dele
+    match /codes/{code} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && code.matches('[A-Z0-9]{4,8}')
+        && request.resource.data.keys().hasOnly(['uid', 'name'])
+        && request.resource.data.uid == request.auth.uid && short(request.resource.data, 'name', 60);
+      allow update, delete: if isAdmin();
+    }
+
+    match /coaches/{c} {
+      allow get: if isAdmin() || (request.auth != null && request.auth.uid == c);
+      allow list, delete: if isAdmin();
+      // cadastro: sempre começa "aguardando aprovação", com o próprio código
+      allow create: if request.auth != null && request.auth.uid == c
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'cref', 'city', 'wa', 'email', 'code', 'status', 'at'])
+        && request.resource.data.uid == c && request.resource.data.status == 'pending'
+        && short(request.resource.data, 'name', 60) && short(request.resource.data, 'cref', 20)
+        && short(request.resource.data, 'city', 40) && short(request.resource.data, 'wa', 20)
+        && short(request.resource.data, 'email', 80) && short(request.resource.data, 'at', 30)
+        && request.resource.data.code is string
+        && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == c;
+      // o Igor muda tudo (aprovar, pausar); o professor só atualiza o número de alunos
+      allow update: if isAdmin()
+        || (request.auth != null && request.auth.uid == c
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])
+            && request.resource.data.n is int);
+
+      match /profiles/{pid} {
+        allow read, create, update: if coachActive(c);
+        allow delete: if false;
+        // aluno lê só o próprio perfil
+        allow get, list: if request.auth != null && resource.data.uid == request.auth.uid;
+        // aluno usa o convite (igual aos alunos do Igor)
+        allow update: if request.auth != null
+          && resource.data.uid == null
+          && resource.data.inviteCode is string
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'claim'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.claim == resource.data.inviteCode;
+        match /months/{month} {
+          allow read, create, update: if coachActive(c) || coachOwner(c, pid);
+          allow delete: if false;
+        }
+      }
+
+      // pedido de acesso de aluno novo para este professor
+      match /requests/{uid} {
+        allow read, delete: if coachActive(c) || (request.auth != null && request.auth.uid == uid);
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && get(/databases/$(database)/documents/coaches/$(c)).data.status == 'active'
+          && request.resource.data.uid == uid
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'at', 'rescue'])
+          && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 60
+          && (request.resource.data.get('email', '') == ''
+              || request.resource.data.email.lower() == request.auth.token.get('email', '').lower());
+      }
+    }
+
+    // De qual professor o aluno é (para abrir na turma certa em qualquer aparelho). Só o próprio aluno grava,
+    // e só se ele for mesmo aluno daquele professor.
+    match /members/{uid} {
+      allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['coach', 'pid'])
+        && request.resource.data.coach is string && request.resource.data.pid is string
+        && get(/databases/$(database)/documents/coaches/$(request.resource.data.coach)/profiles/$(request.resource.data.pid)).data.uid == uid;
+      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == uid);
     }
 
     match /profiles/{pid} {
