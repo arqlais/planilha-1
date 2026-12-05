@@ -1095,6 +1095,7 @@ body.v2-full main{margin-top:0}
 .anim svg{width:100%;height:100%;display:block}
 .anim .play{position:absolute;right:6px;bottom:6px;width:22px;height:22px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center}
 .anim .play svg{width:11px;height:11px;fill:currentColor}
+.anim .anim-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.anim .play{z-index:1}
 .v2-greet{font-family:'Outfit','Archivo',sans-serif;font-weight:300;font-size:34px;line-height:1.05;letter-spacing:-.02em;margin:2px 2px 16px}
 .v2-greet b{font-weight:600}
 .v2-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
@@ -3343,8 +3344,8 @@ const HOWTO = {
 // Explicação do exercício (no estilo dos vídeos de treino): séries, músculos acesos no corpo, o movimento e o passo a passo
 const zoneName = (e, k) => { const z = zoneOf(e, k); return !z ? MUSC[k] : k === 'pant' ? ZONE_NAMES[k][z] : `${MUSC[k]} (${ZONE_NAMES[k][z]})`; };
 // vídeo do movimento (boneco realista) para alguns exercícios; o bonequinho fica por baixo se o vídeo não carregar (sem internet)
-const EX_VIDEOS = [[/^agachamento( livre)?( com barra)?$/, 'videos/agachamento-barra.mp4']];
-const exVideoOf = ex => { const n = normName(ex && ex.name); const f = EX_VIDEOS.find(([r]) => r.test(n)); return f ? f[1] : ''; };
+const EX_VIDEOS = [[/^agachamento( livre)?( com barra)?$/, 'videos/agachamento-barra.mp4', 'agacha']]; // nome, vídeo, desenho (Livre/Máquina: só no desenho certo)
+const exVideoOf = ex => { const n = normName(ex && ex.name); const f = EX_VIDEOS.find(([r, , k]) => r.test(n) && v2Key(ex) === k); return f ? f[1] : ''; };
 function exGuideHtml(ex) {
   const k = v2Key(ex), m = musclesOf(ex), B = bodyMapOf(ex.profileId === ME ? ui.profile : ex.profileId), tm = isTimed(ex);
   // nível de cada pedaço do desenho: 2 = trabalha mais, 1 = ajuda; tríceps e panturrilha acendem só a parte certa
@@ -3378,7 +3379,8 @@ function openExGuide(ex) {
 function v2HowHtml(ex, lock) {
   const k = v2Key(ex), pr = PFA.pairOf(k), eq = pr ? (k === pr[1] ? 'maq' : 'livre') : '', demo = true; // todo exercício abre a explicação
   const can = !ui.studentMode || !lock;
-  return `<div class="v2-howto"${demo ? ` data-act="demo-ex" data-id="${ex.id}" role="button"` : ''}>${PFA.animHtml(k, 'v2-howto-anim', demo)}<span class="grow"><b>Como fazer <em class="xg-more">ver explicação ›</em></b><small>${esc((/barra fixa/.test(normName(ex.name)) && 'Pendurado na barra: puxe o corpo até o queixo passar da barra e desça devagar.') || HOWTO[k] || 'Siga o movimento do bonequinho, devagar e com controle.')}</small>
+  const vid = exVideoOf(ex), anim = PFA.animHtml(k, 'v2-howto-anim', demo).replace('</svg>', vid ? `</svg><video class="anim-vid" src="${vid}" autoplay loop muted playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video>` : '</svg>');
+  return `<div class="v2-howto"${demo ? ` data-act="demo-ex" data-id="${ex.id}" role="button"` : ''}>${anim}<span class="grow"><b>Como fazer <em class="xg-more">ver explicação ›</em></b><small>${esc((/barra fixa/.test(normName(ex.name)) && 'Pendurado na barra: puxe o corpo até o queixo passar da barra e desça devagar.') || HOWTO[k] || 'Siga o movimento do bonequinho, devagar e com controle.')}</small>
     ${pr ? `<span class="v2-eq">${[['livre', 'Livre'], ['maq', 'Máquina']].map(([v, l]) => `<button class="${eq === v ? 'on' : ''}" data-act="v2-equip" data-id="${ex.id}" data-v="${v}" ${can ? '' : 'disabled'}>${l}</button>`).join('')}</span>` : ''}</span></div>`;
 }
 function v2Gauge(p, label) {
@@ -10685,7 +10687,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '05/12-11:39';
+const APP_VERSION = '05/12-12:12';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
