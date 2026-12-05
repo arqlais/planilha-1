@@ -1240,7 +1240,7 @@ body.desk .v2-greet{font-size:46px}
 :root[data-skin="v2"]{--accent:#C9F03D;--on-accent:#12150F}
 :root[data-skin="v2"] #auth{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:stretch;padding:0;background:#0A1330;overflow-y:auto;color:#fff}
 .v2-auth-art{position:fixed!important;inset:0;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#1E3AA8 0%,#0E1A4E 45%,#070B22 100%)}
-/* Tela de entrar: fundo animado (luzes, pegadas andando e linha de batimento) */
+/* Tela de entrar: fundo animado (luzes e linha de batimento) */
 .au-orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
 .au-orb.a{width:46vmax;height:46vmax;left:-14vmax;top:8vh;background:#2E4BDB;animation:auOrbA 16s ease-in-out infinite alternate}
 .au-orb.b{width:34vmax;height:34vmax;right:-10vmax;bottom:-6vh;background:#7B5CFF;opacity:.35;animation:auOrbB 19s ease-in-out infinite alternate}
@@ -1248,12 +1248,10 @@ body.desk .v2-greet{font-size:46px}
 @keyframes auOrbA{to{transform:translate(8vmax,6vmax) scale(1.12)}}
 @keyframes auOrbB{to{transform:translate(-7vmax,-5vmax) scale(.9)}}
 .au-svg{position:absolute;inset:0;width:100%;height:100%}
-.au-step{fill:#C9F03D;opacity:0;animation:auStep 4.2s ease-in-out infinite}
-@keyframes auStep{0%{opacity:0;transform:scale(.6)}6%{opacity:.8;transform:scale(1)}45%{opacity:.45}75%,100%{opacity:0}}
 .au-pulse{fill:none;stroke:#C9F03D;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1400;stroke-dashoffset:1400;opacity:.55;filter:drop-shadow(0 0 6px rgba(201,240,61,.7));animation:auPulse 4.2s cubic-bezier(.6,.1,.3,1) infinite}
 @keyframes auPulse{0%{stroke-dashoffset:1400;opacity:0}10%{opacity:.6}60%{stroke-dashoffset:0;opacity:.6}100%{stroke-dashoffset:-1400;opacity:0}}
 .au-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(70% 60% at 50% 45%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 45%,#000,transparent)}
-@media (prefers-reduced-motion:reduce){.au-orb,.au-pulse{animation:none}.au-pulse{stroke-dashoffset:0}.au-step{animation:none;opacity:.35}}
+@media (prefers-reduced-motion:reduce){.au-orb,.au-pulse{animation:none}.au-pulse{stroke-dashoffset:0}}
 .v2-auth-top{position:relative;z-index:2;padding:calc(42px + env(safe-area-inset-top)) 24px 0;max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center}
 .v2-auth-top .v2-lmark{margin:0 0 14px}
 .v2-auth-top .v2-wm{font-size:40px;letter-spacing:-.045em}
@@ -10510,16 +10508,10 @@ function setLoader(on) {
   const t0 = performance.now(), kg = document.getElementById('loaderKg');
   loaderT = setInterval(() => { const t = ((performance.now() - t0) % 3000) / 3000; kg.textContent = t < 0.2 ? 20 : t < 0.4 ? 40 : t < 0.6 ? 60 : 80; }, 100);
 }
-// Fundo animado da tela de entrar: luzes que se mexem, pegadas subindo a tela (os "passos") e uma linha de batimento
+// Fundo animado da tela de entrar: luzes que se mexem devagar e uma linha de batimento
 function authArtHtml() {
-  const foot = (x, y, r, left, i) => `<g transform="translate(${x} ${y}) rotate(${r})${left ? ' scale(-1 1)' : ''}"><g class="au-step" style="animation-delay:${(i * 0.42).toFixed(2)}s;transform-origin:0 0">
-      <ellipse cx="0" cy="6" rx="7.5" ry="12"/><circle cx="-4.5" cy="-11" r="2.6"/><circle cx="0" cy="-13" r="2.9"/><circle cx="4.6" cy="-11.5" r="2.4"/><circle cx="8" cy="-8" r="2"/></g></g>`;
-  // duas trilhas de pegadas subindo pelas laterais (longe do nome e do quadro de entrar)
-  const steps = [[150, 940, 8], [168, 850, 4], [176, 760, -2], [170, 670, -8], [152, 580, -12], [128, 490, -10], [112, 400, -4], [110, 310, 4],
-    [850, 900, -6], [836, 810, -2], [832, 720, 4], [840, 630, 10], [860, 540, 12], [882, 450, 8], [892, 360, 2], [888, 270, -4]];
   return `<div class="au-orb a"></div><div class="au-orb b"></div><div class="au-orb c"></div><div class="au-grid"></div>
     <svg class="au-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      ${steps.map(([x, y, r], i) => foot(x + (i % 2 ? 16 : -16) * Math.cos(r * Math.PI / 180), y + (i % 2 ? 16 : -16) * Math.sin(r * Math.PI / 180), r, i % 2 === 0, i % 8 + (i >= 8 ? 0.5 : 0))).join('')}
       <path class="au-pulse" d="M-20 760 H250 L285 700 L320 820 L360 640 L395 760 H520 L545 725 L570 790 L600 760 H1020"/>
     </svg><div class="v2-ph-shade" style="background:linear-gradient(180deg,rgba(5,8,20,.15),rgba(5,8,20,.05) 40%,rgba(5,8,20,.55))"></div>`;
 }
@@ -10627,7 +10619,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '05/12-10:37';
+const APP_VERSION = '05/12-10:39';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
