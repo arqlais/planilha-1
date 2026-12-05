@@ -17,6 +17,16 @@ Leia antes de qualquer tarefa. Este repositório é **público**: nunca coloque 
   Documentos especiais em months: `prefs` (preferências e respostas do aluno nos recados), `own` (treinos montados pelo aluno), `body` (medidas).
 - Ajustes únicos de dados: função `fixOnce()`, cada ajuste marcado em `profile(ME).fixes`.
 
+## Vários professores (de graça)
+- O Igor (admin) e os alunos dele continuam em `profiles/...` e `requests/...`: nada mudou para eles.
+- Cada professor novo tem um espaço só dele: `coaches/{uid}` (cadastro: nome, CREF, cidade, WhatsApp, `code`, `status` pending/active/paused, `n` = nº de alunos),
+  `coaches/{uid}/profiles/...` (o perfil `me` dele e os alunos) e `coaches/{uid}/requests/...` (pedidos de alunos novos).
+- O app continua escrevendo `profiles/...` e `requests/...`; `scopedFs()` põe na frente `cloud.root` (`coaches/{uid}/`) para o professor e os alunos dele.
+- `codes/{CODIGO}` liga o link `?prof=CODIGO` ao professor. `members/{uid do aluno}` diz de qual professor o aluno é (abre na turma certa em qualquer aparelho).
+- Papéis: `cloud.role` = `admin` (Igor), `coach` (outro professor) ou `student`. `isProf()` = admin ou coach. Só o Igor tem cópias automáticas,
+  versões salvas, visitantes do site, ajustes `fixOnce()` e a lista de professores (aprovar/pausar).
+- Links: `?professor` abre o cadastro de professor; `?prof=CODIGO` leva o aluno novo para aquele professor.
+
 ## Visual novo (desenho "Passos Fit 2.0", feito pela esposa do Igor)
 - Vale para todos. Liga com `data-skin="v2"` no `<html>`; `skinOn()` diz se está ligado. O professor pode desligar só no aparelho dele (Configurações).
 - Código do visual novo: funções e classes com prefixo `v2` (ex.: `renderStudentTreinoV2`, `cardHtmlV2`, `renderPainelV2`), bonequinhos animados em `PFA`, artes do treino feito em `PFP`.
