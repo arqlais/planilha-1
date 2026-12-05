@@ -4253,7 +4253,7 @@ function renderMeuPerfilV2() {
       <div class="v2-grid3"><div><b>${s.weekDays}</b><small>treinos/sem</small></div><div><b>${pc == null ? '–' : `${pc > 0 ? '+' : ''}${pc}%`}</b><small>peso total</small></div><div><b>${fmtMin(cardioWeekOf(p).done)}</b><small>min cardio</small></div></div>
       <div class="v2-rowx" style="gap:8px;margin-top:14px"><button class="v2-btn sm pri" style="flex:1;margin:0" data-act="v2-mytreino">${v2Ico(V2PNAV.treino)}Treino de hoje</button><button class="v2-btn sm" style="flex:1;margin:0;background:rgba(255,255,255,.12)" data-act="my-student">${v2Ico(V2PNAV.eu)}Perfil de aluno</button></div>
       <div class="v2-pfacts"><button data-act="open-profile" data-pid="${ME}" data-v="historico">Histórico</button><button data-act="open-profile" data-pid="${ME}" data-v="evolucao">Evolução</button><button data-act="go-montar">Montar detalhado</button></div></section>
-      ${cardioWeekHtml(p)}</div><div class="v2-pf-b">${perfilHtml(p, true)}</div></div>`;
+      ${CLOUD && cloud ? inviteCoachHtml() : ''}${cardioWeekHtml(p)}</div><div class="v2-pf-b">${perfilHtml(p, true)}</div></div>`;
 }
 function renderAjustesV2() {
   $main.innerHTML = `<div class="v2-top"><button class="v2-icbtn" data-view="painel" aria-label="Voltar">${V2I.back}</button><div class="grow"><small>Professor</small><h2>Ajustes e backup</h2></div></div>
@@ -8304,6 +8304,8 @@ $main.addEventListener('click', e => {
       confirmAsk(`Pausar ${c.name}?`, 'O professor não consegue entrar enquanto estiver pausado. Os alunos dele continuam treinando. Dá para reativar depois.', 'Pausar').then(ok => ok && go());
       return;
     }
+    case 'coach-inv-copy': copyText(coachInviteLink()).then(ok => toast(ok ? 'Link para professores copiado.' : 'Copie o link manualmente.')); return;
+    case 'coach-inv-wa': { const t = `Oi! Estou usando o PassosFit para acompanhar os treinos dos meus alunos e você pode usar também, de graça. Crie sua conta de professor por este link: ${coachInviteLink()}`; location.href = `whatsapp://send?text=${encodeURIComponent(t)}`; return; }
     case 'coach-copy': copyText(coachLink(cloud.coach)).then(ok => toast(ok ? 'Link copiado.' : 'Copie o link manualmente.')); return;
     case 'coach-wa': { const t = `Oi! Vou acompanhar seus treinos pelo PassosFit. Crie sua conta por este link: ${coachLink(cloud.coach)}`; location.href = `whatsapp://send?text=${encodeURIComponent(t)}`; return; }
     case 'req-ok': b.disabled = true; return acceptRequest(b.dataset.uid).catch(err => { b.disabled = false; cloudError(err); });
@@ -9460,8 +9462,18 @@ document.addEventListener('click', e => {
   if (e.target.id === 'coachBack') { lsSet(COACH_KEY, ''); lsSet(ROLE_KEY(cloud.user.uid), ''); document.getElementById('coachBox').hidden = true; startSession(cloud.user); }
 });
 // Igor: lista de professores (aprovar, pausar, reativar). O Igor vê o número de alunos de cada um, não os alunos.
+// Igor: link para convidar outros professores (aparece no Meu perfil e na aba Alunos)
+const coachInviteLink = () => `${location.origin}${location.pathname}?professor`;
+function inviteCoachHtml() {
+  if (!cloud || cloud.role !== 'admin') return '';
+  return `<section class="card xc-inv"><div class="card-h"><div class="grow"><h3>Convidar professores</h3>
+      <small>Mande este link para outros professores usarem o PassosFit com os alunos deles, de graça. Eles se cadastram e você aprova.</small></div></div>
+    <p style="margin:0 0 10px;word-break:break-all"><b>${esc(coachInviteLink())}</b></p>
+    <div class="actions"><button class="btn primary" data-act="coach-inv-copy">Copiar link</button><button class="btn" data-act="coach-inv-wa">Enviar pelo WhatsApp</button></div></section>`;
+}
 function coachesHtml() {
-  if (!cloud || cloud.role !== 'admin' || !(cloud.coaches || []).length) return '';
+  if (!cloud || cloud.role !== 'admin') return '';
+  if (!(cloud.coaches || []).length) return inviteCoachHtml();
   const st = { pending: ['Aguardando aprovação', 0], active: ['Ativo', 1], paused: ['Pausado', 2] };
   const list = cloud.coaches.slice().sort((a, b) => (st[a.status] || [0, 3])[1] - (st[b.status] || [0, 3])[1] || (a.name || '').localeCompare(b.name || '', 'pt-BR'));
   const wait = list.filter(c => c.status === 'pending').length;
@@ -9472,7 +9484,8 @@ function coachesHtml() {
         <small style="display:block;color:var(--muted)">${esc(c.email || '')} · ${(st[c.status] || ['?'])[0]}${c.status === 'active' ? ` · ${c.n || 0} aluno${c.n === 1 ? '' : 's'}` : ''}</small></div>
       ${c.status === 'active' ? `<button class="btn" data-act="coach-set" data-uid="${esc(c.uid)}" data-s="paused">Pausar</button>`
         : `<button class="btn primary" data-act="coach-set" data-uid="${esc(c.uid)}" data-s="active">${c.status === 'paused' ? 'Reativar' : 'Aprovar'}</button>`}</div>`).join('')}
-    <p class="hint" style="margin:8px 0 0">Para convidar um professor, mande o link: <b>${esc(location.origin + location.pathname)}?professor</b></p></section>`;
+    <p class="hint" style="margin:8px 0 0">Para convidar um professor, mande o link: <b>${esc(coachInviteLink())}</b></p>
+    <div class="actions" style="margin-top:8px"><button class="btn" data-act="coach-inv-copy">Copiar link</button><button class="btn" data-act="coach-inv-wa">Enviar pelo WhatsApp</button></div></section>`;
 }
 // Professor: o link de convite da turma dele
 function coachLinkHtml() {
@@ -10619,7 +10632,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '05/12-10:39';
+const APP_VERSION = '05/12-10:51';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
