@@ -505,7 +505,7 @@ nav.bottom button.on{background:var(--acc-soft);color:var(--acc)}
 .xg-leg .mm-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
 .xg-leg .mm-dot.l2{background:var(--acc)}.xg-leg .mm-dot.l1{background:color-mix(in srgb,var(--acc) 40%,#56639a)}
 .xg-stage{position:relative;margin:10px 0 12px;border-radius:20px;overflow:hidden;background:radial-gradient(90% 90% at 50% 20%,#24398C,#101C4F 70%);aspect-ratio:120/78;display:grid;place-items:center}
-.xg-anim{width:100%;height:100%;--halo:#1A2A5E}.xg-anim svg{width:100%;height:100%}
+.xg-anim{width:100%;height:100%;--halo:#1A2A5E}.xg-stage .xg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.xg-anim svg{width:100%;height:100%}
 .xg-steps{margin:0;padding-left:22px;font-size:14.5px;line-height:1.45;counter-reset:none}.xg-steps li{margin-bottom:6px}
 .xg-steps li::marker{color:var(--acc);font-weight:800}
 .xg-more{font-style:normal;font-weight:700;font-size:12px;color:var(--acc);margin-left:6px;white-space:nowrap}
@@ -3342,6 +3342,9 @@ const HOWTO = {
 };
 // Explicação do exercício (no estilo dos vídeos de treino): séries, músculos acesos no corpo, o movimento e o passo a passo
 const zoneName = (e, k) => { const z = zoneOf(e, k); return !z ? MUSC[k] : k === 'pant' ? ZONE_NAMES[k][z] : `${MUSC[k]} (${ZONE_NAMES[k][z]})`; };
+// vídeo do movimento (boneco realista) para alguns exercícios; o bonequinho fica por baixo se o vídeo não carregar (sem internet)
+const EX_VIDEOS = [[/^agachamento( livre)?( com barra)?$/, 'videos/agachamento-barra.mp4']];
+const exVideoOf = ex => { const n = normName(ex && ex.name); const f = EX_VIDEOS.find(([r]) => r.test(n)); return f ? f[1] : ''; };
 function exGuideHtml(ex) {
   const k = v2Key(ex), m = musclesOf(ex), B = bodyMapOf(ex.profileId === ME ? ui.profile : ex.profileId), tm = isTimed(ex);
   // nível de cada pedaço do desenho: 2 = trabalha mais, 1 = ajuda; tríceps e panturrilha acendem só a parte certa
@@ -3361,7 +3364,7 @@ function exGuideHtml(ex) {
     <div class="xg-top">${sr ? `<span class="xg-sr">${sr}${tm ? '' : ' reps'}</span>` : ''}${main.length ? `<span class="xg-zone">${esc(main[0])}</span>` : ''}</div>
     <div class="xg-map mmap on">${view(B.F, B.bF, B.vF, 'Frente')}${view(B.B, B.bB, B.vB, 'Costas')}</div>
     ${main.length || help.length ? `<div class="xg-leg">${main.length ? `<p><i class="mm-dot l2"></i><b>Trabalha mais:</b> ${esc(main.join(', '))}</p>` : ''}${help.length ? `<p><i class="mm-dot l1"></i><b>Ajuda:</b> ${esc(help.join(', '))}</p>` : ''}</div>` : ''}
-    <div class="xg-stage">${PFA.animHtml(k, 'xg-anim big-anim')}</div>
+    <div class="xg-stage">${PFA.animHtml(k, 'xg-anim big-anim')}${exVideoOf(ex) ? `<video class="xg-video" src="${exVideoOf(ex)}" autoplay loop muted playsinline disablepictureinpicture preload="auto" aria-label="Vídeo do movimento"></video>` : ''}</div>
     <ol class="xg-steps">${steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
   </div>`;
 }
@@ -10682,7 +10685,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '05/12-10:58';
+const APP_VERSION = '05/12-11:18';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
