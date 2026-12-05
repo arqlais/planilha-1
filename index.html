@@ -1999,19 +1999,13 @@ const ZONE_NAMES = { peito: { sup: 'parte de cima', med: 'parte do meio', inf: '
 const ZONE_BANDS = { peito: { sup: [0, .42], med: [.3, .72], inf: [.62, 1] }, abdomen: { sup: [0, .45], inf: [.45, 1] } };
 const zoneOf = (e, k) => { const n = normName(e.name), r = ZONE_RULES.find(x => x[1] === k && x[0].test(n)); return r ? r[2] : ''; };
 const partZone = (k, nm) => k === 'triceps' ? (/longa/.test(nm) ? 'longa' : 'lat') : k === 'pant' ? (/Sóleo/.test(nm) ? 'soleo' : /Gastrocn/.test(nm) ? 'gastro' : '-') : null;
-// Séries por grupo contando o exercício composto: o grupo do exercício e os músculos principais contam 1 série;
-// os músculos que ajudam de verdade contam meia série (ex.: supino inclinado = 1 de peito + ½ de tríceps + ½ de ombros).
-// Estabilizadores (lombar, antebraço, trapézio, abdômen, adutores, panturrilha) não entram como meia série.
 const MUSC_TO_GROUP = { peito: 'Peito', deltAnt: 'Ombros', deltLat: 'Ombros', deltPost: 'Ombros', trap: 'Ombros', dorsal: 'Costas', meio: 'Costas', lombar: 'Costas',
   biceps: 'Bíceps', antebraco: 'Bíceps', triceps: 'Tríceps', abdomen: 'Abdômen', obliquo: 'Abdômen', quad: 'Quadríceps', adutor: 'Glúteos', posterior: 'Posteriores',
   gluteo: 'Glúteos', gluteoMed: 'Glúteos', pant: 'Panturrilha', tibial: 'Panturrilha', manguito: 'Ombros', serratil: 'Peito' };
 const HALF_MUSC = ['peito', 'deltAnt', 'deltLat', 'deltPost', 'dorsal', 'meio', 'biceps', 'triceps', 'quad', 'posterior', 'gluteo'];
-function groupWeights(e) {
-  const g = groupOf(e), w = { [g]: 1 }, m = musclesOf(e);
-  m.p.forEach(k => { w[MUSC_TO_GROUP[k]] = 1; });
-  m.s.filter(k => HALF_MUSC.includes(k)).forEach(k => { const x = MUSC_TO_GROUP[k]; if (!w[x]) w[x] = .5; });
-  return w;
-}
+// Séries por grupo (pedido do Igor, 05/12): conta só as séries feitas de verdade, no grupo do próprio exercício.
+// 4 séries de elevação lateral = 4 séries de ombros; o supino não soma nada em ombros nem em tríceps.
+function groupWeights(e) { return { [groupOf(e)]: 1 }; }
 // Desenho do corpo: caminhos de "react-native-body-highlighter" (licença MIT, (c) 2022 ELABBASSI Hicham,
 // github.com/HichamELBSI/react-native-body-highlighter), com nomes anatômicos e ligação aos músculos do PassosFit.
 // [músculos que acendem, nome anatômico, lado esquerdo, lado direito]
@@ -6616,7 +6610,7 @@ function weekSetsHtml(p) {
       ${[...new Set(why[ui.wsOpen].map(x => x.d))].map(d => { const xs = why[ui.wsOpen].filter(x => x.d === d);
         return `<div class="plan-row"><div class="grow"><b>${weekday(d).replace(/^./, c => c.toUpperCase())} ${fmtDate(d)}</b> <span class="ws-when ${d > t ? 'fut' : ''}">${d < t ? 'feito' : d === t ? 'hoje' : 'ainda vai treinar'}</span> · ${[...new Set(xs.map(x => esc(wName(x.w, p.id))))].join(' + ')}${datePlan(p, d) ? ' <small>(planejado só para a data)</small>' : ''}
           <small>${xs.map(x => `${esc(x.name)} (${x.half ? `${x.half} × ½` : x.n})`).join(' · ')}</small></div><b>${fmt(xs.reduce((a, x) => a + x.n, 0))}</b></div>`; }).join('')}
-      <p class="hint" style="margin:8px 2px 0">Exercício que só ajuda o grupo conta meia série (× ½). Se algum dia não deveria estar aqui, ajuste na <b>Divisão da semana</b> ou no <b>Planejamento</b> (dia que passou sem treino: toque nele para apagar).</p></div>` : ''}
+      <p class="hint" style="margin:8px 2px 0">Conta só as séries do próprio grupo: 4 séries no exercício = 4 séries. Se algum dia não deveria estar aqui, ajuste na <b>Divisão da semana</b> ou no <b>Planejamento</b> (dia que passou sem treino: toque nele para apagar).</p></div>` : ''}
   </section>`;
 }
 // Planejamento: esta semana e as próximas, dia a dia
@@ -6859,7 +6853,7 @@ function wkUseDraft(pid, dr) {
   if (Object.keys(was).length) P.weekDrafts.unshift({ id: uid(), name: `Semana usada até ${fmtDate(today())}`, at: new Date().toISOString(), days: was });
   ui.wk.dv = null; ui.wk.open = null; save();
 }
-// números de uma semana: dias, exercícios, séries e séries por grupo (diretas = 1 série; ajuda = ½, como no resto do app)
+// números de uma semana: dias, exercícios, séries e séries por grupo (só as séries do próprio grupo)
 function wkStats(get) {
   const o = { days: 0, ex: 0, sets: 0, per: {}, dir: {}, help: {} };
   WEEK.forEach(([d]) => { const l = get(d); if (l.length) o.days++; o.ex += l.length;
@@ -6873,7 +6867,7 @@ function wkCmpHtml(pid) {
   const diff = (v, b, i) => { if (!i || Math.abs(v - b) < .05) return ''; const up = v > b; return `<em class="${up ? 'up' : 'dn'}">${up ? '▲' : '▼'} ${num(Math.abs(v - b))}</em>`; };
   const row = (label, f, cls = '') => `<tr class="${cls}"><th>${label}</th>${plans.map((p, i) => `<td><b>${num(f(p.st))}</b>${diff(f(p.st), f(base), i)}</td>`).join('')}</tr>`;
   const groups = GROUPS.filter(g => plans.some(p => p.st.dir[g] || p.st.help[g]));
-  return `<div class="wk-cmp"><p class="hint">Séries que cada semana manda fazer. Por grupo: o número grande são as séries diretas; "+ ajuda" é a meia série dos músculos que ajudam (ex.: supino inclinado ajuda o tríceps). ▲▼ = diferença para a semana em uso.</p>
+  return `<div class="wk-cmp"><p class="hint">Séries que cada semana manda fazer. Por grupo: só as séries do próprio grupo (4 séries no exercício = 4 séries). ▲▼ = diferença para a semana em uso.</p>
     <div class="wk-cmpw"><table><thead><tr><th></th>${plans.map((p, i) => `<th>${i ? '' : '✓ '}${esc(p.name)}</th>`).join('')}</tr></thead><tbody>
     ${row('Dias de treino', s => s.days)}${row('Exercícios', s => s.ex)}${row('Séries na semana', s => s.sets, 'tot')}
     <tr class="sec"><th colspan="${plans.length + 1}">Séries por grupo na semana</th></tr>
@@ -10632,7 +10626,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '05/12-10:51';
+const APP_VERSION = '05/12-10:53';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
