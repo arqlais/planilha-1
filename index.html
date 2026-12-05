@@ -487,6 +487,29 @@ nav.bottom button.on{background:var(--acc-soft);color:var(--acc)}
 .cal-h h3{margin:0;font-size:16px}
 .qhelp{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--acc);background:var(--acc-soft);color:var(--acc);font-weight:900;font-size:14px;line-height:1;padding:0;vertical-align:2px;margin-left:4px;cursor:pointer}
 #demoDlg{width:min(440px,calc(100vw - 32px))}
+/* Explicação do exercício */
+#demoDlg.xg-dlg{width:min(480px,calc(100vw - 20px));padding:18px 16px 14px}
+#demoDlg.xg-dlg #demoTitle{text-align:center;margin:0 0 10px}
+.xg-top{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.xg-sr,.xg-zone{display:inline-flex;align-items:center;padding:6px 12px;border-radius:99px;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.xg-sr{background:var(--acc);color:var(--on-accent,#12150F)}
+.xg-zone{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--text);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+.xg-map.mmap{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 8px 6px;justify-items:center}
+.xg-map figure{margin:0;width:100%;display:flex;flex-direction:column;align-items:center}
+.xg-map svg{width:100%;height:210px}
+.xg-map .mm-m{cursor:default}
+.xg-map .mm-m.mm-l2{animation:xgGlow 1.8s ease-in-out infinite}
+@keyframes xgGlow{50%{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--acc) 90%,transparent))}}
+.xg-map figcaption{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.xg-leg{margin:8px 2px 4px;font-size:13.5px;line-height:1.4}.xg-leg p{margin:0 0 4px}.xg-leg b{margin-right:4px}
+.xg-leg .mm-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+.xg-leg .mm-dot.l2{background:var(--acc)}.xg-leg .mm-dot.l1{background:color-mix(in srgb,var(--acc) 40%,#56639a)}
+.xg-stage{position:relative;margin:10px 0 12px;border-radius:20px;overflow:hidden;background:radial-gradient(90% 90% at 50% 20%,#24398C,#101C4F 70%);aspect-ratio:120/78;display:grid;place-items:center}
+.xg-anim{width:100%;height:100%;--halo:#1A2A5E}.xg-anim svg{width:100%;height:100%}
+.xg-steps{margin:0;padding-left:22px;font-size:14.5px;line-height:1.45;counter-reset:none}.xg-steps li{margin-bottom:6px}
+.xg-steps li::marker{color:var(--acc);font-weight:800}
+.xg-more{font-style:normal;font-weight:700;font-size:12px;color:var(--acc);margin-left:6px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.xg-map .mm-m.mm-l2{animation:none}}
 #photoDlg{width:min(360px,calc(100vw - 32px))}
 .ph-crop{position:relative;width:min(240px,64vw);aspect-ratio:1;margin:0 auto 10px;border-radius:50%;overflow:hidden;background:rgba(127,127,127,.15);touch-action:none}
 .ph-crop canvas{width:100%;height:100%;display:block;cursor:grab}
@@ -3317,10 +3340,42 @@ const HOWTO = {
   pv_leg: 'No leg press, só a ponta dos pés na plataforma: empurre com a ponta dos pés e volte devagar.',
   prancha: 'Corpo reto apoiado nos antebraços: segure parado, sem deixar o quadril cair.',
 };
+// Explicação do exercício (no estilo dos vídeos de treino): séries, músculos acesos no corpo, o movimento e o passo a passo
+const zoneName = (e, k) => { const z = zoneOf(e, k); return !z ? MUSC[k] : k === 'pant' ? ZONE_NAMES[k][z] : `${MUSC[k]} (${ZONE_NAMES[k][z]})`; };
+function exGuideHtml(ex) {
+  const k = v2Key(ex), m = musclesOf(ex), B = bodyMapOf(ex.profileId === ME ? ui.profile : ex.profileId), tm = isTimed(ex);
+  // nível de cada pedaço do desenho: 2 = trabalha mais, 1 = ajuda; tríceps e panturrilha acendem só a parte certa
+  const lvOf = (ks, nm) => Math.max(0, ...ks.split(' ').filter(Boolean).map(x => {
+    const v = m.p.includes(x) ? 2 : m.s.includes(x) ? 1 : 0, z = v && zoneOf(ex, x), pz = z && partZone(x, nm);
+    return pz && pz !== z ? Math.min(v, 1) : v; }));
+  const view = (list, base, vb, t) => `<figure><svg viewBox="${vb}" role="img" aria-label="${t}">
+      <g class="mm-base">${base.map(d => d[0] === 'H' ? `<path class="mm-hair" d="${d.slice(1)}"/>` : `<path d="${d}"/>`).join('')}</g>
+      ${list.map(([ks, nm, l, r]) => `<g class="mm-m mm-l${lvOf(ks, nm)}"><title>${nm}</title><path d="${l}"/><path d="${r}"/></g>`).join('')}
+    </svg><figcaption>${t}</figcaption></figure>`;
+  const sets = (ex.sets || []).length, r0 = (ex.sets || []).map(x => x.reps).find(x => x != null);
+  const sr = sets ? `${sets}×${r0 != null ? (tm ? fmtSec(r0) : r0) : '–'}` : '';
+  const d = demoFor(ex), how = (/barra fixa/.test(normName(ex.name)) && 'Pendurado na barra: puxe o corpo até o queixo passar da barra e desça devagar.') || HOWTO[k] || 'Siga o movimento do bonequinho, devagar e com controle.';
+  const steps = d ? d.steps : how.split(/:\s*|\.\s+/).map(t => t.trim().replace(/\.$/, '')).filter(Boolean).map(t => t[0].toUpperCase() + t.slice(1) + '.');
+  const main = m.p.map(x => zoneName(ex, x)), help = m.s.map(x => MUSC[x]);
+  return `<div class="xg">
+    <div class="xg-top">${sr ? `<span class="xg-sr">${sr}${tm ? '' : ' reps'}</span>` : ''}${main.length ? `<span class="xg-zone">${esc(main[0])}</span>` : ''}</div>
+    <div class="xg-map mmap on">${view(B.F, B.bF, B.vF, 'Frente')}${view(B.B, B.bB, B.vB, 'Costas')}</div>
+    ${main.length || help.length ? `<div class="xg-leg">${main.length ? `<p><i class="mm-dot l2"></i><b>Trabalha mais:</b> ${esc(main.join(', '))}</p>` : ''}${help.length ? `<p><i class="mm-dot l1"></i><b>Ajuda:</b> ${esc(help.join(', '))}</p>` : ''}</div>` : ''}
+    <div class="xg-stage">${PFA.animHtml(k, 'xg-anim big-anim')}</div>
+    <ol class="xg-steps">${steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+  </div>`;
+}
+function openExGuide(ex) {
+  if (!ex) return;
+  document.getElementById('demoTitle').textContent = abVarOn(ex) ? abvOf(ex, exVr(ex))[3] : ex.name;
+  document.getElementById('demoBody').innerHTML = exGuideHtml(ex);
+  const dlg = document.getElementById('demoDlg'); dlg.classList.add('xg-dlg'); dlg.showModal(); if (document.activeElement) document.activeElement.blur();
+  PFA.start();
+}
 function v2HowHtml(ex, lock) {
-  const k = v2Key(ex), pr = PFA.pairOf(k), eq = pr ? (k === pr[1] ? 'maq' : 'livre') : '', demo = !!demoFor(ex);
+  const k = v2Key(ex), pr = PFA.pairOf(k), eq = pr ? (k === pr[1] ? 'maq' : 'livre') : '', demo = true; // todo exercício abre a explicação
   const can = !ui.studentMode || !lock;
-  return `<div class="v2-howto"${demo ? ` data-act="demo-ex" data-id="${ex.id}" role="button"` : ''}>${PFA.animHtml(k, 'v2-howto-anim', demo)}<span class="grow"><b>Como fazer</b><small>${esc((/barra fixa/.test(normName(ex.name)) && 'Pendurado na barra: puxe o corpo até o queixo passar da barra e desça devagar.') || HOWTO[k] || 'Siga o movimento do bonequinho, devagar e com controle.')}</small>
+  return `<div class="v2-howto"${demo ? ` data-act="demo-ex" data-id="${ex.id}" role="button"` : ''}>${PFA.animHtml(k, 'v2-howto-anim', demo)}<span class="grow"><b>Como fazer <em class="xg-more">ver explicação ›</em></b><small>${esc((/barra fixa/.test(normName(ex.name)) && 'Pendurado na barra: puxe o corpo até o queixo passar da barra e desça devagar.') || HOWTO[k] || 'Siga o movimento do bonequinho, devagar e com controle.')}</small>
     ${pr ? `<span class="v2-eq">${[['livre', 'Livre'], ['maq', 'Máquina']].map(([v, l]) => `<button class="${eq === v ? 'on' : ''}" data-act="v2-equip" data-id="${ex.id}" data-v="${v}" ${can ? '' : 'disabled'}>${l}</button>`).join('')}</span>` : ''}</span></div>`;
 }
 function v2Gauge(p, label) {
@@ -5185,6 +5240,7 @@ const demoKey = name => String(name || '').normalize('NFD').replace(/[\u0300-\u0
 const demoFor = ex => { if (!ex || ex.profileId !== ME) return null; const k = demoKey(ex.name); return DEMOS[k] || (k.includes('martelo') ? DEMOS['rosca martelo'] : null); };
 function openDemo(ex) {
   const d = ex === 'teste' ? DEMOS['rosca martelo'] : demoFor(ex); if (!d) return;
+  document.getElementById('demoDlg').classList.remove('xg-dlg');
   document.getElementById('demoTitle').textContent = ex === 'teste' ? 'Rosca martelo' : ex.name;
   document.getElementById('demoBody').innerHTML = `<div class="demo-box">${d.svg}</div>
     <ol class="demo-steps">${d.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`;
@@ -8319,7 +8375,7 @@ $main.addEventListener('click', e => {
     }
     case 'ws-week': ui.wsOff = Math.max(-26, Math.min(8, (ui.wsOff || 0) + +b.dataset.d)); ui.wsOpen = null; return render();
     case 'ws-why': ui.wsOpen = ui.wsOpen === b.dataset.g ? null : b.dataset.g; return render();
-    case 'demo-ex': return openDemo(exById(b.dataset.id));
+    case 'demo-ex': return skinOn() ? openExGuide(exById(b.dataset.id)) : openDemo(exById(b.dataset.id));
     case 'abv-open': ui.abvOpen = b.dataset.id; return render();
     case 'abv': case 'abv-kg': { // variação do abdominal (ou peso ligado) só no dia aberto
       const ex = exById(b.dataset.id); if (!ex) return;
@@ -10626,7 +10682,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '05/12-10:53';
+const APP_VERSION = '05/12-10:58';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
