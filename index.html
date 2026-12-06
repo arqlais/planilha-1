@@ -487,6 +487,17 @@ nav.bottom button.on{background:var(--acc-soft);color:var(--acc)}
 .cal-h h3{margin:0;font-size:16px}
 .qhelp{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--acc);background:var(--acc-soft);color:var(--acc);font-weight:900;font-size:14px;line-height:1;padding:0;vertical-align:2px;margin-left:4px;cursor:pointer}
 #demoDlg{width:min(440px,calc(100vw - 32px))}
+/* Aluno bloqueado (cadeado no perfil) */
+#lockScr{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#1E3AA8 0%,#0E1A4E 45%,#070B22 100%);color:#fff;text-align:center}
+body.pf-locked{overflow:hidden}
+.lock-card{max-width:380px;width:100%;padding:28px 22px;border-radius:28px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px)}
+.lock-ic{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#C9F03D;color:#0A1330;font-size:30px}
+.lock-card h2{margin:0 0 10px;font-size:26px;letter-spacing:-.02em}
+.lock-card p{margin:0 0 10px;color:rgba(255,255,255,.85);line-height:1.45}
+.lock-wa{display:flex;justify-content:center;width:100%;margin-top:14px;padding:14px;border-radius:99px;background:#fff;color:#0A1330;font-weight:800;text-decoration:none}
+.lock-out{display:block;margin:14px auto 0;color:rgba(255,255,255,.75)}
+.lock-btn.on{background:#C9F03D;color:#0A1330}
+.lock-pill{background:rgba(255,120,90,.15);border:1px solid rgba(255,120,90,.45)}
 /* Explicação do exercício */
 #demoDlg.xg-dlg{width:min(480px,calc(100vw - 20px));padding:18px 16px 14px}
 #demoDlg.xg-dlg #demoTitle{text-align:center;margin:0 0 10px}
@@ -2761,6 +2772,22 @@ function navToggle(desk) {
   document.body.classList.toggle('nav-off', desk && navOff);
   b.title = navOff ? 'Mostrar o menu' : 'Esconder o menu'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', String(!navOff));
 }
+// Aluno com o acesso bloqueado pelo professor (cadeado no perfil do aluno): o app mostra só o aviso
+function lockScreen() {
+  const p = CLOUD && cloud && cloud.role === 'student' && cloud.pid ? profile(cloud.pid) : null, on = !!(p && p.locked);
+  let el = document.getElementById('lockScr');
+  document.body.classList.toggle('pf-locked', on);
+  if (!on) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'lockScr'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
+  const cn = p.coachName ? firstName({ name: p.coachName }) : 'seu professor';
+  const msg = `Oi${p.name ? ', ' + firstName(p) : ''}! Meu acesso ao PassosFit está pausado. Quero voltar a treinar, como faço?`;
+  el.innerHTML = `<div class="lock-card"><div class="lock-ic"><i class="ic ic-lock"></i></div>
+      <h2>Acesso pausado</h2>
+      <p>O seu acesso ao app está <b>sem uso por falta de pagamento</b>.</p>
+      <p>Seus treinos e o seu histórico continuam guardados. Assim que ${esc(cn)} liberar, o app volta a abrir normalmente.</p>
+      ${p.coachWa ? `<a class="btn primary lock-wa" href="${waLink({ phone: p.coachWa }, msg)}" target="_blank" rel="noopener">Falar com ${esc(cn)} no WhatsApp</a>` : ''}
+      <button class="link lock-out" type="button" onclick="cloud && cloud.auth.signOut()">Sair desta conta</button></div>`;
+}
 function render() {
   rMemo = { sa: db.sessions, sl: db.sessions.length, ea: db.exercises, el: db.exercises.length, ps: new Map() };
   try { return render0(); } finally { rMemo = null; }
@@ -2774,6 +2801,7 @@ function render0() {
   navToggle(desk);
   document.body.classList.remove('v2-full', 'v2-chatv'); // tela do treino do aluno no app novo (liga de novo ao desenhar)
   if (desk && ui.view === 'perfil') ui.view = 'alunos'; // no computador o perfil abre dentro da área de alunos
+  lockScreen();
   renderHero();
   renderNav();
   document.body.classList.toggle('v2-stu', skinOn());
@@ -4113,6 +4141,7 @@ function trainingNow(pid) {
   return !!last && last > sent && Date.now() - new Date(last).getTime() < TRAINING_IDLE;
 }
 function v2Status(p) {
+  if (p.locked) return ['pause', `🔒 Acesso bloqueado desde ${fmtDate(p.locked)}`];
   if (isPaused(p)) return ['pause', `Pausado desde ${fmtDate(p.paused)}`];
   if (CLOUD && !p.uid) return ['warn', 'Convite não aceito'];
   const last = trainedDates(p.id).pop();
@@ -7984,7 +8013,9 @@ function perfilHtml(p, desk) {
         <div class="grow"><h2>${esc(p.name)}</h2>
           <small style="color:var(--muted)">${p.since ? `Aluno desde ${fmtDate(p.since)}/${p.since.slice(2, 4)}` : 'Aluno'}${p.phone ? ' · ' + esc(p.phone) : ''}</small>
           ${!mine && isPaused(p) ? `<div class="tags" style="margin-top:4px"><span class="pill">${v2Ico(V2_PAUSE)} Pausado desde ${fmtDate(p.paused)}</span></div>` : ''}
+          ${!mine && p.locked ? `<div class="tags" style="margin-top:4px"><span class="pill lock-pill"><i class="ic ic-lock"></i> Acesso bloqueado desde ${fmtDate(p.locked)}</span></div>` : ''}
           ${p.goal ? `<div class="tags" style="margin-top:4px"><span class="pill up"><i class="ic ic-target"></i> ${esc(p.goal)}</span></div>` : ''}</div>
+        ${!mine && CLOUD ? `<button class="icon lock-btn${p.locked ? ' on' : ''}" data-act="student-lock" data-pid="${p.id}" aria-label="${p.locked ? 'Liberar o acesso' : 'Bloquear o acesso'}" title="${p.locked ? 'Acesso bloqueado: toque para liberar' : 'Bloquear o acesso (falta de pagamento)'}"><i class="ic ic-lock"></i></button>` : ''}
         <button class="icon" data-act="student-edit" aria-label="Editar dados">✎</button></div>
       ${p.notes ? `<div class="note">${esc(p.notes)}</div>` : ''}
       ${p.consultReq && !isConsult(p) ? `<div class="note" style="border-left:4px solid var(--acc)"><b>★ ${esc(firstName(p))} pediu a consultoria em ${fmtDate(p.consultReq)}.</b> Para ${esc(firstName(p))} virar aluno da consultoria, toque em <b>Consultoria: não</b>.</div>` : ''}
@@ -8512,6 +8543,13 @@ $main.addEventListener('click', e => {
     case 'v2-filter': ui.v2filter = b.dataset.f; return render();
     case 'cw-week': ui.cwOff = Math.max(0, Math.min(52, (ui.cwOff || 0) + +b.dataset.d)); return render();
     case 'v2-paused-list': ui.v2filter = 'Pausados'; ui.q = ''; return go('alunos');
+    case 'student-lock': {
+      const p = profile(b.dataset.pid); if (!p) return;
+      if (p.locked) { p.locked = null; save(); render(); return toast(`🔓 Acesso de ${esc(firstName(p))} liberado. O app volta a abrir normalmente.`); }
+      confirmAsk(`Bloquear o acesso de ${firstName(p)}?`, `Quando ${firstName(p)} abrir o app, aparece só o aviso de acesso pausado por falta de pagamento, com um botão para falar com você. Nada é apagado: os treinos e o histórico continuam guardados. Para liberar, toque no cadeado de novo.`, 'Bloquear')
+        .then(ok => { if (!ok) return; p.locked = today(); save(); render(); toast(`🔒 Acesso de ${esc(firstName(p))} bloqueado.`); });
+      return;
+    }
     case 'pause-student': {
       const p = profile(b.dataset.pid); if (!p) return;
       p.paused = today(); save(); render();
@@ -10714,7 +10752,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '05/12-21:23';
+const APP_VERSION = '06/12-20:26';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
