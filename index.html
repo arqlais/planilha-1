@@ -6497,6 +6497,22 @@ function studentAccountHtml(p) {
     ${CLOUD && p.uid ? `<p class="hint" style="margin:0 0 10px">E-mail do login: <b>${p.loginEmail ? esc(p.loginEmail) : 'ainda não registrado (aparece quando ' + esc(firstName(p)) + ' abrir o app)'}</b></p>` : ''}
     <div class="actions">${CLOUD && p.uid ? `<button class="btn" data-act="acc-reset">Enviar e-mail para trocar a senha</button><button class="btn" data-act="acc-unlink">Tirar acesso ao app</button>` : ''}<button class="btn danger" data-act="acc-delete">Excluir aluno</button></div></section>`;
 }
+// Levar o aluno para o Primeiro Passo (só o Igor): marca a ficha com "pp". No Primeiro Passo o aluno entra com o
+// mesmo e-mail e senha do PassosFit; lá o app confere essa marca e cria a conta dele já com o Igor de professor.
+// Nada sai daqui: treinos, cargas e histórico continuam no PassosFit.
+const PP_LINK = 'https://passosfit.com.br/primeiro-passo/#/entrar/aluno';
+function ppHtml(p) {
+  if (!CLOUD || !cloud || cloud.role !== 'admin' || p.test) return '';
+  const n = esc(firstName(p));
+  const body = !p.uid ? `<small>Primeiro ${n} precisa ter conta no PassosFit (mande o link acima). Depois é só voltar aqui.</small></div></div>`
+    : !p.pp ? `<small>Com um toque, ${n} passa a ser seu aluno também no Primeiro Passo e entra lá com o mesmo e-mail e a mesma senha daqui, sem preencher cadastro. Os treinos e as cargas continuam aqui no PassosFit.</small></div></div>
+    <button class="btn primary" style="width:100%;padding:13px" data-act="pp-levar" data-pid="${p.id}">Levar para o Primeiro Passo</button>`
+    : `<small><i class="ic ic-okc"></i> Liberado em ${fmtDate(p.pp)}. Mande o link: ${n} entra com o mesmo e-mail e senha do PassosFit e já aparece com você de professor.</small></div></div>
+    <button class="btn primary" style="width:100%;padding:13px" data-act="pp-link" data-pid="${p.id}">Enviar link do Primeiro Passo</button>
+    <button class="btn" style="width:100%;margin-top:8px" data-act="pp-desfazer" data-pid="${p.id}">Cancelar a liberação</button>`;
+  return `<section class="card"><div class="card-h"><div class="grow"><h3>Primeiro Passo</h3>${body}</section>`;
+}
+const ppText = p => `Oi, ${firstName(p)}! Agora você também tem o app Primeiro Passo:\n\n${PP_LINK}\n\n1. Toque no link.\n2. Entre com o mesmo e-mail e a mesma senha do PassosFit.\n3. Pronto! Eu já apareço como seu professor. O PassosFit continua igual, com todos os seus treinos e cargas.`;
 function inviteHtml(p) {
   if (!CLOUD) return '';
   return `<section class="card"><div class="card-h"><div class="grow"><h3>Link do app para ${esc(firstName(p))}</h3>
@@ -7957,7 +7973,7 @@ function perfilHtml(p, desk) {
       <div class="card-h"><div class="grow"><h3>Últimos treinos</h3></div></div>
       ${recent || '<p class="empty">Ainda não treinou.</p>'}
     </section>`,
-    conta: mine ? '' : inviteHtml(p) + studentAccountHtml(p),
+    conta: mine ? '' : inviteHtml(p) + ppHtml(p) + studentAccountHtml(p),
     hist: histImportHtml(p, noHist)
   };
   const tabs = mine ? [...ST_TABS.filter(t => !['mensagens', 'pagamento'].includes(t[0]))].concat([['periodo', 'Periodização']]) : ST_TABS;
@@ -8256,6 +8272,17 @@ $main.addEventListener('click', e => {
     }
     case 'purge': return purgeStudent(b.dataset.pid);
     case 'send-signup': return shareMsg('Link de primeiro acesso', signupText());
+    case 'pp-levar': {
+      const p = profile(b.dataset.pid); if (!p || !p.uid) return;
+      p.pp = today(); save(); render();
+      return shareMsg(`Primeiro Passo para ${firstName(p)}`, ppText(p), p);
+    }
+    case 'pp-link': { const p = profile(b.dataset.pid); return p && shareMsg(`Primeiro Passo para ${firstName(p)}`, ppText(p), p); }
+    case 'pp-desfazer': {
+      const p = profile(b.dataset.pid); if (!p) return;
+      delete p.pp; save(); render();
+      return toast(`${esc(firstName(p))}: liberação cancelada. Se ele já entrou no Primeiro Passo, a conta de lá continua.`);
+    }
     case 'send-applink': { const p = profile(b.dataset.pid); return shareMsg(`Link do app para ${firstName(p)}`, appLinkText(p), p); }
     case 'install-guide': return installGuide(true);
     case 'photo-edit': return openPhoto(b.dataset.pid || ui.profile);
@@ -10687,7 +10714,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '05/12-12:12';
+const APP_VERSION = '05/12-21:23';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
