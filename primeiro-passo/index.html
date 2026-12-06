@@ -1512,7 +1512,7 @@ const FBL=(()=>{
   const J=v=>JSON.stringify(v===undefined?null:v);
   const clean=o=>JSON.parse(JSON.stringify(o));
   const PUB=["name","cref","uf","area","bio","spec","status","cap","since"],PRIV=["email","split","safety","terms","payout","info"];
-  const CFG=["prices","disc","fees","methodsOn","payoutDay","teste"],CFGI=["split"]; /* CFGI: só empresa e professores leem (config/interno) */
+  const CFG=["prices","disc","fees","methodsOn","payoutDay","teste","profPF"],CFGI=["split"]; /* CFGI: só empresa e professores leem (config/interno) */
   const COLS={leads:"contatos",ratings:"avaliacoes",incidents:"relatos",flags:"alertas"};
   const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o[k]!==undefined)r[k]=o[k]});return r};
   const warn=(what,e)=>{F.lastErr=e&&e.code||String(e);console.warn("[firebase]",what,e&&e.code||e)};
@@ -1550,6 +1550,7 @@ const FBL=(()=>{
       for(const[k,col]of Object.entries(COLS))addList(k,col,await docs(db.collection(col),col));
       (await docs(AU,"alunos")).forEach(d=>remote(d.id,d.data()));watchAlunos(AU);
       if(!(SESS.role==="personal"&&SESS.back==="admin"))setSess({role:"admin"});
+      {const me=DB.personals.find(p=>p.id===u.uid);if(me&&me.status==="ativo"&&DB.profPF!==u.uid){DB.profPF=u.uid;setTimeout(saveDB,0)}}
     }else if(F.role==="personal"){
       (await docs(P.where("status","==","ativo"),"personais")).forEach(d=>addPersonal(d.id,d.data()));
       const mine=await one(P.doc(u.uid),"personal"),priv=await one(PV.doc(u.uid),"personaisPriv");if(mine)addPersonal(u.uid,mine,priv||{});
@@ -1637,8 +1638,42 @@ const FBL=(()=>{
   const limit=(pr,ms,msg)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no({msg}),ms))]);
   F.boot=()=>{auth.onAuthStateChanged(async u=>{if(F.busy)return;await loadFor(u);if(!F.booted){F.booted=true;route()}else route(true)})};
   /* entra e confere se a conta é do tipo pedido (aluno, professor ou empresa) */
+  /* ---------- aluno que veio do PassosFit (Issue #368) ----------
+     O professor toca em "Levar para o Primeiro Passo" na ficha do aluno no PassosFit (marca "pp" no perfil).
+     Aqui o aluno entra com o mesmo e-mail e senha do PassosFit: se ainda não tem conta no Primeiro Passo,
+     o app confere o login no PassosFit (só leitura, sem guardar a sessão), vê a marca e cria a conta
+     daqui com a mesma senha, já com o professor do PassosFit. Nada é gravado nem apagado no PassosFit. */
+  const PF_CONFIG={apiKey:"AIzaSyDvRAuGDJYaIASxMoRh6nuW7oVFY9t4dxQ",authDomain:"treino-8a1e0.firebaseapp.com",projectId:"treino-8a1e0",appId:"1:599128474221:web:b59733fa0a954afa91b564"};
+  let pfApp=null;
+  async function fromPF(email,pw){
+    try{
+      if(!pfApp){pfApp=firebase.initializeApp(PF_CONFIG,"passosfit");
+        if(/[?&]emulador\b/.test(location.search)){pfApp.auth().useEmulator("http://127.0.0.1:9099");pfApp.firestore().useEmulator("127.0.0.1",8080)}}
+      const pa=pfApp.auth();await pa.setPersistence(firebase.auth.Auth.Persistence.NONE);
+      const cr=await pa.signInWithEmailAndPassword(email,pw);
+      try{const q=await pfApp.firestore().collection("profiles").where("uid","==",cr.user.uid).limit(1).get();
+        if(q.empty)return null;const d=q.docs[0].data();return d.pp&&!d.deleted?{name:String(d.name||"").trim().slice(0,60)||"Aluno",goal:String(d.goal||"").slice(0,80)}:null}
+      finally{try{await pa.signOut()}catch(e){}}
+    }catch(e){warn("passosfit",e);return null}
+  }
+  async function createFromPF(email,pw,pf){
+    const cr=await auth.createUserWithEmailAndPassword(email,pw),uid=cr.user.uid,now=Date.now();
+    await db.collection("usuarios").doc(uid).set({role:"aluno",email,nome:pf.name,criadoEm:now,origem:"passosfit"});
+    const a=fresh();a.pid=null;a.info={name:pf.name,email};a.fromPF=now;
+    a.profile={uf:"",city:"",name:pf.name,goals:pf.goal?[pf.goal]:["Continuar evoluindo"],barriers:[],days:[],period:"",contact:"Só mensagem",since:now,fromPF:true};
+    await db.collection("alunos").doc(uid).set(alunoDoc(a));
+    /* professor: o mesmo do PassosFit (config/empresa.profPF). Se não der, a empresa vê "sem professor" e escolhe. */
+    try{const c=await one(db.collection("config").doc("empresa"),"config"),pid=c&&c.profPF;
+      if(pid)await db.collection("alunos").doc(uid).update({pid})}catch(e){warn("professor do passosfit",e)}
+    return cr;
+  }
+  const NOACC=/user-not-found|invalid-credential|invalid-login-credentials|wrong-password/;
   F.login=async(email,pw,who)=>{F.busy=true;F.lastErr=null;try{
-      const cr=await limit(auth.signInWithEmailAndPassword(email,pw),25000,"O servidor de login não respondeu. Confira a internet e tente de novo. Se continuar, feche as outras abas do Primeiro Passo, aperte Ctrl + F5 e tente outra vez. (Motivo: login demorou demais)");
+      const signIn=async()=>{try{return await auth.signInWithEmailAndPassword(email,pw)}catch(e){
+        if(who!=="aluno"||!NOACC.test(e.code||""))throw e;
+        const pf=await fromPF(email,pw);if(!pf)throw e;
+        try{return await createFromPF(email,pw,pf)}catch(e2){throw /email-already-in-use/.test(e2.code||"")?e:e2}}};
+      const cr=await limit(signIn(),25000,"O servidor de login não respondeu. Confira a internet e tente de novo. Se continuar, feche as outras abas do Primeiro Passo, aperte Ctrl + F5 e tente outra vez. (Motivo: login demorou demais)");
       await limit(loadFor(cr.user),25000,"A senha está certa, mas os seus dados não carregaram. Confira a internet e tente de novo. Se continuar, feche as outras abas do Primeiro Passo, aperte Ctrl + F5 e tente outra vez. (Motivo: dados demoraram demais)");
       const want={aluno:"aluno",personal:"personal",empresa:"admin"}[who];
       if(F.role!==want){const t=F.role==="admin"?"Esta é uma conta da empresa. Entre pela área da empresa.":F.role==="personal"?"Esta é uma conta de professor. Entre pela área do professor.":F.role==="aluno"?"Esta é uma conta de aluno. Entre pela área do aluno.":F.lastErr?"A senha está certa, mas não conseguimos ler o seu acesso. Tente de novo em instantes. (Motivo: "+F.lastErr+")":"Esta conta ainda não tem acesso. Fale com a empresa.";
@@ -1712,7 +1747,7 @@ const FBL=(()=>{
       const up={status:"ativo",cap:Math.max(50,(ex&&ex.cap)||0),name};await ref.update(up);
       const email=(auth.currentUser&&auth.currentUser.email)||"",priv={email,info:{name,email},terms:{v:TERMS_V,at:now}};
       await db.collection("personaisPriv").doc(uid).set(priv,{merge:true});
-      addPersonal(uid,Object.assign({},ex||pub,up),priv);return uid;
+      addPersonal(uid,Object.assign({},ex||pub,up),priv);DB.profPF=uid;saveDB();return uid;
     }catch(e){throw e.msg?e:{msg:F.err(e)}}finally{F.busy=false}};
   F.saveAluno=saveAluno;F.saveDB=saveDB;
   return F;
@@ -2454,7 +2489,7 @@ function vPerfil(){
   <details class="fold block"><summary><h3>Sua jornada</h3><span class="fs">Nível ${S.level} de 4</span><i data-lucide="chevron-down"></i></summary>
     <div class="tasks">${LEVELS.map(l=>`<div class="task ${l.n<S.level?"done":""}" style="${l.n>S.level?"opacity:.55":""}"><span class="ti"><i data-lucide="${l.n<S.level?"check":l.icon}"></i></span><span><b>Nível ${l.n} · ${l.t}</b><small>${l.price} ${l.per}</small></span>${l.n===S.level?`<span class="chip ok" style="margin-left:auto">Atual</span>`:""}</div>`).join("")}</div></details>
   <details class="fold block"><summary><h3>Suas respostas</h3><span class="fs">Questionário</span><i data-lucide="chevron-down"></i></summary>
-    <div class="plist"><div><span>Objetivos</span><b>${p.goals.join(", ")}</b></div><div><span>O que te trava</span><b>${p.barriers.join(", ")}</b></div><div><span>Disponibilidade</span><b>${p.days.join(", ")} · ${p.period}</b></div>${S.plan?`<div><span>Plano escolhido</span><b>${planLabel(S.plan)}</b></div>`:""}<div><span>Contato preferido</span><b>${p.contact}</b></div><div><span>Liberação médica</span><b>${p.medical?(p.medOk?"Recebida pelo professor":"Pendente"):"Não necessária"}</b></div></div></details>
+    <div class="plist"><div><span>Objetivos</span><b>${p.goals.join(", ")}</b></div><div><span>O que te trava</span><b>${p.barriers.join(", ")}</b></div><div><span>Disponibilidade</span><b>${(p.days||[]).length?esc(p.days.join(", "))+" · "+esc(p.period||""):"A combinar com o professor"}</b></div>${S.plan?`<div><span>Plano escolhido</span><b>${planLabel(S.plan)}</b></div>`:""}<div><span>Contato preferido</span><b>${p.contact}</b></div><div><span>Liberação médica</span><b>${p.medical?(p.medOk?"Recebida pelo professor":"Pendente"):"Não necessária"}</b></div></div></details>
   <div class="block"><div class="block-h"><h3>Treinos por semana</h3></div><div class="card" style="padding:14px">${weeksChart()}</div></div>
   <div class="block"><div class="block-h"><h3>Como você tem se sentido</h3></div>${feelHist()}</div>
   <div class="block"><div class="block-h"><h3>Pagamentos</h3></div>${myBills()}</div>
@@ -2586,7 +2621,7 @@ syncPrices();
 /* o cliente deste aparelho visto pelos painéis */
 /* cada aluno (o deste aparelho ou os carregados do banco) visto como cliente pelos painéis */
 function toC(id){const a=A(id);if(!a||!a.profile)return null;const p=a.profile;
-  return{id,you:id===ME,uf:p.uf||(FB?"":"SP"),city:p.city||"",name:p.name,level:a.level,pid:a.pid||null,since:p.since,goals:p.goals||[],barriers:p.barriers||[],contact:p.contact||"Só mensagem",period:p.period||"Manhã",days:p.days||[],
+  return{id,you:id===ME,uf:p.uf||(FB?"":"SP"),city:p.city||"",name:p.name,level:a.level,pid:a.pid||null,since:p.since,goals:p.goals||[],barriers:p.barriers||[],contact:p.contact||"Só mensagem",period:p.period||"Manhã",days:p.days||[],fromPF:!!p.fromPF,
     medical:!!p.medical,medOk:!!p.medOk,workouts:a.workouts||[],talked:!!a.talked,outdoor:a.outdoor||0,gym:a.gymsessions||0,status:a.status||"ativo",msgs:a.messages||[],phone:FB?((a.info||{}).tel||"—"):"este aparelho"}}
 const meC=()=>toC(ME);
 const allClients=()=>DB.clients.concat(alIds().map(toC).filter(Boolean));
@@ -2875,7 +2910,7 @@ function openClient(id,role){
       ${role==="admin"?`<div class="sec2"><h3>Professor responsável</h3><div class="toolbar" style="margin:0"><select id="dpp" aria-label="Professor responsável">${c.pid?"":`<option value="" selected>Sem professor ainda</option>`}${DB.personals.filter(x=>x.status==="ativo").map(x=>`<option value="${x.id}" ${x.id===c.pid?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div></div>`:""}
       <div class="sec2"><h3>Exercícios indicados</h3>${rxOf(c.id).length?`<div class="rxl">${rxOf(c.id).map(r=>{const e=exById(r.id);return e?`<div>${fig(e,"xs")}<span><b>${e.n}</b><small>${esc(r.dose)}${r.note?` · ${esc(r.note)}`:""}</small></span></div>`:""}).join("")}</div>`:`<p class="empty-s">Nenhum exercício indicado ainda.</p>`}</div>
       <div class="sec2"><h3>Para subir de nível</h3><div class="chk">${cr.map(([t,d])=>`<div class="${d?"y":""}"><i data-lucide="${d?"circle-check":"circle-dashed"}"></i>${esc(t)}</div>`).join("")}</div><div class="prog mt"><i style="width:${pctFor(c)}%"></i></div></div>
-      <details class="fold sec2"><summary><h3>Questionário</h3><i data-lucide="chevron-down"></i></summary><div class="plist"><div><span>Objetivos</span><b>${esc(c.goals.join(", "))}</b></div><div><span>O que trava</span><b>${esc(c.barriers.join(", "))}</b></div><div><span>Contato preferido</span><b>${esc(c.contact)}</b></div><div><span>Disponibilidade</span><b>${esc((c.days||[]).join(", "))} · ${esc(c.period)}</b></div><div><span>Liberação médica</span><b>${c.medical?(c.medOk?"Recebida":"Pendente"):"Não necessária"}</b></div>${role==="admin"?`<div><span>Contato</span><b>${esc(c.phone)}</b></div><div><span>Professor</span><b>${esc(p?p.name:"-")}</b></div>`:""}</div></details>
+      <details class="fold sec2"><summary><h3>Questionário</h3><i data-lucide="chevron-down"></i></summary><div class="plist"><div><span>Objetivos</span><b>${esc(c.goals.join(", "))}</b></div><div><span>O que trava</span><b>${esc(c.barriers.join(", "))}</b></div><div><span>Contato preferido</span><b>${esc(c.contact)}</b></div><div><span>Disponibilidade</span><b>${(c.days||[]).length?esc(c.days.join(", "))+" · "+esc(c.period||""):"A combinar"+(c.fromPF?" (veio do PassosFit)":"")}</b></div><div><span>Liberação médica</span><b>${c.medical?(c.medOk?"Recebida":"Pendente"):"Não necessária"}</b></div>${role==="admin"?`<div><span>Contato</span><b>${esc(c.phone)}</b></div><div><span>Professor</span><b>${esc(p?p.name:"-")}</b></div>`:""}</div></details>
       <details class="fold sec2"><summary><h3>Últimos treinos</h3><span class="fs">${c.workouts.length}</span><i data-lucide="chevron-down"></i></summary>${c.workouts.length?`<div class="hist">${c.workouts.slice(-5).reverse().map(w=>{const W=WORKOUTS.find(x=>x.id===w.id)||WORKOUTS[0];return`<div><i data-lucide="${FEEL_IC[w.feel]||"circle"}"></i><span><b>${W.t}</b> · ${(w.feel||"").toLowerCase()}</span><small>${rel(w.at)}</small></div>`}).join("")}</div>`:`<p class="empty-s">Nenhum treino ainda.</p>`}</details>
       ${role==="admin"?`<details class="fold sec2"><summary><h3>Dados e contrato</h3><i data-lucide="chevron-down"></i></summary><div class="plist">${(()=>{const inf=c.you?(S.info||{}):{};const k=kycOf(c.id);return dline("Identidade",KYC_PILL[k.status][2])+dline("CPF",esc(k.cpf||"—"))+dline("Celular",esc(inf.tel||c.phone||"—"))+dline("Cidade",esc(inf.city||k.city||"—"))+dline("Emergência",esc(inf.en?`${inf.en} (${inf.er}) ${inf.et}`:k.emerg||"—"))+dline("Plano",esc(c.you&&S.plan?planLabel(S.plan):`Nível ${c.level} · ${LEVELS[c.level-1].t}`))+dline("Termos de uso",c.you?(S.termsAt?`Aceitos ${new Date(S.termsAt).toLocaleDateString("pt-BR")}`:k.status!=="pendente"?"Aceitos na verificação":"Pendente"):(k.status!=="pendente"?"Aceitos na verificação":"Pendente"))})()}</div></details>`:""}
       ${role==="admin"?`<details class="fold sec2"><summary><h3>Pagamentos</h3><i data-lucide="chevron-down"></i></summary>${cb.length?`<div class="hist">${cb.map(b=>{const[k,ic,t]=BILL_PILL[b.status];return`<div><span><b>${mlabel(b.m,1)}</b> · ${money(b.amount)}</span><small>${pill(k,ic,t)}</small></div>`}).join("")}</div>`:`<p class="empty-s">Sem cobranças.</p>`}</details>`:""}
@@ -3978,7 +4013,7 @@ if(FB)FBL.boot();else route();
 /* Atualização: confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min. Com o app em uso mostra
    "Nova versão do app · Toque para atualizar"; ao abrir ou voltar para o app, sem nada sendo digitado, atualiza sozinho.
    Antes de recarregar espera a nuvem receber o que foi salvo; sem internet, não recarrega (nada se perde). */
-const PP_VERSION="23/11-21:31";
+const PP_VERSION="05/12-21:23";
 (()=>{
   if(!/^https?:/.test(location.protocol))return;
   let shown="",snooze=0;
