@@ -161,6 +161,7 @@ main{max-width:760px;margin:-40px auto 0;padding:0 16px 150px;position:relative}
 .self-tabs button.on{background:var(--acc);color:var(--acc-ink)}
 .btn.big{display:block;width:100%;padding:15px;font-size:16px;margin-top:8px}
 .own-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}.own-top b{font-size:17px}.own-top span{width:70px}
+.b-ready-row{margin:8px 0 6px}.b-ready-row small{opacity:.7;font-weight:500;margin-left:4px}
 .ready-card{display:flex;align-items:center;gap:10px}.ready-card h3{margin:0 0 4px}.ready-card small{color:var(--muted)}
 .own-sel{display:flex;flex-wrap:wrap;gap:6px}.own-sel button{border:1px solid var(--acc);background:var(--acc-soft);color:var(--text);border-radius:999px;padding:6px 10px;font-weight:700;font-size:13px}
 .exlib-dlg{width:min(560px,calc(100vw - 24px))}.exlib-list{max-height:min(52vh,460px);overflow:auto;border:1px solid var(--line);border-radius:14px;margin-top:4px}
@@ -2125,6 +2126,68 @@ const READY = [
   { name: 'Pernas e glúteos', ex: ['Agachamento livre', 'Leg press', 'Cadeira extensora', 'Cadeira flexora', 'Elevação pélvica', 'Cadeira abdutora'] },
   { name: 'Ombros e abdômen', ex: ['Desenvolvimento com halteres', 'Elevação lateral', 'Elevação frontal', 'Crucifixo inverso', 'Abdominal livre', 'Abdominal prancha'] },
 ];
+// Treinos prontos do professor (Montar): cria vários treinos de uma vez no aluno, com séries, repetições e descanso.
+// [exercício do catálogo, séries, repetições (ou segundos, na prancha)]
+const COACH_READY = [
+  { name: 'ABC iniciante (3x por semana)', days: [1, 3, 5], rest: 75,
+    desc: 'Corpo todo nos 3 treinos, cada um com uma ênfase. Seg A · Qua B · Sex C. Semanas 1 e 2: 2 séries em tudo, para aprender o movimento.',
+    ws: [
+      ['Treino A · Empurrar e coxa', [['Leg press', 3, 12], ['Supino máquina', 3, 12], ['Puxada frontal', 2, 12], ['Desenvolvimento máquina', 2, 12], ['Cadeira extensora', 2, 15], ['Tríceps polia', 2, 12], ['Abdominal prancha', 3, 30]]],
+      ['Treino B · Puxar e posterior', [['Elevação pélvica', 3, 12], ['Remada máquina', 3, 12], ['Supino inclinado máquina', 2, 12], ['Mesa flexora', 3, 12], ['Elevação lateral', 2, 15], ['Rosca alternada', 2, 12], ['Abdominal livre', 3, 15]]],
+      ['Treino C · Corpo todo', [['Agachamento goblet', 3, 10], ['Puxada triângulo', 3, 12], ['Voador', 2, 12], ['Cadeira flexora', 2, 12], ['Crucifixo inverso na máquina', 2, 15], ['Panturrilha em pé', 3, 15], ['Prancha lateral', 2, 20]]],
+    ] },
+];
+async function applyCoachReady(i) {
+  const t = COACH_READY[i], p = profile(ui.profile); if (!t || !p) return;
+  const who = p.id === ME ? 'para você' : `para ${firstName(p)}`, dn = t.days.map(d => WEEK.find(w => w[0] === d)[1].slice(0, 3)).join(', ');
+  if (ui.bMode === 'semana') return applyCoachReadyDays(t, p, who);
+  const r = await ask({ title: t.name, msg: `Cria ${t.ws.length} treinos ${who}: ${t.ws.map(w => w[0]).join('; ')}. ${t.desc} "Pôr na semana" deixa a divisão assim: ${dn} (os outros treinos saem da divisão, mas continuam guardados). "Só criar" deixa os treinos escondidos até você pôr na semana.`,
+    ok: 'Criar e pôr na semana', extra: 'Só criar' });
+  if (r.action === 'cancel') return;
+  const put = r.action === 'ok', ids = [];
+  p.workouts = p.workouts || [];
+  t.ws.forEach(([name, list]) => {
+    const id = uid(); ids.push(id);
+    p.workouts.push({ id, name, ...(put ? {} : { hold: true }) });
+    list.forEach(([n, sets, reps], k) => {
+      const nm = catName(n) || n;
+      db.exercises.push({ id: uid(), profileId: p.id, group: catGroup(nm) || GROUPS[0], letter: id, name: nm, order: k + 1, rest: t.rest,
+        sets: Array.from({ length: sets }, () => ({ carga: null, reps })), ...(NOLOAD_RX.test(normName(nm)) ? { noLoad: true } : {}) });
+    });
+  });
+  if (put) {
+    const wsIds = new Set(workoutsOf(p.id).map(w => w.id)); p.division = p.division || {};
+    for (let d = 0; d < 7; d++) {
+      const keep = (p.division[d] || []).filter(x => !wsIds.has(x) || ids.includes(x)), k = t.days.indexOf(d);
+      p.division[d] = k >= 0 ? [ids[k], ...keep.filter(x => x !== ids[k])] : keep;
+      if (!p.division[d].length) delete p.division[d];
+    }
+  }
+  ui.bMode = 'treinos'; ui.bGroup = ids[0]; save(); render();
+  toast(`✓ ${t.ws.length} treinos criados ${who}${put ? ` e colocados na semana (${dn})` : ' (escondidos do app)'}. As cargas ficam em branco: preencha no primeiro treino.`);
+}
+// No "Montar por dia": cada treino vai para o seu dia (Seg = A, Qua = B, Sex = C). O que já estava nesses dias sai
+// (quem já tem treino anotado fica guardado no histórico) e o mesmo exercício feito antes continua com as cargas de antes.
+async function applyCoachReadyDays(t, p, who) {
+  const dayName = d => WEEK.find(w => w[0] === d)[1], busy = t.days.filter(d => { const w = dayWorkout(p.id, d); return w && letterExs(w.id, p.id).length; });
+  const r = await ask({ title: t.name, msg: `${t.desc} ${t.days.map((d, k) => `${dayName(d)}: ${t.ws[k][0]}`).join(' · ')}.${busy.length ? ` ${busy.map(dayName).join(', ')} já ${busy.length === 1 ? 'tem' : 'têm'} exercícios: eles saem e entra o treino novo (o histórico de cargas continua guardado).` : ''} Depois dá para trocar exercícios, séries e cargas.`,
+    ok: `Pôr na semana ${who}` });
+  if (r.action !== 'ok') return;
+  t.days.forEach((d, k) => {
+    let w = dayWorkout(p.id, d);
+    if (!w) { w = { id: uid(), name: dayName(d), day: d }; p.workouts = p.workouts || []; p.workouts.push(w); }
+    const wsIds = new Set(workoutsOf(p.id).map(x => x.id)); // outros treinos que estavam neste dia saem do dia (continuam guardados)
+    p.division = p.division || {}; p.division[d] = [...(p.division[d] || []).filter(x => !wsIds.has(x)), w.id];
+    letterExs(w.id, p.id).forEach(e => { if (db.sessions.some(x => x.exId === e.id)) { e.letter = null; e.archived = true; } else db.exercises = db.exercises.filter(x => x.id !== e.id); });
+    t.ws[k][1].forEach(([n, sets, reps], j) => {
+      const nm = catName(n) || n, old = db.exercises.find(e => e.profileId === p.id && sameName(e.name, nm));
+      db.exercises.push({ id: uid(), profileId: p.id, group: old ? old.group : catGroup(nm) || GROUPS[0], letter: w.id, name: old ? old.name : nm, order: j + 1, planDate: today(), rest: t.rest,
+        sets: Array.from({ length: sets }, () => ({ carga: null, reps })), ...(NOLOAD_RX.test(normName(nm)) ? { noLoad: true } : {}) });
+    });
+  });
+  save(); render();
+  toast(`✓ ${t.name} ${who}: ${t.days.map((d, k) => `${dayName(d).slice(0, 3)} = ${t.ws[k][0].split(' · ')[0].replace('Treino ', '')}`).join(', ')}. As cargas ficam em branco: preencha no primeiro treino.`);
+}
 const OLD_GROUPS = { 'Braços': ['Bíceps', 'Tríceps'], Pernas: LEGS };
 // Treinos de cada perfil com nome livre (ex.: "Superiores", "Treino A"). Cada exercício guarda o id do
 // treino em "letter" (nome histórico do campo) e o grupo muscular. Os antigos A/B/C/D viram "Treino A"...
@@ -6833,9 +6896,10 @@ function archWorkouts(pid, list) {
 function builderHtml(pid) {
   if (ui.bMode == null) { try { ui.bMode = localStorage.getItem('pf-montar-modo') || 'semana'; } catch (e) { ui.bMode = 'semana'; } }
   const modes = `<div class="bmode" role="tablist"><button class="${ui.bMode === 'semana' ? 'on' : ''}" data-act="b-mode" data-v="semana"><i class="ic ic-cal"></i> Montar por dia</button><button class="${ui.bMode !== 'semana' ? 'on' : ''}" data-act="b-mode" data-v="treinos"><i class="ic ic-note"></i> Treinos (tabela)</button></div>`;
+  const ready = `<div class="b-ready-row"><button class="btn" data-act="b-ready">★ Treinos prontos <small>ABC iniciante</small></button></div>`;
   // a barra de baixo (dias para pôr os exercícios marcados) fica fora do cartão: o desfoque do cartão prendia a barra
   // no fim do cartão, e não no pé da tela (por isso era preciso rolar até lá embaixo)
-  if (ui.bMode === 'semana') { const h = weekHtml(pid), i = h.indexOf('<div class="wkp-bar">'); return `<section class="card">${modes}${i < 0 ? h : h.slice(0, i)}</section>${i < 0 ? '' : h.slice(i)}`; }
+  if (ui.bMode === 'semana') { const h = weekHtml(pid), i = h.indexOf('<div class="wkp-bar">'); return `<section class="card">${modes}${ready}${i < 0 ? h : h.slice(0, i)}</section>${i < 0 ? '' : h.slice(i)}`; }
   const all = workoutsOf(pid).filter(w => w.day == null), nArch = all.filter(w => w.arch).length;
   const ws = all.filter(w => !w.arch || ui.bArch || w.id === ui.bGroup);
   if (!ws.some(w => w.id === ui.bGroup)) ui.bGroup = (ws.find(w => !w.arch) || ws[0] || {}).id || '';
@@ -6860,7 +6924,7 @@ function builderHtml(pid) {
         ${noLoadOf(e) ? '' : `<input data-bs="carga" data-id="${e.id}" data-i="${j}" inputmode="decimal" value="${numVal(x.carga)}" placeholder="kg"> kg ×`}
         <input data-bs="reps" data-id="${e.id}" data-i="${j}" inputmode="numeric" value="${numVal(x.reps)}" placeholder="${isTimed(e) ? 'seg' : 'reps'}">${isTimed(e) ? ' seg' : noLoadOf(e) ? ' reps' : ''}</div>`).join('')}</div></td></tr>` : ''}`;
   }).join('');
-  return `<section class="card">${modes}
+  return `<section class="card">${modes}${ready}
     <div class="wchips">${ws.map(w => `<button class="${w.id === L ? 'on' : ''}" data-act="b-w" data-id="${w.id}">${esc(w.name)}${w.arch ? ' <small>(arquivado)</small>' : w.hold ? ' <small>(escondido)</small>' : ''}${w.own ? ' <small>(do aluno)</small>' : ''}</button>`).join('')}
       <button data-act="b-neww">＋ Novo treino</button>${nArch ? `<button data-act="b-showarch">${ui.bArch ? 'Esconder arquivados' : `Arquivados (${nArch})`}</button>` : ''}</div>
     ${L ? `<div class="card-h"><div class="grow"><h3>${esc(wName(L, pid))}</h3><small>${esc(letterDesc(L, pid)) || 'Sem exercícios ainda'} · ${exs.reduce((a, e) => a + e.sets.length, 0)} séries no total. Ao terminar, toque em <b>✓ Salvar treino</b> para confirmar.</small></div></div>
@@ -7504,6 +7568,10 @@ async function builderAct(act, b) {
     if (w.arch) { delete w.arch; save(); render(); return toast(`<b>${esc(w.name)}</b> voltou. Coloque nos dias em que ele entra.`); }
     if (!(await confirmAsk(`Arquivar ${w.name}?`, 'Ele some das listas e do app, mas nada é apagado: as cargas e o histórico continuam valendo para a comparação. Dá para desarquivar quando quiser.', 'Arquivar'))) return;
     archWorkouts(pid, [w]); ui.bGroup = ''; render(); return toast(`<b>${esc(w.name)}</b> arquivado. As cargas continuam guardadas.`);
+  }
+  if (act === 'b-ready') {
+    if (COACH_READY.length === 1) return applyCoachReady(0);
+    return;
   }
   if (act === 'b-neww') { const g = ui.group; await newWorkout(true); ui.bGroup = ui.group; ui.group = g; return render(); }
   if (act === 'b-ren') return renameWorkout(L);
@@ -8443,7 +8511,7 @@ $main.addEventListener('click', e => {
     case 'm-share': return monthShare(b.dataset.pid, b.dataset.ym);
     case 'go-montar': return go('montar');
     case 'go-view': if (b.dataset.v === 'montar' && ui.profile === ME) ui.profile = ME; return go(b.dataset.v);
-    case 'b-w': case 'b-neww': case 'b-ren': case 'b-delw': case 'b-dupw': case 'b-copyw': case 'b-add':
+    case 'b-w': case 'b-neww': case 'b-ready': case 'b-ren': case 'b-delw': case 'b-dupw': case 'b-copyw': case 'b-add':
     case 'b-sets': case 'b-up': case 'b-down': case 'b-dup': case 'b-del': case 'b-save': case 'b-hold': case 'b-arch': case 'b-showarch': return builderAct(act, b);
     case 'pay-charge': { const p = profile(b.dataset.pid); return shareMsg(`Cobrança de ${firstName(p)}`, chargeText(p, b.dataset.m), p); }
     case 'pay-month': ui.payMonth = b.dataset.m; return render();
@@ -10714,7 +10782,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '05/12-21:23';
+const APP_VERSION = '06/12-15:22';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
