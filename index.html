@@ -1159,6 +1159,17 @@ body.v2-full main{margin-top:0}
 .v2-sec h3{margin:0;font-size:17px;font-weight:700}
 .v2-sec button{border:0;background:none;font-size:13px;font-weight:700;color:var(--muted)}
 .v2-note{display:flex;gap:12px;align-items:flex-start}
+@media (max-width:700px){.pay-head{flex-wrap:wrap}.pay-head>.btn{width:100%;justify-content:center}}
+.pay-warned{display:block;margin-top:4px;color:var(--muted);font-size:12px;white-space:normal}
+.pay-notice{border:1px solid var(--accent)}
+.pay-notice.late{border-color:var(--down)}
+.pay-notice .card-h{align-items:flex-start;gap:12px}
+.pay-notice-v{font-size:22px;white-space:nowrap}
+.pay-notice.late .pay-notice-v,.pay-notice.late .card-h small{color:var(--down)}
+.pay-notice-pix{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.pay-notice-pix .grow{min-width:0}
+.pay-notice-pix b{display:block;overflow-wrap:anywhere}
+.pay-notice-pix small{color:var(--muted)}
 .v2-note .av{background:var(--accent);color:var(--on-accent);width:34px;height:34px;font-size:12px}
 .v2-bub{background:rgba(255,255,255,.07);border-radius:4px 18px 18px 18px;padding:11px 14px;font-weight:600;line-height:1.4;white-space:pre-wrap}
 .v2-bub small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
@@ -2840,7 +2851,7 @@ function renderTreino() {
       <small>Já treinou hoje? Não esquece do cardio :)</small>
       ${lastMsg ? `<div class="note"><b>Recado do professor · ${fmtDate(lastMsg.date)}</b><br>${esc(lastMsg.text)}</div>
       <div class="actions"><button class="btn" data-view="recados">Ver recados</button></div>` : ''}</div></div>` : '';
-  if (ui.studentMode) return renderStudentTreino(p, greet, isToday);
+  if (ui.studentMode) return renderStudentTreino(p, greet + (isToday ? payNoticeHtml(p) : ''), isToday);
   if (skinOn() && !exs.some(e => e.id === ui.v2open)) ui.v2open = (exs.find(e => !isComplete(e.id)) || exs[0] || {}).id || null;
   $main.innerHTML = `${greet}
     <div class="daynav">
@@ -3460,6 +3471,7 @@ function v2HomeHtml(p, d, isToday) {
   const planned = Array.from({ length: 7 }, (_, i) => addDays(ws, i)).filter(x => dayPlan(p, x).some(w => w !== CARDIO)).length;
   return `<h1 class="v2-greet">${p.id === ME ? v2Hello() : 'Oi'}, ${esc(firstName(p))},<br><b>${isToday ? 'bora treinar?' : `treino de ${fmtDate(ui.date)}`}</b></h1>${p.id === ME ? versoHtml() : ''}
     ${v2WeekHtml(p)}
+    ${payNoticeHtml(p)}
     ${installTipHtml()}
     ${show ? `<section class="v2-hero">
       ${v2Art(first ? v2Key(first) : 'esteira', `<div class="v2-over"><span class="v2-chip">${V2I.clock}~${Math.max(10, Math.round((d.total * 2.5 + (d.goal || 0)) / 5) * 5)} min</span>${d.exs.length ? `<span class="v2-chip">${d.exs.length} exercício${d.exs.length === 1 ? '' : 's'}</span>` : ''}</div>
@@ -7572,12 +7584,42 @@ function chargeText(p, ym) {
   const me = profile(ME);
   return `Oi, ${firstName(p)}! Tudo bem? Passando para lembrar da mensalidade de ${monthName(ym).toLowerCase()} (${brl(p.billing.value)}), com vencimento em ${fmtDate(dueDate(p, ym))}.${me.pixKey ? ` Pix: ${me.pixKey}` : ''} Obrigado!`;
 }
+// Cobrar todos: quem ainda não pagou o mês e não foi avisado hoje
+const payToCharge = (billed, ym) => billed.filter(x => x.st.k !== 'ok' && !(x.p.charged && x.p.charged[ym] === today()));
+async function payAll(ym) {
+  const students = db.profiles.filter(p => p.id !== ME && !p.test);
+  const list = payToCharge(students.map(p => ({ p, st: payStatus(p, ym) })).filter(x => x.st), ym).map(x => x.p);
+  if (!list.length) return toast('Todos já pagaram ou já foram avisados hoje.');
+  const me = profile(ME), names = list.map(p => firstName(p));
+  const who = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
+  const r = await ask({ title: `Cobrar ${list.length === 1 ? '1 aluno' : list.length + ' alunos'}?`, ok: 'Mandar aviso',
+    msg: `Vai para: ${who}. Cada um vê no app a mensalidade de ${monthName(ym).toLowerCase()}, com valor, vencimento${me.pixKey ? ' e sua chave Pix' : ''}.${me.pixKey ? '' : ' Dica: coloque sua chave Pix em "Seus dados" para ela ir junto.'}` });
+  if (r.action !== 'ok') return;
+  for (const p of list) {
+    p.messages = p.messages || [];
+    p.messages.push({ date: today(), text: chargeText(p, ym) });
+    p.charged = { ...(p.charged || {}), [ym]: today() };
+    p.payNotice = { ym, value: p.billing.value, due: dueDate(p, ym), pix: me.pixKey || '' };
+  }
+  save(); render(); toast(`<i class="ic ic-okc"></i> Aviso mandado para ${list.length === 1 ? esc(names[0]) : list.length + ' alunos'}.`);
+}
+// Aluno: aviso da mensalidade na tela inicial (some sozinho quando o professor marca pago)
+function payNoticeHtml(p) {
+  const n = p && p.id !== ME && p.payNotice, st = n && payStatus(p, n.ym);
+  if (!st || st.k === 'ok') return '';
+  const late = st.k === 'late';
+  return `<section class="card pay-notice${late ? ' late' : ''}"><div class="card-h"><div class="grow"><h3><i class="ic ic-card"></i> Mensalidade de ${esc(monthName(n.ym).toLowerCase().split(' de ')[0])}</h3>
+      <small>${late ? `Venceu em ${fmtDate(n.due)}` : `Vence em ${fmtDate(n.due)}`}</small></div><b class="pay-notice-v">${brl(n.value || p.billing.value)}</b></div>
+    ${n.pix ? `<div class="pay-notice-pix"><div class="grow"><small>Chave Pix do professor</small><b>${esc(n.pix)}</b></div><button class="btn primary" data-act="pix-copy">Copiar chave</button></div>` : ''}
+    <p class="hint" style="margin:8px 0 0">Já pagou? O aviso some quando o professor confirmar.</p></section>`;
+}
 function renderPagamentos() {
   const ym = ui.payMonth || (ui.payMonth = today().slice(0, 7));
   const students = db.profiles.filter(p => p.id !== ME && !p.test).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   const billed = students.map(p => ({ p, st: payStatus(p, ym) })).filter(x => x.st);
   const sum = f => billed.filter(f).reduce((a, x) => a + (x.st.pay ? (x.st.pay.value || x.p.billing.value) : x.p.billing.value), 0);
   const noPlan = students.filter(p => !p.billing || !(p.billing.value > 0));
+  const toCharge = payToCharge(billed, ym);
   const shift = n => { const d = new Date(+ym.slice(0, 4), +ym.slice(5) - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
   $main.innerHTML = `
     <section class="card"><div class="cal-h"><button class="icon" data-act="pay-month" data-m="${shift(-1)}" aria-label="Mês anterior">‹</button><h3>${monthName(ym)}</h3>
@@ -7588,10 +7630,11 @@ function renderPagamentos() {
       <div><b>${brl(sum(x => x.st.k === 'wait'))}</b><span>a receber</span></div>
       <div><b style="color:var(--down)">${brl(sum(x => x.st.k === 'late'))}</b><span>atrasado (${billed.filter(x => x.st.k === 'late').length})</span></div>
     </div>
-    <section class="card"><div class="card-h"><div class="grow"><h3>Mensalidades</h3><small>Toque em <b>Marcar pago</b> quando receber. <b>Cobrar</b> mostra a mensagem pronta para copiar ou abrir no WhatsApp.</small></div></div>
+    <section class="card"><div class="card-h pay-head"><div class="grow"><h3>Mensalidades</h3><small>Toque em <b>Marcar pago</b> quando receber. <b>Cobrar todos</b> manda o aviso no app de cada aluno que ainda não pagou. <b>Cobrar</b> mostra a mensagem para o WhatsApp.</small></div>
+        ${toCharge.length ? `<button class="btn primary" data-act="pay-all" data-m="${ym}"><i class="ic ic-alarm"></i> Cobrar todos (${toCharge.length})</button>` : ''}</div>
       ${billed.length ? `<table class="pay"><thead><tr><th>Aluno</th><th class="hide-m">Plano</th><th>Valor</th><th>Situação</th><th></th></tr></thead><tbody>
         ${billed.map(({ p, st }) => `<tr><td><b>${esc(p.name)}</b></td><td class="hide-m">${esc(p.billing.plan || '—')}</td><td>${brl(st.pay ? st.pay.value || p.billing.value : p.billing.value)}</td>
-          <td><span class="pstat ${st.k}">${st.label}</span></td>
+          <td><span class="pstat ${st.k}">${st.label}</span>${st.k !== 'ok' && p.charged && p.charged[ym] ? `<small class="pay-warned"><i class="ic ic-alarm"></i> Avisado no app em ${fmtDate(p.charged[ym])}</small>` : ''}</td>
           <td class="pay-acts" style="text-align:right;white-space:nowrap">${st.k === 'ok' ? `<button class="btn" data-act="pay-undo" data-pid="${p.id}">Desfazer</button>`
             : `<button class="btn primary" data-act="pay-mark" data-pid="${p.id}">Marcar pago</button> <button class="btn" data-act="pay-charge" data-pid="${p.id}" data-m="${ym}">Cobrar</button>`}
             <button class="icon" data-act="bill-edit" data-pid="${p.id}" title="Plano"><i class="ic ic-gear"></i></button></td></tr>`).join('')}</tbody></table>`
@@ -8478,6 +8521,9 @@ $main.addEventListener('click', e => {
     case 'b-sets': case 'b-up': case 'b-down': case 'b-dup': case 'b-del': case 'b-save': case 'b-hold': case 'b-arch': case 'b-showarch': return builderAct(act, b);
     case 'pay-charge': { const p = profile(b.dataset.pid); return shareMsg(`Cobrança de ${firstName(p)}`, chargeText(p, b.dataset.m), p); }
     case 'pay-month': ui.payMonth = b.dataset.m; return render();
+    case 'pay-all': return payAll(b.dataset.m || ui.payMonth || today().slice(0, 7));
+    case 'pix-copy': { const n = profile(ui.profile).payNotice, k = n && n.pix; if (!k) return;
+      return (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).then(() => toast('Chave Pix copiada. Cole no app do seu banco.'), () => toast(`Chave Pix: ${esc(k)}`)); }
     case 'pay-mark': return openPay(profile(b.dataset.pid), b.dataset.m || ui.payMonth || today().slice(0, 7));
     case 'pay-undo': { const p = profile(b.dataset.pid), ym = b.dataset.m || ui.payMonth; if (p.payments) delete p.payments[ym]; save(); return render(); }
     case 'bill-edit': return openBill(profile(b.dataset.pid));
@@ -10752,7 +10798,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '06/12-22:34';
+const APP_VERSION = '06/12-22:52';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
