@@ -4318,7 +4318,7 @@ function v2ProfHead(p) {
     <div class="v2-rowx" style="gap:8px;margin-top:14px"><a class="v2-btn sm pri" style="flex:1;margin:0" href="${waLink(p, '')}">${v2Ico('<path d="M4 20l1.2-3.6A8 8 0 1 1 8 19z"/>')}WhatsApp</a><button class="v2-btn sm" style="flex:1;margin:0;background:rgba(255,255,255,.12)" data-act="student-mode">${v2Ico('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>')}Ver como aluno</button></div>
     <div class="v2-pfacts"><button data-act="open-profile" data-pid="${p.id}" data-v="treino">Treino</button><button data-act="open-profile" data-pid="${p.id}" data-v="historico">Histórico</button><button data-act="open-profile" data-pid="${p.id}" data-v="evolucao">Gráficos</button><button data-act="go-montar">Montar detalhado</button>
       <button class="${isConsult(p) ? 'on' : ''}" data-act="consult-toggle">Consultoria: ${isConsult(p) ? 'sim' : 'não'}</button>
-      <button class="v2-pfpause" data-act="${isPaused(p) ? 'unpause-student' : 'pause-student'}" data-pid="${p.id}">${v2Ico(isPaused(p) ? V2_PLAY : V2_PAUSE)}${isPaused(p) ? 'Reativar aluno' : 'Pausar aluno'}</button>${p.test ? '<button data-act="test-sim">Simular semana</button><button data-act="test-clear">Limpar teste</button>' : ''}</div>
+      <button class="v2-pfpause" data-act="${isPaused(p) ? 'unpause-student' : 'pause-student'}" data-pid="${p.id}">${v2Ico(isPaused(p) ? V2_PLAY : V2_PAUSE)}${isPaused(p) ? 'Reativar aluno' : 'Pausar aluno'}</button>${CLOUD ? `<button class="v2-pfpause${p.locked ? ' on' : ''}" data-act="student-lock" data-pid="${p.id}"><i class="ic ic-lock"></i>${p.locked ? 'Liberar acesso' : 'Bloquear acesso'}</button>` : ''}${p.test ? '<button data-act="test-sim">Simular semana</button><button data-act="test-clear">Limpar teste</button>' : ''}</div>
     ${p.notes ? `<div class="v2-note2">${esc(p.notes)}</div>` : ''}
     ${p.consultReq && !isConsult(p) ? `<div class="v2-note2"><b>★ ${esc(firstName(p))} pediu a consultoria em ${fmtDate(p.consultReq)}.</b> Para virar aluno da consultoria, toque em <b>Consultoria: não</b>.</div>` : ''}</section>`;
 }
@@ -10752,7 +10752,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '06/12-20:26';
+const APP_VERSION = '06/12-22:34';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
