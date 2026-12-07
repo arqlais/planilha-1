@@ -2494,7 +2494,7 @@ function vPerfil(){
   <div class="block"><div class="block-h"><h3>Como você tem se sentido</h3></div>${feelHist()}</div>
   <div class="block"><div class="block-h"><h3>Pagamentos</h3></div>${myBills()}</div>
   <div class="block"><div class="block-h"><h3>Segurança</h3></div><div class="tasks">
-    <a class="task" href="#/app/verificacao" style="text-decoration:none;color:inherit"><span class="ti"><i data-lucide="shield-check"></i></span><span><b>Verificação de identidade</b><small>${KYC_PILL[kycOf(ME).status][2]}</small></span><i class="go" data-lucide="chevron-right"></i></a>
+    <a class="task" href="#/app/verificacao" style="text-decoration:none;color:inherit"><span class="ti"><i data-lucide="shield-check"></i></span><span><b>Verificação de identidade</b><small>${KYC_PILL[kycOf(ME).fromPF?"dispensado":kycOf(ME).status][2]}</small></span><i class="go" data-lucide="chevron-right"></i></a>
     ${rateCard()}
     <a class="task" href="#/app/dados" style="text-decoration:none;color:inherit"><span class="ti"><i data-lucide="id-card"></i></span><span><b>Meus dados e contrato</b><small>Dados pessoais, plano, documentos e privacidade</small></span><i class="go" data-lucide="chevron-right"></i></a>
     <button class="task" id="myterms" style="text-align:left"><span class="ti"><i data-lucide="file-text"></i></span><span><b>Termos de uso</b><small>Aulas e pagamentos sempre pelo app</small></span><i class="go" data-lucide="chevron-right"></i></button>
@@ -2912,7 +2912,7 @@ function openClient(id,role){
       <div class="sec2"><h3>Para subir de nível</h3><div class="chk">${cr.map(([t,d])=>`<div class="${d?"y":""}"><i data-lucide="${d?"circle-check":"circle-dashed"}"></i>${esc(t)}</div>`).join("")}</div><div class="prog mt"><i style="width:${pctFor(c)}%"></i></div></div>
       <details class="fold sec2"><summary><h3>Questionário</h3><i data-lucide="chevron-down"></i></summary><div class="plist"><div><span>Objetivos</span><b>${esc(c.goals.join(", "))}</b></div><div><span>O que trava</span><b>${esc(c.barriers.join(", "))}</b></div><div><span>Contato preferido</span><b>${esc(c.contact)}</b></div><div><span>Disponibilidade</span><b>${(c.days||[]).length?esc(c.days.join(", "))+" · "+esc(c.period||""):"A combinar"+(c.fromPF?" (veio do PassosFit)":"")}</b></div><div><span>Liberação médica</span><b>${c.medical?(c.medOk?"Recebida":"Pendente"):"Não necessária"}</b></div>${role==="admin"?`<div><span>Contato</span><b>${esc(c.phone)}</b></div><div><span>Professor</span><b>${esc(p?p.name:"-")}</b></div>`:""}</div></details>
       <details class="fold sec2"><summary><h3>Últimos treinos</h3><span class="fs">${c.workouts.length}</span><i data-lucide="chevron-down"></i></summary>${c.workouts.length?`<div class="hist">${c.workouts.slice(-5).reverse().map(w=>{const W=WORKOUTS.find(x=>x.id===w.id)||WORKOUTS[0];return`<div><i data-lucide="${FEEL_IC[w.feel]||"circle"}"></i><span><b>${W.t}</b> · ${(w.feel||"").toLowerCase()}</span><small>${rel(w.at)}</small></div>`}).join("")}</div>`:`<p class="empty-s">Nenhum treino ainda.</p>`}</details>
-      ${role==="admin"?`<details class="fold sec2"><summary><h3>Dados e contrato</h3><i data-lucide="chevron-down"></i></summary><div class="plist">${(()=>{const inf=c.you?(S.info||{}):{};const k=kycOf(c.id);return dline("Identidade",KYC_PILL[k.status][2])+dline("CPF",esc(k.cpf||"—"))+dline("Celular",esc(inf.tel||c.phone||"—"))+dline("Cidade",esc(inf.city||k.city||"—"))+dline("Emergência",esc(inf.en?`${inf.en} (${inf.er}) ${inf.et}`:k.emerg||"—"))+dline("Plano",esc(c.you&&S.plan?planLabel(S.plan):`Nível ${c.level} · ${LEVELS[c.level-1].t}`))+dline("Termos de uso",c.you?(S.termsAt?`Aceitos ${new Date(S.termsAt).toLocaleDateString("pt-BR")}`:k.status!=="pendente"?"Aceitos na verificação":"Pendente"):(k.status!=="pendente"?"Aceitos na verificação":"Pendente"))})()}</div></details>`:""}
+      ${role==="admin"?`<details class="fold sec2"><summary><h3>Dados e contrato</h3><i data-lucide="chevron-down"></i></summary><div class="plist">${(()=>{const inf=c.you?(S.info||{}):{};const k=kycOf(c.id);return dline("Identidade",KYC_PILL[k.fromPF?"dispensado":k.status][2])+dline("CPF",esc(k.cpf||"—"))+dline("Celular",esc(inf.tel||c.phone||"—"))+dline("Cidade",esc(inf.city||k.city||"—"))+dline("Emergência",esc(inf.en?`${inf.en} (${inf.er}) ${inf.et}`:k.emerg||"—"))+dline("Plano",esc(c.you&&S.plan?planLabel(S.plan):`Nível ${c.level} · ${LEVELS[c.level-1].t}`))+dline("Termos de uso",c.you?(S.termsAt?`Aceitos ${new Date(S.termsAt).toLocaleDateString("pt-BR")}`:k.status!=="pendente"?"Aceitos na verificação":"Pendente"):(k.status!=="pendente"?"Aceitos na verificação":"Pendente"))})()}</div></details>`:""}
       ${role==="admin"?`<details class="fold sec2"><summary><h3>Pagamentos</h3><i data-lucide="chevron-down"></i></summary>${cb.length?`<div class="hist">${cb.map(b=>{const[k,ic,t]=BILL_PILL[b.status];return`<div><span><b>${mlabel(b.m,1)}</b> · ${money(b.amount)}</span><small>${pill(k,ic,t)}</small></div>`}).join("")}</div>`:`<p class="empty-s">Sem cobranças.</p>`}</details>`:""}
     </div>`;
     icons();
@@ -3435,9 +3435,10 @@ function seedSafety(db){
     {id:"i2",from:"personal",who:"Camila Rocha",about:"Praça do Carmo",type:"Local inseguro",sev:"media",text:"A praça estava sem iluminação no fim da tarde. Sugiro trocar o horário ou o local.",at:Date.now()-6*D1,status:"resolvido"}];
   return db}
 if(!DB.kyc){seedSafety(DB);saveDB()}
-const kycOf=cid=>{const a=A(cid);return a?(a.kyc||{status:"pendente"}):((DB.kyc||{})[cid]||{status:"pendente"})};
+/* aluno que veio do PassosFit: o professor já conhece, verificação de identidade dispensada (pedido do Igor, 06/12) */
+const kycOf=cid=>{const a=A(cid);return a?(a.kyc||(a.fromPF?{status:"verificado",fromPF:true}:{status:"pendente"})):((DB.kyc||{})[cid]||{status:"pendente"})};
 const pSafe=p=>{const s=p.safety||{};return !!(s.doc&&s.selfie&&s.cref&&s.crim)};
-const KYC_PILL={verificado:["ok","shield-check","Identidade verificada"],analise:["warn","hourglass","Verificação em análise"],pendente:["mute","shield-alert","Não verificado"],recusado:["bad","shield-x","Verificação recusada"]};
+const KYC_PILL={dispensado:["ok","shield-check","Dispensada: veio do PassosFit"],verificado:["ok","shield-check","Identidade verificada"],analise:["warn","hourglass","Verificação em análise"],pendente:["mute","shield-alert","Não verificado"],recusado:["bad","shield-x","Verificação recusada"]};
 
 /* ---------- verificação do cliente (passo a passo) ---------- */
 let KV={step:0,d:{},doc:null,docB:null,selfie:null,ok:{}};
@@ -3445,9 +3446,9 @@ function vVerif(){
   const k=kycOf(ME);
   if(k.status==="analise"&&!FB){const left=4000-(Date.now()-(k.at||0));if(left<=0){S.kyc.status="verificado";S.kyc.approvedAt=Date.now();S.messages.push({from:"them",text:"Sua identidade foi verificada. Agora é só seguir o seu caminho, passo a passo.",t:nowT()});S.unread++;save();toast("Identidade verificada!");location.hash="#/app";return}
     clearTimeout(vVerif._t);vVerif._t=setTimeout(()=>{if(location.hash.includes("verificacao"))vVerif()},left+50)}
-  if(k.status==="verificado"||k.status==="analise"){$("#view").innerHTML=`<div class="hello"><small>Segurança</small><h2>${k.status==="verificado"?"Sua identidade está verificada":"Recebemos seus dados"}</h2></div>
-    <div class="verif-done">${pill(...KYC_PILL[k.status])}<p>${k.status==="verificado"?"Você já pode marcar encontros presenciais. Seus dados ficam protegidos e só são usados para a segurança de todos.":(FB?"A equipe confere seus dados em até 1 dia útil. Você recebe uma mensagem aqui quando for aprovado.":"Na versão final, a equipe e o serviço de verificação conferem em até 1 dia útil. Neste site de teste, a aprovação é automática em alguns segundos.")}</p>${k.status==="verificado"?`<a class="btn btn-primary" href="#/app"><i data-lucide="arrow-right"></i>Seguir meu caminho</a>`:FB?"":`<div class="spin" aria-hidden="true"></div>`}
-    <div class="plist"><div><span>CPF</span><b>${esc(k.cpf||"—")}</b></div><div><span>Cidade</span><b>${esc(k.city||"—")}</b></div><div><span>Contato de emergência</span><b>${esc(k.emerg||"—")}</b></div><div><span>Enviado em</span><b>${k.at?new Date(k.at).toLocaleDateString("pt-BR"):"—"}</b></div></div></div>
+  if(k.status==="verificado"||k.status==="analise"){$("#view").innerHTML=`<div class="hello"><small>Segurança</small><h2>${k.fromPF?"Verificação dispensada":k.status==="verificado"?"Sua identidade está verificada":"Recebemos seus dados"}</h2></div>
+    <div class="verif-done">${pill(...KYC_PILL[k.fromPF?"dispensado":k.status])}<p>${k.fromPF?"Você veio do PassosFit e o seu professor já te conhece, então não precisa enviar documento nem selfie.":k.status==="verificado"?"Você já pode marcar encontros presenciais. Seus dados ficam protegidos e só são usados para a segurança de todos.":(FB?"A equipe confere seus dados em até 1 dia útil. Você recebe uma mensagem aqui quando for aprovado.":"Na versão final, a equipe e o serviço de verificação conferem em até 1 dia útil. Neste site de teste, a aprovação é automática em alguns segundos.")}</p>${k.status==="verificado"?`<a class="btn btn-primary" href="#/app"><i data-lucide="arrow-right"></i>Seguir meu caminho</a>`:FB?"":`<div class="spin" aria-hidden="true"></div>`}
+    ${k.fromPF?"":`<div class="plist"><div><span>CPF</span><b>${esc(k.cpf||"—")}</b></div><div><span>Cidade</span><b>${esc(k.city||"—")}</b></div><div><span>Contato de emergência</span><b>${esc(k.emerg||"—")}</b></div><div><span>Enviado em</span><b>${k.at?new Date(k.at).toLocaleDateString("pt-BR"):"—"}</b></div></div>`}</div>
     ${safetyTips()}`;return}
   const steps=["Seus dados","Documento","Selfie","Consentimento"],st=KV.step;
   const bar=`<div class="vsteps">${steps.map((t,i)=>`<div class="${i<st?"done":i===st?"cur":""}"><i>${i<st?"✓":i+1}</i><span>${t}</span></div>`).join("")}</div>`;
@@ -3935,7 +3936,7 @@ function vDados(){
   const p=S.profile,k=kycOf(ME),inf=S.info=S.info||{name:p.name},bl=bills().filter(b=>b.cid===ME),per=myP();
   const plan=S.plan?planLabel(S.plan):`Nível ${S.level} · ${LEVELS[S.level-1].t}`;
   $("#view").innerHTML=`<div class="hello"><small>Perfil</small><h2>Meus dados</h2></div>
-  <form class="card" id="dfm"><div class="card-h"><h3>Dados pessoais</h3>${pill(...KYC_PILL[k.status])}</div>
+  <form class="card" id="dfm"><div class="card-h"><h3>Dados pessoais</h3>${pill(...KYC_PILL[k.fromPF?"dispensado":k.status])}</div>
     ${infoForm("mi",inf,INFO_FIELDS)}
     <div class="field" style="margin:12px 0 0"><label>CPF</label><input value="${esc(k.cpf||"Informado na verificação")}" disabled></div>
     <div class="card-h" style="margin:18px 0 10px"><h3 style="font-size:16px">Contato de emergência</h3></div>${infoForm("me",inf,EMERG_FIELDS)}
@@ -3943,7 +3944,7 @@ function vDados(){
   <section class="card mt"><div class="card-h"><h3>Meu contrato</h3><button type="button" class="link" data-termsc>Ver termos de uso</button></div>
     <div class="plist">${dline("Plano",esc(plan))}${dline("Nível atual",`${S.level} · ${LEVELS[S.level-1].t}`)}${dline("Valor",`${LEVELS[S.level-1].price} ${LEVELS[S.level-1].per}`)}${dline("Forma de pagamento",METHODS[S.payMethod||"pix"].l+(S.autopay?" · automático":""))}${dline("Professor",esc(per.name))}${dline("Cliente desde",new Date(p.since).toLocaleDateString("pt-BR"))}${dline("Termos de uso",S.termsAt?`Aceitos em ${new Date(S.termsAt).toLocaleDateString("pt-BR")} · v${TERMS_V}`:(k.status!=="pendente"?"Aceitos na verificação":`<span style="color:var(--red)">Pendente</span>`))}${dline("Fidelidade","Não há. O que sobrar de planos longos vira crédito.")}</div>
     <p class="week-note">${bl.filter(b=>b.paid).length} mensalidades pagas · ${bl.filter(b=>!b.paid).length} em aberto. Detalhes em Perfil → Pagamentos.</p></section>
-  <section class="card mt"><div class="card-h"><h3>Documentos</h3></div><div class="plist">${dline("Identidade",KYC_PILL[k.status][2])}${dline("Documento enviado",k.doc||(k.status==="pendente"?"—":"RG"))}${dline("Selfie",k.status==="pendente"?"—":"Comparada ao documento")}${dline("Liberação médica",p.medical?(p.medOk?"Recebida pelo professor":"Pendente"):"Não necessária")}</div>
+  <section class="card mt"><div class="card-h"><h3>Documentos</h3></div><div class="plist">${dline("Identidade",KYC_PILL[k.fromPF?"dispensado":k.status][2])}${dline("Documento enviado",k.doc||(k.status==="pendente"?"—":"RG"))}${dline("Selfie",k.status==="pendente"?"—":"Comparada ao documento")}${dline("Liberação médica",p.medical?(p.medOk?"Recebida pelo professor":"Pendente"):"Não necessária")}</div>
     ${k.status==="pendente"?`<a class="btn btn-primary mt" href="#/app/verificacao"><i data-lucide="shield-check"></i>Verificar identidade</a>`:""}</section>
   ${privacyBlock()}`;
   $("#dfm").onsubmit=e=>{e.preventDefault();readInfo($("#dfm"),inf);if(inf.name){p.name=inf.name}if(inf.email&&S.account)S.account.email=inf.email.toLowerCase();save();toast("Dados salvos")};
@@ -4013,7 +4014,7 @@ if(FB)FBL.boot();else route();
 /* Atualização: confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min. Com o app em uso mostra
    "Nova versão do app · Toque para atualizar"; ao abrir ou voltar para o app, sem nada sendo digitado, atualiza sozinho.
    Antes de recarregar espera a nuvem receber o que foi salvo; sem internet, não recarrega (nada se perde). */
-const PP_VERSION="05/12-21:23";
+const PP_VERSION="05/12-21:51";
 (()=>{
   if(!/^https?:/.test(location.protocol))return;
   let shown="",snooze=0;
