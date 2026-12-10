@@ -495,7 +495,19 @@ body.pf-locked{overflow:hidden}
 .lock-card h2{margin:0 0 10px;font-size:26px;letter-spacing:-.02em}
 .lock-card p{margin:0 0 10px;color:rgba(255,255,255,.85);line-height:1.45}
 .lock-wa{display:flex;justify-content:center;width:100%;margin-top:14px;padding:14px;border-radius:99px;background:#fff;color:#0A1330;font-weight:800;text-decoration:none}
-.lock-out{display:block;margin:14px auto 0;color:rgba(255,255,255,.75)}
+.lock-out{display:block;margin:18px auto 0;color:rgba(255,255,255,.5);font-size:13px;font-weight:500}
+#lockScr{overflow-y:auto}
+.lock-wa.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.lock-main{display:flex;justify-content:center;width:100%;margin-top:14px;padding:15px;border-radius:99px;font-size:17px;font-weight:800;background:#C9F03D;color:#0A1330;border:0}
+.lock-due{margin:16px 0 4px;padding:14px;border-radius:18px;background:rgba(255,255,255,.07)}
+.lock-due small,.lock-pix small{display:block;color:rgba(255,255,255,.7)}
+.lock-due b{display:block;font-size:32px;letter-spacing:-.02em;margin:2px 0}
+.lock-due span{color:rgba(255,255,255,.8);font-size:14px}
+.lock-pix{margin-top:14px;padding:14px;border-radius:18px;background:rgba(255,255,255,.07)}
+.lock-pix .lock-key{display:block;font-size:18px;margin-top:2px;overflow-wrap:anywhere}
+.lock-steps{margin:12px 0 0!important;font-size:14px}
+.lock-safe{margin-top:16px!important;font-size:14px}
+.lock-safe .ic{color:#C9F03D}
 .lock-btn.on{background:#C9F03D;color:#0A1330}
 .lock-pill{background:rgba(255,120,90,.15);border:1px solid rgba(255,120,90,.45)}
 /* Explicação do exercício */
@@ -2789,15 +2801,47 @@ function lockScreen() {
   let el = document.getElementById('lockScr');
   document.body.classList.toggle('pf-locked', on);
   if (!on) { if (el) el.remove(); return; }
-  if (!el) { el = document.createElement('div'); el.id = 'lockScr'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
-  const cn = p.coachName ? firstName({ name: p.coachName }) : 'seu professor';
-  const msg = `Oi${p.name ? ', ' + firstName(p) : ''}! Meu acesso ao PassosFit está pausado. Quero voltar a treinar, como faço?`;
-  el.innerHTML = `<div class="lock-card"><div class="lock-ic"><i class="ic ic-lock"></i></div>
-      <h2>Acesso pausado</h2>
-      <p>O seu acesso ao app está <b>sem uso por falta de pagamento</b>.</p>
-      <p>Seus treinos e o seu histórico continuam guardados. Assim que ${esc(cn)} liberar, o app volta a abrir normalmente.</p>
-      ${p.coachWa ? `<a class="btn primary lock-wa" href="${waLink({ phone: p.coachWa }, msg)}" target="_blank" rel="noopener">Falar com ${esc(cn)} no WhatsApp</a>` : ''}
-      <button class="link lock-out" type="button" onclick="cloud && cloud.auth.signOut()">Sair desta conta</button></div>`;
+  if (!el) { el = document.createElement('div'); el.id = 'lockScr'; el.addEventListener('click', lockClick); el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
+  const cn = p.coachName ? firstName({ name: p.coachName }) : '', prof = cn ? `seu professor ${esc(cn)}` : 'seu professor';
+  const owed = lockOwed(p), total = owed.reduce((a, x) => a + x.value, 0), pix = p.coachPix || '';
+  const months = owed.map(x => monthName(x.ym).toLowerCase().split(' de ')[0]);
+  const many = months.length > 1, what = months.length ? `mensalidade${many ? 's' : ''} de ${months.length === 1 ? months[0] : months.slice(0, -1).join(', ') + ' e ' + months[months.length - 1]}` : 'mensalidade';
+  const askMsg = `Oi${p.name ? ', aqui é ' + firstName(p) : ''}! Quero voltar a treinar no PassosFit. Como faço o pagamento${total ? ` de ${brl(total)}` : ''}?`;
+  const paidMsg = `Oi${p.name ? ', aqui é ' + firstName(p) : ''}! Fiz o Pix${total ? ` de ${brl(total)}` : ''} ${many ? 'das' : 'da'} ${what}. Segue o comprovante.`;
+  const wa = (text, label, cls) => p.coachWa ? `<a class="btn ${cls}" href="${waLink({ phone: p.coachWa }, text)}" target="_blank" rel="noopener">${label}</a>` : '';
+  const payBox = ui.lockPay && pix ? `<div class="lock-pix"><small>Chave Pix ${cn ? 'do ' + esc(cn) : 'do professor'}</small><b class="lock-key">${esc(pix)}</b>
+      <button class="btn primary lock-main" type="button" data-act="lock-pix-copy">Copiar chave Pix</button>
+      <p class="lock-steps">Cole a chave no app do seu banco${total ? ` e pague <b>${brl(total)}</b>` : ''}. Depois mande o comprovante: o acesso volta assim que ${prof} confirmar.</p>
+      ${wa(paidMsg, '<i class="ic ic-chat"></i>&nbsp;Enviar comprovante', 'lock-wa')}</div>`
+    : `<button class="btn primary lock-main" type="button" ${pix ? 'data-act="lock-pay"' : p.coachWa ? `data-act="lock-ask"` : 'disabled'}>Fazer pagamento</button>`;
+  el.dataset.pix = pix;
+  el.innerHTML = `<div class="lock-card"><div class="lock-ic"><i class="ic ic-dumb"></i></div>
+      <h2>Bora voltar a treinar?</h2>
+      <p>Seu acesso está pausado porque ${many ? 'as' : 'a'} ${esc(what)} ${many ? 'estão' : 'está'} em aberto. É só acertar para continuar treinando com o acompanhamento d${cn ? 'o ' + esc(cn) : 'o seu professor'}.</p>
+      ${total ? `<div class="lock-due"><small>Valor para voltar</small><b>${brl(total)}</b><span>${esc(what[0].toUpperCase() + what.slice(1))}</span></div>` : ''}
+      ${payBox}
+      <p class="lock-safe"><i class="ic ic-okc"></i> Seus treinos, cargas e histórico continuam guardados.${ui.lockPay && pix ? '' : ` Assim que ${prof} confirmar o pagamento, o app abre normalmente.`}</p>
+      ${!ui.lockPay || !pix ? wa(askMsg, `Falar com ${cn ? esc(cn) : 'o professor'} no WhatsApp`, 'lock-wa ghost') : ''}
+      <button class="link lock-out" type="button" onclick="cloud && cloud.auth.signOut()">Entrar com outra conta</button></div>`;
+}
+// Botões da tela de acesso pausado (ela fica fora do <main>, então tem o próprio clique)
+function lockClick(e) {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, k = (document.getElementById('lockScr').dataset.pix || '');
+  if (act === 'lock-pay') { ui.lockPay = true; return lockScreen(); }
+  if (act === 'lock-ask') { const a = document.querySelector('#lockScr .lock-wa'); if (a) a.click(); return; }
+  if (act === 'lock-pix-copy' && k) (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject())
+    .then(() => toast('Chave Pix copiada. Cole no app do seu banco.'), () => toast(`Chave Pix: ${esc(k)}`));
+}
+// Mensalidades em aberto para a tela de acesso pausado: as atrasadas dos últimos 6 meses (ou a do mês, se nenhuma venceu)
+function lockOwed(p) {
+  const out = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(+today().slice(0, 4), +today().slice(5, 7) - 1 - i, 1), ym = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+    const st = payStatus(p, ym); if (st && st.k === 'late') out.push({ ym, value: p.billing.value });
+  }
+  if (!out.length) { const ym = today().slice(0, 7), st = payStatus(p, ym); if (st && st.k !== 'ok') out.push({ ym, value: p.billing.value }); }
+  return out;
 }
 function render() {
   rMemo = { sa: db.sessions, sl: db.sessions.length, ea: db.exercises, el: db.exercises.length, ps: new Map() };
@@ -4153,7 +4197,7 @@ function trainingNow(pid) {
   return !!last && last > sent && Date.now() - new Date(last).getTime() < TRAINING_IDLE;
 }
 function v2Status(p) {
-  if (p.locked) return ['pause', `🔒 Acesso bloqueado desde ${fmtDate(p.locked)}`];
+  if (p.locked) return ['pause', `Acesso bloqueado desde ${fmtDate(p.locked)}`];
   if (isPaused(p)) return ['pause', `Pausado desde ${fmtDate(p.paused)}`];
   if (CLOUD && !p.uid) return ['warn', 'Convite não aceito'];
   const last = trainedDates(p.id).pop();
@@ -8591,9 +8635,9 @@ $main.addEventListener('click', e => {
     case 'v2-paused-list': ui.v2filter = 'Pausados'; ui.q = ''; return go('alunos');
     case 'student-lock': {
       const p = profile(b.dataset.pid); if (!p) return;
-      if (p.locked) { p.locked = null; save(); render(); return toast(`🔓 Acesso de ${esc(firstName(p))} liberado. O app volta a abrir normalmente.`); }
+      if (p.locked) { p.locked = null; save(); render(); return toast(`<i class="ic ic-unlock"></i> Acesso de ${esc(firstName(p))} liberado. O app volta a abrir normalmente.`); }
       confirmAsk(`Bloquear o acesso de ${firstName(p)}?`, `Quando ${firstName(p)} abrir o app, aparece só o aviso de acesso pausado por falta de pagamento, com um botão para falar com você. Nada é apagado: os treinos e o histórico continuam guardados. Para liberar, toque no cadeado de novo.`, 'Bloquear')
-        .then(ok => { if (!ok) return; p.locked = today(); save(); render(); toast(`🔒 Acesso de ${esc(firstName(p))} bloqueado.`); });
+        .then(ok => { if (!ok) return; p.locked = today(); save(); render(); toast(`<i class="ic ic-lock"></i> Acesso de ${esc(firstName(p))} bloqueado.`); });
       return;
     }
     case 'pause-student': {
@@ -10303,7 +10347,7 @@ function splitDb() {
     const { id, color, body, ctMode, consultReq, seen, seenAt, days, cardioDays, loginEmail, replies, photo, ...meta } = p;
     if (id === ME && photo) meta.photo = photo;
     // o aluno não lê o perfil do professor: nome e WhatsApp do professor vão na ficha de cada aluno
-    if (id !== ME) { const me = profile(ME) || {}; meta.coachName = me.name || null; meta.coachWa = me.wa || null; meta.coachPhoto = me.photo || null; }
+    if (id !== ME) { const me = profile(ME) || {}; meta.coachName = me.name || null; meta.coachWa = me.wa || null; meta.coachPhoto = me.photo || null; meta.coachPix = me.pixKey || null; }
     if (meta.workouts) meta.workouts = meta.workouts.filter(w => !w.own); // os do aluno vão no documento "own"
     const exercises = db.exercises.filter(e => e.profileId === id && !e.own).map(({ profileId, ...e }) => e);
     const rem = remote.get('profiles/' + id);
@@ -10798,7 +10842,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '06/12-22:52';
+const APP_VERSION = '10/12-12:43';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
