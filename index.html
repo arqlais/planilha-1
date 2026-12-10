@@ -2812,8 +2812,7 @@ function lockScreen() {
   if (!el) { el = document.createElement('div'); el.id = 'lockScr'; el.addEventListener('click', lockClick); el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
   const cn = p.coachName ? firstName({ name: p.coachName }) : '', prof = cn ? `seu professor ${esc(cn)}` : 'seu professor';
   const owed = lockOwed(p), total = owed.reduce((a, x) => a + x.value, 0), pix = p.coachPix || '';
-  const months = owed.map(x => monthName(x.ym).toLowerCase().split(' de ')[0]);
-  const many = months.length > 1, what = months.length ? `mensalidade${many ? 's' : ''} de ${months.length === 1 ? months[0] : months.slice(0, -1).join(', ') + ' e ' + months[months.length - 1]}` : 'mensalidade';
+  const many = false, what = 'mensalidade';
   const askMsg = `Oi${p.name ? ', aqui é ' + firstName(p) : ''}! Quero voltar a treinar no PassosFit. Como faço o pagamento${total ? ` de ${brl(total)}` : ''}?`;
   const paidMsg = `Oi${p.name ? ', aqui é ' + firstName(p) : ''}! Fiz o Pix${total ? ` de ${brl(total)}` : ''} ${many ? 'das' : 'da'} ${what}. Segue o comprovante.`;
   const wa = (text, label, cls) => p.coachWa ? `<a class="btn ${cls}" href="${waLink({ phone: p.coachWa }, text)}" target="_blank" rel="noopener">${label}</a>` : '';
@@ -2826,7 +2825,7 @@ function lockScreen() {
   el.innerHTML = `<div class="lock-card"><div class="lock-ic"><i class="ic ic-dumb"></i></div>
       <h2>Bora voltar a treinar?</h2>
       <p>Seu acesso está pausado porque ${many ? 'as' : 'a'} ${esc(what)} ${many ? 'estão' : 'está'} em aberto. É só acertar para continuar treinando com o acompanhamento d${cn ? 'o ' + esc(cn) : 'o seu professor'}.</p>
-      ${total ? `<div class="lock-due"><small>Valor para voltar</small><b>${brl(total)}</b><span>${esc(what[0].toUpperCase() + what.slice(1))}</span></div>` : ''}
+      ${total ? `<div class="lock-due"><small>Valor para voltar</small><b>${brl(total)}</b><span>1 mensalidade · o próximo vencimento passa a ser no dia em que você pagar</span></div>` : ''}
       ${payBox}
       <p class="lock-safe"><i class="ic ic-okc"></i> Seus treinos, cargas e histórico continuam guardados.${ui.lockPay && pix ? '' : ` Assim que ${prof} confirmar o pagamento, o app abre normalmente.`}</p>
       ${!ui.lockPay || !pix ? wa(askMsg, `Falar com ${cn ? esc(cn) : 'o professor'} no WhatsApp`, 'lock-wa ghost') : ''}
@@ -2841,15 +2840,9 @@ function lockClick(e) {
   if (act === 'lock-pix-copy' && k) (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject())
     .then(() => toast('Chave Pix copiada. Cole no app do seu banco.'), () => toast(`Chave Pix: ${esc(k)}`));
 }
-// Mensalidades em aberto para a tela de acesso pausado: as atrasadas dos últimos 6 meses (ou a do mês, se nenhuma venceu)
+// Tela de acesso pausado: para voltar paga só 1 mensalidade (meses parados não acumulam)
 function lockOwed(p) {
-  const out = [];
-  for (let i = 5; i >= 0; i--) {
-    const d = new Date(+today().slice(0, 4), +today().slice(5, 7) - 1 - i, 1), ym = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-    const st = payStatus(p, ym); if (st && st.k === 'late') out.push({ ym, value: p.billing.value });
-  }
-  if (!out.length) { const ym = today().slice(0, 7), st = payStatus(p, ym); if (st && st.k !== 'ok') out.push({ ym, value: p.billing.value }); }
-  return out;
+  return p.billing && p.billing.value > 0 ? [{ ym: today().slice(0, 7), value: p.billing.value }] : [];
 }
 function render() {
   rMemo = { sa: db.sessions, sl: db.sessions.length, ea: db.exercises, el: db.exercises.length, ps: new Map() };
@@ -7661,6 +7654,7 @@ function dueDate(p, ym) { const d = Math.min(28, Math.max(1, (p.billing && p.bil
 function payStatus(p, ym) {
   if (!p.billing || p.billing.active === false || !(p.billing.value > 0)) return null;
   if (p.since && ym < p.since.slice(0, 7)) return null;
+  if (p.billing.from && ym < p.billing.from) return null; // voltou depois de parado: meses anteriores não são cobrados
   const pay = p.payments && p.payments[ym];
   if (pay) return { k: 'ok', label: `Pago ${fmtDate(pay.date)}${pay.method ? ' · ' + pay.method : ''}`, pay };
   return today() > dueDate(p, ym) ? { k: 'late', label: `Atrasado (venceu ${fmtDate(dueDate(p, ym))})` } : { k: 'wait', label: `Vence ${fmtDate(dueDate(p, ym))}` };
@@ -7781,7 +7775,7 @@ function openBill(p) {
 $billForm.addEventListener('submit', e => {
   e.preventDefault(); const p = profile(billFor); if (!p) return;
   const v = parseNum($billForm.value.value), d = Math.round(parseNum($billForm.due.value) || 10);
-  p.billing = { plan: $billForm.plan.value.trim().slice(0, 40), value: v > 0 ? Math.round(v * 100) / 100 : 0, due: Math.min(28, Math.max(1, d)), active: $billForm.active.checked };
+  p.billing = { ...(p.billing && p.billing.from ? { from: p.billing.from } : {}), plan: $billForm.plan.value.trim().slice(0, 40), value: v > 0 ? Math.round(v * 100) / 100 : 0, due: Math.min(28, Math.max(1, d)), active: $billForm.active.checked };
   $bill.close(); save(); render(); toast(`Plano de ${esc(firstName(p))} salvo.`);
 });
 document.getElementById('billCancel').onclick = () => $bill.close();
@@ -7794,8 +7788,14 @@ function openPay(p, ym) {
 $payForm.addEventListener('submit', e => {
   e.preventDefault(); const p = profile(payFor.pid); if (!p) return;
   p.payments = p.payments || {};
-  p.payments[payFor.ym] = { date: $payForm.date.value || today(), method: $payForm.method.value, value: parseNum($payForm.value.value) || p.billing.value };
-  $pay.close(); save(); render(); toast(`✓ Pagamento de ${esc(firstName(p))} registrado.`);
+  const pd = $payForm.date.value || today();
+  p.payments[payFor.ym] = { date: pd, method: $payForm.method.value, value: parseNum($payForm.value.value) || p.billing.value };
+  if (p.locked) { // voltou a treinar: libera o acesso, o vencimento passa a ser o dia do pagamento e os meses parados não são cobrados
+    p.locked = null; p.billing = { ...p.billing, due: Math.min(28, Math.max(1, +pd.slice(8, 10) || 10)), from: payFor.ym };
+    $pay.close(); save(); render();
+    return toast(`<i class="ic ic-unlock"></i> Pagamento registrado e acesso de ${esc(firstName(p))} liberado. Próximo vencimento: dia ${p.billing.due}.`);
+  }
+  $pay.close(); save(); render(); toast(`<i class="ic ic-okc"></i> Pagamento de ${esc(firstName(p))} registrado.`);
 });
 document.getElementById('payCancel').onclick = () => $pay.close();
 
@@ -10912,7 +10912,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '10/12-12:56';
+const APP_VERSION = '10/12-13:11';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
