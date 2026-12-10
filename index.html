@@ -1318,7 +1318,7 @@ body.desk .v2-greet{font-size:46px}
 @keyframes auPulse{0%{stroke-dashoffset:1400;opacity:0}10%{opacity:.6}60%{stroke-dashoffset:0;opacity:.6}100%{stroke-dashoffset:-1400;opacity:0}}
 .au-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(70% 60% at 50% 45%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 45%,#000,transparent)}
 @media (prefers-reduced-motion:reduce){.au-orb,.au-pulse{animation:none}.au-pulse{stroke-dashoffset:0}}
-.v2-auth-top{position:relative;z-index:2;padding:calc(42px + env(safe-area-inset-top)) 24px 0;max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center}
+.v2-auth-top{position:relative;z-index:2;padding:calc(42px + env(safe-area-inset-top)) 24px 0;max-width:520px;width:100%;margin:0 auto 18px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .v2-auth-top .v2-lmark{margin:0 0 14px}
 .v2-auth-top .v2-wm{font-size:40px;letter-spacing:-.045em}
 .v2-auth-top .v2-wm em{color:#C9F03D;font-weight:700}
@@ -1737,7 +1737,9 @@ img,video,canvas{max-width:100%}
     <p id="authSub">Carregando…</p>
     <p class="v2-auth-lead" id="authLead" hidden>Seu treino do dia, feito pelo Igor.</p>
     <form id="authForm" hidden>
-      <label class="f" id="authNameF" hidden>Seu nome<input name="nome" autocomplete="name" placeholder="Seu nome"></label>
+      <label class="f" id="authNameF" hidden>Nome completo<input name="nome" autocomplete="name" autocapitalize="words" placeholder="Nome completo"></label>
+      <label class="f" id="authPhoneF" hidden>Telefone (WhatsApp)<input name="fone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Telefone com DDD (WhatsApp)" maxlength="16"></label>
+      <label class="f" id="authCpfF" hidden>CPF <small style="font-weight:500;opacity:.75">(opcional)</small><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="CPF (opcional)" maxlength="14"></label>
       <label class="f" id="authCodeF" hidden><span id="authCodeL">Código de convite (se recebeu do professor)</span><input name="code" autocomplete="off" autocapitalize="off" placeholder="Código de convite (se recebeu)"></label>
       <label class="f">E-mail<input name="email" type="email" autocomplete="email" autocapitalize="off" placeholder="Seu e-mail"></label>
       <label class="f">Senha<input name="pass" type="password" autocomplete="current-password" minlength="6" placeholder="Senha"></label>
@@ -9639,6 +9641,31 @@ function downloadText(filename, text) {
 
 // ---------- Pedido de acesso (conta criada sem código de convite) ----------
 const NAME_KEY = 'planilha-nome';
+// Cadastro do aluno: nome escrito certinho, telefone com DDD e CPF conferido (os dois dígitos finais)
+const NAME_LOW = new Set(['da', 'de', 'do', 'das', 'dos', 'e', 'di', 'du', 'del', 'van', 'von']);
+function fixName(v) {
+  return String(v || '').replace(/[^\p{L}\s'’-]/gu, ' ').replace(/\s+/g, ' ').trim().toLocaleLowerCase('pt-BR').split(' ')
+    .map((w, i) => i > 0 && NAME_LOW.has(w) ? w : w.replace(/(^|[-'’])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('pt-BR'))).join(' ').slice(0, 60);
+}
+const digits = v => String(v || '').replace(/\D/g, '');
+function fmtPhone(v) { const d = digits(v).replace(/^55(?=\d{10,11}$)/, '').slice(0, 11); if (d.length < 3) return d; if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`; const n = d.length === 11 ? 7 : 6; return `(${d.slice(0, 2)}) ${d.slice(2, n)}-${d.slice(n)}`; }
+function fmtCpf(v) { const d = digits(v).slice(0, 11); return d.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2'); }
+function cpfOk(v) {
+  const d = digits(v); if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  for (const n of [9, 10]) { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); if ((s * 10 % 11) % 10 !== +d[n]) return false; }
+  return true;
+}
+const EXTRA_KEY = 'planilha-cadastro-extra';
+const savedExtra = () => { try { return JSON.parse(localStorage.getItem(EXTRA_KEY)) || {}; } catch (e) { return {}; } };
+function checkSignup() {
+  const f = $authForm, name = fixName(f.nome.value), ph = digits(f.fone.value).replace(/^55(?=\d{10,11}$)/, ''), cpf = digits(f.cpf.value);
+  f.nome.value = name; f.fone.value = fmtPhone(f.fone.value); f.cpf.value = fmtCpf(f.cpf.value);
+  if (name.split(' ').filter(w => w.length > 1).length < 2) { f.nome.focus(); return 'Digite seu nome completo (nome e sobrenome).'; }
+  if (ph.length < 10 || ph.length > 11 || ph[0] === '0') { f.fone.focus(); return 'Digite o telefone com DDD. Ex.: (11) 91234-5678.'; }
+  if (cpf && !cpfOk(cpf)) { f.cpf.focus(); return 'Esse CPF não confere. Confira os números ou deixe em branco.'; }
+  try { localStorage.setItem(EXTRA_KEY, JSON.stringify({ phone: fmtPhone(ph), cpf: cpf ? fmtCpf(cpf) : '' })); } catch (e) {}
+  return '';
+}
 const rememberName = n => { try { if (n) localStorage.setItem(NAME_KEY, n); } catch (e) {} };
 const savedName = () => { try { return localStorage.getItem(NAME_KEY) || ''; } catch (e) { return ''; } };
 async function noProfile(user) {
@@ -9660,9 +9687,14 @@ async function noProfile(user) {
 }
 async function sendAccessRequest(name) {
   const user = cloud.user, pids = myRescuePids();
-  const req = { uid: user.uid, name: name.slice(0, 60), email: user.email || '', at: new Date().toISOString() };
+  const req = { uid: user.uid, name: fixName(name) || name.slice(0, 60), email: user.email || '', at: new Date().toISOString() };
+  { const x = savedExtra(); if (x.phone) req.phone = String(x.phone).slice(0, 20); if (x.cpf) req.cpf = String(x.cpf).slice(0, 14); }
   if (pids.length) { const txt = rescueFile(pids); if (txt.length < 900000) req.rescue = txt; } // cópia dos treinos antigos
-  await cloud.fs.doc('requests/' + user.uid).set(req);
+  try { await cloud.fs.doc('requests/' + user.uid).set(req); }
+  catch (e) { // regras antigas no Firebase (sem telefone/CPF): manda o pedido sem eles, para o cadastro nunca travar
+    if (!(req.phone || req.cpf) || !/permission/i.test(e.code || '')) throw e;
+    delete req.phone; delete req.cpf; await cloud.fs.doc('requests/' + user.uid).set(req);
+  }
   cloud.myRequest = req;
 }
 // ---------- Professores (outros personal trainers usando o app, de graça) ----------
@@ -9788,7 +9820,7 @@ function requestsHtml() {
       const n = old ? Object.entries(old.docs).reduce((a, [k, v]) => a + (/\/months\/\d{4}-\d{2}$/.test(k) ? (v.sessions || []).length : 0), 0) : 0;
       const match = free.find(p => sameName(firstName(p), firstName({ name: q.name || '?' })));
       return `<div class="list-row" style="flex-wrap:wrap;gap:8px"><div class="grow" style="min-width:160px"><b>${esc(q.name || 'Sem nome')}</b>
-          <small style="display:block;color:var(--muted)">${esc(q.email)}${old ? ` · traz a cópia dos treinos antigos (${n})` : ''}</small></div>
+          <small style="display:block;color:var(--muted)">${esc(q.email)}${q.phone ? ' · ' + esc(q.phone) : ''}${q.cpf ? ' · CPF ' + esc(q.cpf) : ''}${old ? ` · traz a cópia dos treinos antigos (${n})` : ''}</small></div>
         ${!old && free.length ? `<select data-req-link="${q.uid}" aria-label="Ligar a"><option value="">Aluno novo</option>${free.map(p => `<option value="${p.id}" ${match && match.id === p.id ? 'selected' : ''}>Ligar a ${esc(p.name)}</option>`).join('')}</select>` : ''}
         ${old ? '' : `<select data-req-kind="${q.uid}" aria-label="Tipo"><option value="consult">Consultoria</option><option value="app">Só o app</option></select>`}
         <button class="btn primary" data-act="req-ok" data-uid="${q.uid}">Aceitar</button>
@@ -9808,8 +9840,8 @@ async function acceptRequest(uidReq) {
     const p = profile(oldPid); if (p) { p.uid = q.uid; name = p.name; }
   } else {
     const sel = document.querySelector(`[data-req-link="${q.uid}"]`), link = sel && sel.value && profile(sel.value);
-    if (link) { link.uid = q.uid; name = link.name; }
-    else { const id = createStudent({ name: q.name || 'Aluno' }); profile(id).uid = q.uid; const k = document.querySelector(`[data-req-kind="${q.uid}"]`); if (k && k.value === 'app') profile(id).consult = false; }
+    if (link) { link.uid = q.uid; name = link.name; if (q.phone && !link.phone) link.phone = q.phone; if (q.cpf && !link.cpf) link.cpf = q.cpf; }
+    else { const id = createStudent({ name: q.name || 'Aluno', phone: q.phone || '' }); profile(id).uid = q.uid; if (q.cpf) profile(id).cpf = q.cpf; const k = document.querySelector(`[data-req-kind="${q.uid}"]`); if (k && k.value === 'app') profile(id).consult = false; }
   }
   save(); await syncNow();
   try { await cloud.fs.doc('requests/' + q.uid).delete(); } catch (e) {}
@@ -10826,6 +10858,7 @@ function showAuth(mode, msg = '') {
   document.getElementById('authCoach').hidden = !['login', 'signup', 'noprofile'].includes(mode) || !!inv || !!lsGet(PROF_KEY) || (wantCoach && mode === 'signup');
   document.getElementById('authCodeF').hidden = !isSignup;
   document.getElementById('authNameF').hidden = !(isSignup && !inv);
+  document.getElementById('authPhoneF').hidden = document.getElementById('authCpfF').hidden = !(isSignup && !inv && !wantCoach);
   document.getElementById('authCodeT').hidden = true;
   if (isSignup && inv) $authForm.code.value = inv.raw;
   $authForm.pass.autocomplete = isSignup ? 'new-password' : 'current-password';
@@ -10845,8 +10878,9 @@ function showAuth(mode, msg = '') {
     $authForm.hidden = false; $authForm.email.parentElement.hidden = $authForm.pass.parentElement.hidden = true;
     const sent = !!(cloud && cloud.myRequest), useCode = !!(cloud && cloud.useCode);
     document.getElementById('authCodeF').hidden = !useCode;
-    document.getElementById('authNameF').hidden = sent || useCode;
+    document.getElementById('authNameF').hidden = document.getElementById('authPhoneF').hidden = document.getElementById('authCpfF').hidden = sent || useCode;
     if (!$authForm.nome.value) $authForm.nome.value = savedName();
+    { const x = savedExtra(); if (!$authForm.fone.value && x.phone) $authForm.fone.value = x.phone; if (!$authForm.cpf.value && x.cpf) $authForm.cpf.value = x.cpf; }
     document.getElementById('authOk').hidden = sent && !useCode;
     document.getElementById('authOk').textContent = useCode ? 'Usar código' : 'Pedir acesso ao professor';
     document.getElementById('authCodeT').hidden = useCode;
@@ -10868,11 +10902,13 @@ $authForm.addEventListener('submit', async e => {
     if (authMode === 'noprofile' || authMode === 'signup') {
       if (code) { try { localStorage.setItem(INVITE_KEY, code); } catch (err) {} }
       if (authMode === 'signup' && email.toLowerCase() !== ADMIN_EMAIL && !pendingInvite() && !$authForm.nome.value.trim()) return say('Digite seu nome.');
-      if (authMode === 'signup') rememberName($authForm.nome.value.trim());
+      if (!document.getElementById('authPhoneF').hidden) { const bad = checkSignup(); if (bad) return say(bad); }
+      if (authMode === 'signup') rememberName(fixName($authForm.nome.value));
     }
     if (authMode === 'noprofile') {
       if (cloud.useCode) { if (!pendingInvite()) return say('Código inválido.'); cloud.useCode = false; return startSession(cloud.user); }
-      const nome = $authForm.nome.value.trim(); if (!nome) return say('Digite seu nome.');
+      const nome = fixName($authForm.nome.value); if (!nome) return say('Digite seu nome.');
+      { const bad = checkSignup(); if (bad) return say(bad); }
       rememberName(nome); say('Enviando…');
       return sendAccessRequest(nome).then(() => showAuth('noprofile'), err => say('Não foi possível enviar o pedido (' + (err.code || 'erro') + '). Tente de novo.'));
     }
@@ -10881,6 +10917,9 @@ $authForm.addEventListener('submit', async e => {
     else await cloud.auth.signInWithEmailAndPassword(email, pass);
   } catch (err) { say(AUTH_ERR[err.code] || 'Não foi possível entrar (' + (err.code || err.message) + ').'); }
 });
+$authForm.fone.addEventListener('input', e => { e.target.value = fmtPhone(e.target.value); });
+$authForm.cpf.addEventListener('input', e => { e.target.value = fmtCpf(e.target.value); });
+$authForm.nome.addEventListener('blur', e => { if (!document.getElementById('authPhoneF').hidden && e.target.value.trim()) e.target.value = fixName(e.target.value); });
 document.getElementById('authToggle').onclick = () => showAuth(authMode === 'signup' ? 'login' : 'signup');
 document.getElementById('authCodeT').onclick = () => { cloud.useCode = true; showAuth('noprofile'); };
 document.getElementById('authOut').onclick = () => { lsSet(COACH_KEY, ''); cloud.auth.signOut(); };
@@ -10912,7 +10951,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '10/12-13:11';
+const APP_VERSION = '10/12-13:38';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';

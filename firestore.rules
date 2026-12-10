@@ -24,7 +24,9 @@ service cloud.firestore {
       // Só os campos do app, e o e-mail tem que ser o da própria conta (ninguém pede acesso em nome de outro)
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.uid == uid
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'at', 'rescue'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'at', 'rescue', 'phone', 'cpf'])
+        && request.resource.data.get('phone', '') is string && request.resource.data.get('phone', '').size() <= 20
+        && request.resource.data.get('cpf', '') is string && request.resource.data.get('cpf', '').size() <= 14
         && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 60
         && (request.resource.data.get('email', '') == ''
             || request.resource.data.email.lower() == request.auth.token.get('email', '').lower());
@@ -132,7 +134,9 @@ service cloud.firestore {
         allow create, update: if request.auth != null && request.auth.uid == uid
           && get(/databases/$(database)/documents/coaches/$(c)).data.status == 'active'
           && request.resource.data.uid == uid
-          && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'at', 'rescue'])
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'at', 'rescue', 'phone', 'cpf'])
+        && request.resource.data.get('phone', '') is string && request.resource.data.get('phone', '').size() <= 20
+        && request.resource.data.get('cpf', '') is string && request.resource.data.get('cpf', '').size() <= 14
           && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 60
           && (request.resource.data.get('email', '') == ''
               || request.resource.data.email.lower() == request.auth.token.get('email', '').lower());
