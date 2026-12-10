@@ -1171,6 +1171,14 @@ body.v2-full main{margin-top:0}
 .v2-sec h3{margin:0;font-size:17px;font-weight:700}
 .v2-sec button{border:0;background:none;font-size:13px;font-weight:700;color:var(--muted)}
 .v2-note{display:flex;gap:12px;align-items:flex-start}
+.tip-card{display:flex;gap:14px;align-items:center}
+.tip-card .tip-art{flex:0 0 96px;width:96px;height:68px;border-radius:16px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--text);display:grid;place-items:center;overflow:hidden}
+.tip-card .tip-art svg{width:100%;height:100%}
+.tip-card .grow{min-width:0}
+.tip-eye{display:flex;align-items:center;gap:5px;color:var(--accent);font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.tip-card b{display:block;font-size:17px;margin:4px 0 2px;line-height:1.25}
+.tip-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.4}
+@media (max-width:360px){.tip-card{flex-direction:column;align-items:flex-start}}
 @media (max-width:700px){.pay-head{flex-wrap:wrap}.pay-head>.btn{width:100%;justify-content:center}}
 .pay-warned{display:block;margin-top:4px;color:var(--muted);font-size:12px;white-space:normal}
 .pay-notice{border:1px solid var(--accent)}
@@ -3508,6 +3516,38 @@ function v2Art(key, inner, cls) {
   return `<div class="v2-photo ${cls}"><div class="v2-ph-art">${PFA.animHtml(key, 'v2-ph-ghost')}${PFA.animHtml(key, 'v2-ph-fig')}</div><div class="v2-ph-shade"></div>${inner}</div>`;
 }
 const v2Names = d => d.groups.map(g => wName(g)).join(' + ') || CARDIO;
+// Dica do dia: um benefício do treino com ilustração animada (muda todo dia, igual para todos)
+const TIPS = [
+  { k: 'agachlivre', t: 'Mais disposição no dia a dia', d: 'Treinar melhora o sono e dá mais energia para o trabalho, os estudos e a família.' },
+  { k: 'esteira', t: 'Coração mais forte', d: 'O exercício regular fortalece o coração e ajuda a controlar a pressão.' },
+  { k: 'supino', t: 'Força que aparece', d: 'Cada carga que você anota mostra sua evolução. Bater o treino passado já é vitória.' },
+  { k: 'prancha', t: 'Menos dor nas costas', d: 'Um tronco forte protege a coluna e melhora a postura no dia a dia.' },
+  { k: 'bike', t: 'Humor lá em cima', d: 'O treino libera substâncias que melhoram o humor e diminuem o estresse.' },
+  { k: 'agacha', t: 'Pernas fortes, vida longa', d: 'Pernas fortes ajudam a subir escadas, carregar peso e manter o equilíbrio por muitos anos.' },
+  { k: 'remada', t: 'Ossos mais resistentes', d: 'Treinar com carga deixa os ossos mais fortes e ajuda a prevenir lesões.' },
+  { k: 'polichinelo', t: 'Constância vence', d: 'Não precisa ser perfeito, precisa ser frequente. Um treino feito vale mais que um treino perfeito adiado.' },
+  { k: 'ponte', t: 'Metabolismo acelerado', d: 'Mais músculo significa mais gasto de energia, até quando você está descansando.' },
+  { k: 'corrida', t: 'Mente mais leve', d: 'Alguns minutos de cardio já ajudam a clarear a cabeça e a ansiedade.' },
+  { k: 'puxada', t: 'Postura de confiança', d: 'Costas fortes deixam os ombros no lugar e a postura mais bonita.' },
+  { k: 'afundo', t: 'Equilíbrio e firmeza', d: 'Exercícios de uma perna só melhoram o equilíbrio e evitam quedas.' },
+  { k: 'eliptico', t: 'Sono de qualidade', d: 'Quem treina dorme mais rápido e acorda mais descansado.' },
+  { k: 'desenv', t: 'Autoestima em alta', d: 'Cada semana de treino é uma promessa cumprida com você.' },
+  { k: 'flexao', t: 'Corpo que acompanha você', d: 'O treino de hoje facilita as tarefas de amanhã: carregar compras, brincar, viajar.' },
+  { k: 'stiff', t: 'Proteção para as articulações', d: 'Músculos fortes seguram melhor joelhos, quadril e ombros.' },
+  { k: 'escada', t: 'Fôlego para a vida', d: 'O cardio aumenta o fôlego: você cansa menos no dia a dia.' },
+  { k: 'rosca', t: 'Pequenos passos, grandes resultados', d: 'Subir um pouco a carga ou uma repetição a mais, semana após semana, faz toda a diferença.' },
+  { k: 'abdo', t: 'Mais controle do corpo', d: 'Um abdômen forte ajuda em todos os outros exercícios e protege a lombar.' },
+  { k: 'legpress', t: 'Glicose controlada', d: 'O treino ajuda o corpo a usar melhor o açúcar do sangue e previne diabetes.' },
+  { k: 'remoerg', t: 'Foco e memória', d: 'Exercício melhora a concentração e a memória. Treinar também é cuidar da mente.' },
+  { k: 'lateral', t: 'Ombros saudáveis', d: 'Ombros fortes evitam dores e deixam os movimentos do dia a dia mais seguros.' },
+  { k: 'terra', t: 'Força de verdade', d: 'Levantar peso do chão do jeito certo é o movimento mais útil da vida: treine bem para levantar bem.' },
+  { k: 'esteira', t: 'Hoje conta', d: 'Até um treino curto conta. Se o tempo está apertado, faça o que der: o importante é não parar.' }
+];
+function tipHtml(p) {
+  const n = Math.floor(new Date(today() + 'T12:00:00').getTime() / 864e5), t = TIPS[n % TIPS.length];
+  return `<div class="v2-sec"><h3>Por que treinar hoje</h3></div>
+    <section class="card tip-card">${PFA.animHtml(t.k, 'tip-art')}<div class="grow"><small class="tip-eye"><i class="ic ic-star"></i> Dica do dia${p && p.id !== ME ? ` para ${esc(firstName(p))}` : ''}</small><b>${esc(t.t)}</b><p>${esc(t.d)}</p></div></section>`;
+}
 function v2HomeHtml(p, d, isToday) {
   const lastMsg = (p.messages || []).slice(-1)[0], first = d.exs.find(e => !isComplete(e.id)) || d.exs[0];
   const started = d.done > 0 || d.cmin > 0, show = d.exs.length || d.plan.includes(CARDIO);
@@ -3528,6 +3568,7 @@ function v2HomeHtml(p, d, isToday) {
     </section>` : `<section class="v2-hero"><div class="v2-eyebrow">${isToday ? 'Hoje' : fmtDate(ui.date)}</div><h1 class="v2-rest">Dia de descanso</h1>
       <p class="v2-muted">${meStu() ? 'Nenhum treino seu marcado para' : 'Seu professor não passou treino para'} ${isToday ? 'hoje' : 'este dia'}. O corpo também cresce no descanso.</p>
       ${d.goal || isToday ? `<button class="v2-go" data-act="v2-start"><span class="ball">${V2I.run}</span>Cardio de hoje${d.goal ? `: ${fmtMin(d.goal)} min` : ''}<span class="chev"><span>›</span><span>›</span><span>›</span></span></button>` : ''}</section>`}
+    ${isToday ? tipHtml(p) : ''}
     ${cardioWeekHtml(p, 'Sua meta de cardio da semana')}
     ${lastMsg ? `<div class="v2-sec"><h3>Recado do professor</h3><button data-view="recados">Ver todos</button></div>
       <section class="card v2-note"><span class="av">${avIn(v2CoachP())}</span><div class="v2-bub">${esc(lastMsg.text)}<small>${fmtDate(lastMsg.date)}</small></div></section>` : ''}
@@ -7628,6 +7669,14 @@ function chargeText(p, ym) {
   const me = profile(ME);
   return `Oi, ${firstName(p)}! Tudo bem? Passando para lembrar da mensalidade de ${monthName(ym).toLowerCase()} (${brl(p.billing.value)}), com vencimento em ${fmtDate(dueDate(p, ym))}.${me.pixKey ? ` Pix: ${me.pixKey}` : ''} Obrigado!`;
 }
+// E-mail de cobrança (EmailJS, conta do professor; os códigos ficam só no perfil dele, nunca no código do site)
+const mailOn = () => { const m = profile(ME).mail; return !!(m && m.s && m.t && m.k); };
+async function sendMail(p, subject, message) {
+  const m = profile(ME).mail;
+  const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ service_id: m.s, template_id: m.t, user_id: m.k, template_params: { to_email: p.loginEmail, to_name: firstName(p), subject, message } }) });
+  if (!r.ok) throw new Error(await r.text());
+}
 // Cobrar todos: quem ainda não pagou o mês e não foi avisado hoje
 const payToCharge = (billed, ym) => billed.filter(x => x.st.k !== 'ok' && !(x.p.charged && x.p.charged[ym] === today()));
 async function payAll(ym) {
@@ -7646,6 +7695,18 @@ async function payAll(ym) {
     p.payNotice = { ym, value: p.billing.value, due: dueDate(p, ym), pix: me.pixKey || '' };
   }
   save(); render(); toast(`<i class="ic ic-okc"></i> Aviso mandado para ${list.length === 1 ? esc(names[0]) : list.length + ' alunos'}.`);
+  if (!mailOn()) return;
+  const withMail = list.filter(p => p.loginEmail), noMail = list.length - withMail.length;
+  let ok = 0, fail = 0;
+  for (const p of withMail) {
+    try {
+      await sendMail(p, `Mensalidade de ${monthName(ym).toLowerCase()} · PassosFit`, `${chargeText(p, ym)}\n\nO aviso também está no app PassosFit, com a chave Pix para copiar: https://passosfit.com.br`);
+      p.mailed = { ...(p.mailed || {}), [ym]: today() }; ok++;
+    } catch (e) { fail++; }
+    await new Promise(r => setTimeout(r, 1100)); // o serviço aceita 1 envio por segundo
+  }
+  save(); render();
+  toast(`<i class="ic ic-chat"></i> E-mail enviado para ${ok} aluno${ok === 1 ? '' : 's'}.${noMail ? ` ${noMail} sem e-mail cadastrado (só aviso no app).` : ''}${fail ? ` ${fail} não foi${fail === 1 ? '' : 'ram'}: confira os códigos do e-mail em Seus dados.` : ''}`);
 }
 // Aluno: aviso da mensalidade na tela inicial (some sozinho quando o professor marca pago)
 function payNoticeHtml(p) {
@@ -7674,11 +7735,11 @@ function renderPagamentos() {
       <div><b>${brl(sum(x => x.st.k === 'wait'))}</b><span>a receber</span></div>
       <div><b style="color:var(--down)">${brl(sum(x => x.st.k === 'late'))}</b><span>atrasado (${billed.filter(x => x.st.k === 'late').length})</span></div>
     </div>
-    <section class="card"><div class="card-h pay-head"><div class="grow"><h3>Mensalidades</h3><small>Toque em <b>Marcar pago</b> quando receber. <b>Cobrar todos</b> manda o aviso no app de cada aluno que ainda não pagou. <b>Cobrar</b> mostra a mensagem para o WhatsApp.</small></div>
+    <section class="card"><div class="card-h pay-head"><div class="grow"><h3>Mensalidades</h3><small>Toque em <b>Marcar pago</b> quando receber. <b>Cobrar todos</b> manda o aviso no app${mailOn() ? ' e por e-mail' : ''} para cada aluno que ainda não pagou. <b>Cobrar</b> mostra a mensagem para o WhatsApp.</small></div>
         ${toCharge.length ? `<button class="btn primary" data-act="pay-all" data-m="${ym}"><i class="ic ic-alarm"></i> Cobrar todos (${toCharge.length})</button>` : ''}</div>
       ${billed.length ? `<table class="pay"><thead><tr><th>Aluno</th><th class="hide-m">Plano</th><th>Valor</th><th>Situação</th><th></th></tr></thead><tbody>
         ${billed.map(({ p, st }) => `<tr><td><b>${esc(p.name)}</b></td><td class="hide-m">${esc(p.billing.plan || '—')}</td><td>${brl(st.pay ? st.pay.value || p.billing.value : p.billing.value)}</td>
-          <td><span class="pstat ${st.k}">${st.label}</span>${st.k !== 'ok' && p.charged && p.charged[ym] ? `<small class="pay-warned"><i class="ic ic-alarm"></i> Avisado no app em ${fmtDate(p.charged[ym])}</small>` : ''}</td>
+          <td><span class="pstat ${st.k}">${st.label}</span>${st.k !== 'ok' && p.charged && p.charged[ym] ? `<small class="pay-warned"><i class="ic ic-alarm"></i> Avisado no app${p.mailed && p.mailed[ym] === p.charged[ym] ? ' e por e-mail' : ''} em ${fmtDate(p.charged[ym])}</small>` : ''}</td>
           <td class="pay-acts" style="text-align:right;white-space:nowrap">${st.k === 'ok' ? `<button class="btn" data-act="pay-undo" data-pid="${p.id}">Desfazer</button>`
             : `<button class="btn primary" data-act="pay-mark" data-pid="${p.id}">Marcar pago</button> <button class="btn" data-act="pay-charge" data-pid="${p.id}" data-m="${ym}">Cobrar</button>`}
             <button class="icon" data-act="bill-edit" data-pid="${p.id}" title="Plano"><i class="ic ic-gear"></i></button></td></tr>`).join('')}</tbody></table>`
@@ -7689,7 +7750,13 @@ function renderPagamentos() {
     <section class="card"><div class="card-h"><div class="grow"><h3>Seus dados</h3><small>A chave Pix vai na mensagem de cobrança. O WhatsApp é para quem usa só o app pedir a consultoria.</small></div></div>
       <label class="f" style="margin:0 0 8px">Chave Pix<input id="pixKey" placeholder="ex.: seu e-mail, CPF ou telefone" value="${esc(profile(ME).pixKey || '')}"></label>
       <label class="f" style="margin:0 0 8px">Seu WhatsApp<input id="coachWa" inputmode="tel" placeholder="ex.: 11 99999-9999" value="${esc(profile(ME).wa || '')}"></label>
-      <button class="btn primary" data-act="pix-save">Salvar</button></section>`;
+      <button class="btn primary" data-act="pix-save">Salvar</button></section>
+    <section class="card"><div class="card-h"><div class="grow"><h3><i class="ic ic-chat"></i> E-mail de cobrança ${mailOn() ? '<span class="pstat ok">ligado</span>' : '<span class="pstat wait">desligado</span>'}</h3>
+      <small>Com o e-mail ligado, o <b>Cobrar todos</b> também manda um e-mail para cada aluno (até 200 por mês, grátis). Cole os 3 códigos da sua conta EmailJS.</small></div></div>
+      <label class="f" style="margin:0 0 8px">Código do serviço<input id="mailS" placeholder="ex.: service_abc123" value="${esc((profile(ME).mail || {}).s || '')}"></label>
+      <label class="f" style="margin:0 0 8px">Código do modelo<input id="mailT" placeholder="ex.: template_abc123" value="${esc((profile(ME).mail || {}).t || '')}"></label>
+      <label class="f" style="margin:0 0 8px">Chave pública<input id="mailK" placeholder="ex.: AbCdEf123" value="${esc((profile(ME).mail || {}).k || '')}"></label>
+      <button class="btn primary" data-act="mail-save">Salvar e-mail</button></section>`;
 }
 function studentPayHtml(p) {
   const b = p.billing, months = [];
@@ -8565,6 +8632,9 @@ $main.addEventListener('click', e => {
     case 'b-sets': case 'b-up': case 'b-down': case 'b-dup': case 'b-del': case 'b-save': case 'b-hold': case 'b-arch': case 'b-showarch': return builderAct(act, b);
     case 'pay-charge': { const p = profile(b.dataset.pid); return shareMsg(`Cobrança de ${firstName(p)}`, chargeText(p, b.dataset.m), p); }
     case 'pay-month': ui.payMonth = b.dataset.m; return render();
+    case 'mail-save': { const me = profile(ME), v = id => document.getElementById(id).value.trim().slice(0, 80);
+      const m = { s: v('mailS'), t: v('mailT'), k: v('mailK') }; if (m.s || m.t || m.k) me.mail = m; else delete me.mail;
+      save(); render(); return toast(mailOn() ? '<i class="ic ic-okc"></i> E-mail ligado. O Cobrar todos agora também manda e-mail.' : 'E-mail desligado.'); }
     case 'pay-all': return payAll(b.dataset.m || ui.payMonth || today().slice(0, 7));
     case 'pix-copy': { const n = profile(ui.profile).payNotice, k = n && n.pix; if (!k) return;
       return (navigator.clipboard ? navigator.clipboard.writeText(k) : Promise.reject()).then(() => toast('Chave Pix copiada. Cole no app do seu banco.'), () => toast(`Chave Pix: ${esc(k)}`)); }
@@ -10842,7 +10912,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '10/12-12:43';
+const APP_VERSION = '10/12-12:56';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
