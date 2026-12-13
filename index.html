@@ -583,6 +583,12 @@ body.desk #rest{bottom:24px;left:calc(50% + 114px)}
 .wk-verdict span{font-size:22px}.wk-verdict.up{background:var(--up-bg);color:var(--up)}.wk-verdict.down{background:var(--down-bg);color:var(--down)}.wk-verdict.eq{background:var(--acc-soft)}
 .wk-h{margin:14px 0 2px;font-size:14px}.wk-h.up{color:var(--up)}.wk-h.down{color:var(--down)}
 .wk-list{margin:4px 0 0;padding-left:20px;line-height:1.45}.wk-list li{margin:3px 0}
+.wkp{margin:10px 0 0}.wkp-bt{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:var(--muted)}
+.wkp-bt b{font-size:17px;color:var(--acc)}.wkp-bt b small{font-size:12px;color:var(--muted)}
+.wkp-track{height:9px;border-radius:99px;background:var(--acc-soft);overflow:hidden;margin-top:5px}.wkp-track i{display:block;height:100%;border-radius:99px;background:var(--acc)}
+.wkp.cd .wkp-track i{background:var(--lilac,var(--acc))}
+.wk-mini{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 4px;font-size:13px;color:var(--muted);font-weight:600}.wk-mini b{color:var(--text);font-size:15px}
+.wk-more{margin:2px 0 0}.wk-more summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:13px;list-style:none;padding:4px 0}.wk-more summary::-webkit-details-marker{display:none}
 .m-imgbox{margin-top:10px;aspect-ratio:9/16;max-width:360px;margin-inline:auto;border-radius:16px;overflow:hidden;background:var(--acc-soft)}.m-imgbox img{display:block;width:100%;height:100%}.m-imgbox:not(.ok) img{visibility:hidden}
 .month-sum small{font-size:.6em;color:var(--muted)}
 .ws:not([data-active=all]) [data-tab]{display:none}
@@ -1406,12 +1412,17 @@ body.v2-stu main{margin-top:0;padding-top:calc(10px + env(safe-area-inset-top))}
 .v2-cal button.tr{background:var(--on-accent);color:var(--accent);font-weight:800}
 .v2-cal button.cd{background:var(--lilac);color:var(--lilac-ink);font-weight:800}
 .v2-cal button.miss{background:rgba(229,96,59,.25);color:#7a1c05;text-decoration:line-through}
-.v2-cal button.fut{background:transparent;box-shadow:inset 0 0 0 1px rgba(18,21,15,.22);opacity:.85}
+.v2-cal button.fut{background:transparent;box-shadow:none;opacity:.6}
+.v2-cal button.fut.pl{opacity:1;box-shadow:none;outline:1.5px dashed rgba(18,21,15,.45);outline-offset:-3px}
+.v2-cal button .cdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lilac-ink,#5b4b9a)}
 .v2-cal button.today{box-shadow:inset 0 0 0 2.5px var(--on-accent)}
-.v2-cal button.sel{outline:3px solid var(--on-accent);outline-offset:1px}
+.v2-cal button.sel:not(.today){outline:3px solid var(--on-accent);outline-offset:1px}
+.v2-cal button.today{box-shadow:inset 0 0 0 3px var(--on-accent)}
 .v2-cal button .l{position:absolute;bottom:1px;font-size:10px;font-weight:800;opacity:.7}
 .v2-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:700;opacity:.75;margin-top:12px}
 .v2-legend i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-1px}
+.v2-legend small{font-weight:600;opacity:.8}
+.v2-legend .k-pl{border-radius:3px;outline:1.5px dashed rgba(18,21,15,.6);outline-offset:-1px}.v2-legend .k-rest{border-radius:3px;background:rgba(18,21,15,.09)}
 .v2-legend .k-tr{background:var(--on-accent)}.v2-legend .k-cd{background:var(--lilac)}.v2-legend .k-miss{background:rgba(229,96,59,.6)}.v2-legend .k-today{box-shadow:inset 0 0 0 2px var(--on-accent)}
 .v2-eyebrow.mut{color:var(--muted);margin-bottom:8px}
 .v2-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
@@ -1424,6 +1435,12 @@ body.v2-stu main{margin-top:0;padding-top:calc(10px + env(safe-area-inset-top))}
 .v2-btn.pri{background:var(--accent);color:var(--on-accent)}
 .v2-btn.line{background:transparent;border-color:var(--line)}
 .v2-btn.sm{padding:8px 14px;font-size:13px;margin-top:0}
+.bm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.bm-grid>div{background:var(--acc-soft,rgba(255,255,255,.06));border-radius:12px;padding:9px 11px;min-width:0}
+.bm-grid small{display:block;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm-grid b{display:block;font-family:'Archivo',system-ui,sans-serif;font-size:18px;margin-top:2px}.bm-grid b span{font-size:12px;color:var(--muted);font-weight:700}
+/* Ajustes: todos os botões com a mesma largura (Mudar, Sair, Colocar, Como fazer) (#391) */
+.v2-row>.v2-btn.sm{flex:none;min-width:118px;padding-left:10px;padding-right:10px}
 .v2-pill{display:inline-flex;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:800;margin:2px 4px 2px 0}
 .v2-pill.acc{background:var(--accent);color:var(--on-accent)}.v2-pill.lil{background:var(--lilac);color:var(--lilac-ink)}
 .v2-okb.sm{width:24px;height:24px}.v2-okb.sm .v2i{width:13px;height:13px}
@@ -1432,6 +1449,57 @@ body.v2-stu main{margin-top:0;padding-top:calc(10px + env(safe-area-inset-top))}
 .v2-msg small{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-top:4px}
 .v2-msg.me{justify-self:end;background:var(--accent);color:var(--on-accent);border-color:transparent;border-radius:20px 6px 20px 20px}
 .v2-msg.me small{color:inherit;opacity:.65}
+/* relatório do mês nos recados: cartão curto com barra (#387) */
+.v2-msg.rep{max-width:94%;width:100%;padding:14px;white-space:normal}
+.rep-card{display:grid;gap:12px}
+.rep-h{display:flex;align-items:center;gap:10px}
+.rep-h small{display:block;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin:0}
+.rep-h b{font-family:'Archivo',system-ui,sans-serif;font-size:18px}
+.rep-ic{width:36px;height:36px;border-radius:12px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none}
+.rep-ic .v2i{width:19px;height:19px}
+.rep-big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rep-big b{font-family:'Archivo',system-ui,sans-serif;font-size:34px;line-height:1;color:var(--accent)}
+.rep-big span{color:var(--muted);font-weight:700;font-size:14px}
+.rep-big em{margin-left:auto;font-style:normal;font-weight:800;font-size:14px}
+.rep-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:8px}
+.rep-bar i{display:block;height:100%;border-radius:99px;background:var(--accent);animation:repGrow 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes repGrow{from{width:0}}
+.rep-main small{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-top:6px}
+.rep-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
+.rep-stats>div{background:rgba(255,255,255,.05);border-radius:12px;padding:9px 10px;min-width:0}
+.rep-stats b{display:block;font-family:'Archivo',system-ui,sans-serif;font-size:18px;white-space:nowrap}
+.rep-stats b small{font-family:inherit;font-size:11px;color:var(--muted);margin:0;display:inline}
+.rep-stats>div>small{display:block;color:var(--muted);font-size:11px;font-weight:700;margin:2px 0 0}
+.rep-mini{display:block;height:4px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}
+.rep-mini i{display:block;height:100%;background:var(--lilac);border-radius:99px}
+.rep-ups{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rep-ups>small{flex-basis:100%;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin:0}
+.rep-ups span{background:rgba(255,255,255,.06);border-radius:99px;padding:5px 10px;font-size:12.5px;font-weight:700}
+.rep-ups span b{color:var(--accent)}
+.rep-good,.rep-next{margin:0;font-size:13.5px;line-height:1.4;font-weight:600;display:flex;gap:6px;align-items:flex-start}
+.rep-good .v2i{width:16px;height:16px;flex:none;color:var(--accent);margin-top:1px}
+.rep-next{display:block;color:var(--muted)}.rep-next b{color:var(--text)}
+.rep-cheer{margin:0;padding:10px 12px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:14px}
+.rep-full{margin-top:10px;font-size:13px}
+.rep-full summary{cursor:pointer;color:var(--muted);font-weight:700;list-style:none}
+.rep-full summary::-webkit-details-marker{display:none}
+.rep-full summary::after{content:' ›'}.rep-full[open] summary::after{content:' ‹'}
+.rep-full div{white-space:pre-wrap;margin-top:8px;font-weight:500;line-height:1.45}
+/* Hoje: recado curto, pulsando quando é novo (#388) */
+.v2-note2{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;margin-top:14px}
+.v2-note2 .av{position:relative;flex:none;width:38px;height:38px;font-size:12px;background:var(--accent);color:var(--on-accent)}
+.v2-note2 .grow{min-width:0}
+.v2-note2 small{display:block;color:var(--muted);font-size:12px;font-weight:800}
+.v2-note2 b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;font-weight:600;margin-top:2px}
+.v2-note2 .chev{font-size:22px;color:var(--muted);flex:none}
+.v2-note2.new{border-color:var(--accent)!important}
+.v2-note2.new small{color:var(--accent)}
+.v2-note2 .pulse{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#e5603b;border:2px solid var(--bg,#111)}
+.v2-note2 .pulse::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #e5603b;animation:pfPulse 1.6s ease-out infinite}
+@keyframes pfPulse{from{transform:scale(.4);opacity:.9}to{transform:scale(1.4);opacity:0}}
+.nb{position:relative}
+.nav-dot{position:absolute;top:2px;right:-2px;width:9px;height:9px;border-radius:50%;background:#e5603b;box-shadow:0 0 0 2px var(--bg,#111)}
+@media (prefers-reduced-motion:reduce){.v2-note2 .pulse::after,.rep-bar i{animation:none}}
 .v2-daysep{text-align:center;font-size:11.5px;font-weight:800;color:var(--muted);margin:6px 0}
 .v2-qr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:16px}
 .v2-qr button{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 4px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--text);font-weight:700;font-size:13px;white-space:nowrap}
@@ -2788,7 +2856,7 @@ function renderStats() {
 function renderNav() {
   const v2 = skinOn(), sub = v2 && ui.studentMode ? ['medidas'] : STUDENT_SUB;
   $nav.innerHTML = views().map(([id, label]) => { const svg = `<svg viewBox="0 0 24 24" aria-hidden="true">${(v2 && ui.studentMode && V2NAV[id]) || (v2 && !ui.studentMode && V2PNAV[id]) || SVG[id]}</svg>`;
-    return `${v2 && isDesk() && id === views()[0][0] ? `<div class="v2-navbrand">${v2BrandHtml()}</div>` : ''}<button class="${id === ui.view || id === 'alunos' && (ui.view === 'perfil' || v2 && !ui.studentMode && ui.profile !== ME && MY_VIEWS.includes(ui.view)) || v2 && !ui.studentMode && id === 'eu' && ui.profile === ME && MY_VIEWS.includes(ui.view) || v2 && !ui.studentMode && id === 'painel' && ['ajustes', 'acessos', 'ia'].includes(ui.view) && !isDesk() || id === 'config' && sub.includes(ui.view) ? 'on' : ''}" data-view="${id}">${v2 ? `<span class="nb">${svg}</span>` : svg}${label}</button>`; }).join('');
+    return `${v2 && isDesk() && id === views()[0][0] ? `<div class="v2-navbrand">${v2BrandHtml()}</div>` : ''}<button class="${id === ui.view || id === 'alunos' && (ui.view === 'perfil' || v2 && !ui.studentMode && ui.profile !== ME && MY_VIEWS.includes(ui.view)) || v2 && !ui.studentMode && id === 'eu' && ui.profile === ME && MY_VIEWS.includes(ui.view) || v2 && !ui.studentMode && id === 'painel' && ['ajustes', 'acessos', 'ia'].includes(ui.view) && !isDesk() || id === 'config' && sub.includes(ui.view) ? 'on' : ''}" data-view="${id}">${v2 ? `<span class="nb">${svg}${id === 'recados' && ui.studentMode && id !== ui.view && unreadOf(profile(ui.profile)) ? '<i class="nav-dot"></i>' : ''}</span>` : svg}${label}</button>`; }).join('');
 }
 // Computador: o menu lateral entra e sai pela esquerda; a escolha fica lembrada neste aparelho
 let navOff = false; try { navOff = localStorage.getItem('pf-nav-off') === '1'; } catch (e) {}
@@ -3153,7 +3221,7 @@ Object.assign(POSES, {
   remoerg: { st: `<path d="M12 74h96" stroke="color-mix(in srgb, currentColor 35%, transparent)" stroke-width="4" stroke-linecap="round"/><circle cx="102" cy="60" r="9" ${EQ} stroke-width="3"/><path d="M90 58l2 14" ${EQ} stroke-width="4"/>`, w: 'grip', cable: [100, 58],
     A: P([70, 36], [66, 42], [65, 43], [76, 52], [86, 56], [56, 68], [74, 52], [88, 66], [92, 60]),
     B: P([31, 34], [34, 42], [35, 44], [31, 56], [44, 56], [40, 68], [64, 63], [88, 66], [92, 60]) },
-  escada: { st: `${FLOOR}<path d="M44 79h20v-8h20v-8h16M72 30h10" ${EQ} stroke-width="3"/>`, w: '',
+  escada: { st: `${FLOOR}<clipPath id="escClip"><rect x="40" y="40" width="64" height="41"/></clipPath><g clip-path="url(#escClip)"><path class="stmv" d="M4 95h20v-8h20v-8h20v-8h20v-8h20v-8h20v-8" ${EQ} stroke-width="3"/></g><path d="M72 30h10" ${EQ} stroke-width="3"/>`, w: '',
     A: X(P([56, 12], [57, 20], [57, 22], [64, 30], [72, 30], [56, 46], [66, 52], [64, 66], [71, 67]), { k2: [56, 63], a2: [54, 78], t2: [61, 79] }),
     B: X(P([56, 12], [57, 20], [57, 22], [64, 30], [72, 30], [56, 46], [56, 63], [54, 78], [61, 79]), { k2: [66, 52], a2: [64, 66], t2: [71, 67] }) },
   eliptico: { st: `${FLOOR}<path d="M30 79h56M78 18l6 42" ${EQ} stroke-width="4"/>`, w: '',
@@ -3312,6 +3380,9 @@ function animLoop(now) {
   document.querySelectorAll('[data-anim]').forEach(el => {
     if (reduceMotion && !el.classList.contains('big-anim')) return;
     const fig = el.querySelector('.fig'); if (fig) fig.innerHTML = figure(el.dataset.anim, phaseAt(el.dataset.anim, now, +(el.dataset.lag || 0)));
+    // escada da academia: os degraus descem um degrau a cada passada, junto com a pessoa
+    const mv = el.dataset.anim === 'escada' && el.querySelector('.stmv');
+    if (mv) { const H = PERIOD / 2, f = ((((now - +(el.dataset.lag || 0) + keyOffset('escada')) % H) + H) % H) / H; mv.setAttribute('transform', `translate(${(-20 * f).toFixed(2)} ${(8 * f).toFixed(2)})`); }
   });
   requestAnimationFrame(animLoop);
 }
@@ -3542,7 +3613,7 @@ function tipHtml(p) {
     <section class="card tip-card">${PFA.animHtml(t.k, 'tip-art')}<div class="grow"><small class="tip-eye"><i class="ic ic-star"></i> Dica do dia${p && p.id !== ME ? ` para ${esc(firstName(p))}` : ''}</small><b>${esc(t.t)}</b><p>${esc(t.d)}</p></div></section>`;
 }
 function v2HomeHtml(p, d, isToday) {
-  const lastMsg = (p.messages || []).slice(-1)[0], first = d.exs.find(e => !isComplete(e.id)) || d.exs[0];
+  const lastMsg = stuMsgs(p).slice(-1)[0], first = d.exs.find(e => !isComplete(e.id)) || d.exs[0];
   const started = d.done > 0 || d.cmin > 0, show = d.exs.length || d.plan.includes(CARDIO);
   const ws = weekStart(today()), wk = new Set([...trainedDates(p.id), ...profCardio(p.id).filter(c => c.min > 0).map(c => c.date)].filter(x => x >= ws && x <= today())).size;
   const planned = Array.from({ length: 7 }, (_, i) => addDays(ws, i)).filter(x => dayPlan(p, x).some(w => w !== CARDIO)).length;
@@ -3563,8 +3634,10 @@ function v2HomeHtml(p, d, isToday) {
       ${d.goal || isToday ? `<button class="v2-go" data-act="v2-start"><span class="ball">${V2I.run}</span>Cardio de hoje${d.goal ? `: ${fmtMin(d.goal)} min` : ''}<span class="chev"><span>›</span><span>›</span><span>›</span></span></button>` : ''}</section>`}
     ${isToday ? tipHtml(p) : ''}
     ${cardioWeekHtml(p, 'Sua meta de cardio da semana')}
-    ${lastMsg ? `<div class="v2-sec"><h3>Recado do professor</h3><button data-view="recados">Ver todos</button></div>
-      <section class="card v2-note"><span class="av">${avIn(v2CoachP())}</span><div class="v2-bub">${esc(lastMsg.text)}<small>${fmtDate(lastMsg.date)}</small></div></section>` : ''}
+    ${lastMsg ? (() => { const un = ui.studentMode ? unreadOf(p) : 0, ym = repYm(lastMsg);
+      const prev = ym ? `Seu relatório de ${mesNome(ym)} chegou: veja como foi o mês.` : lastMsg.text.replace(/\*/g, '');
+      return `<button class="card v2-note2${un ? ' new' : ''}" data-view="recados"><span class="av">${avIn(v2CoachP())}${un ? '<i class="pulse"></i>' : ''}</span>
+        <span class="grow"><small>${un ? (un > 1 ? `${un} recados novos do professor` : 'Recado novo do professor') : `Recado do professor · ${fmtDate(lastMsg.date)}`}</small><b>${esc(prev)}</b></span><span class="chev">›</span></button>`; })() : ''}
     <div class="v2-sec"><h3>Sua semana</h3><button data-view="historico">Calendário</button></div>
     <div class="v2-tiles"><div class="v2-tile lil">${V2I.flame}<b>${wk}<small>/${planned || '–'}</small></b><span>dias treinados na semana</span></div>
       <div class="v2-tile sur">${V2I.dumb}<b>${fmt(volumeBetween(ws, addDays(ws, 6)))}<small> kg</small></b><span>levantados na semana</span></div></div>`;
@@ -3702,21 +3775,22 @@ function v2TopHtml() {
   if (ui.view === 'medidas') return `<div class="v2-top"><button class="v2-icbtn" data-view="config" aria-label="Voltar">${V2I.back}</button><div class="grow"><small>Eu</small><h2>Medidas do corpo</h2></div></div>`;
   if (meStu()) return `<div class="v2-top"><div class="av">${avIn(p)}</div><div class="grow"><small>${v2DayLabel(today())}</small></div>
     <button class="v2-icbtn" data-act="prof-menu" aria-label="Área do professor"><svg viewBox="0 0 24 24" class="v2i"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/></svg></button></div>`;
-  const unread = (p.messages || []).some(m => m.date >= addDays(today(), -2));
+  const unread = unreadOf(p) > 0;
   return `<div class="v2-top"><div class="av">${avIn(p)}</div><div class="grow"><small>${v2DayLabel(today())}</small></div>
     <button class="v2-icbtn" data-view="recados" aria-label="Recados"><svg viewBox="0 0 24 24" class="v2i"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>${unread ? '<span class="dot"></span>' : ''}</button></div>`;
 }
 function renderAgendaV2() {
   const p = profile(ui.profile), pid = p.id, [y, m] = ui.month.split('-').map(Number);
   const first = new Date(y, m - 1, 1), nDays = new Date(y, m, 0).getDate(), lead = (first.getDay() + 6) % 7;
-  const days = v2Days(pid), tr = new Set(trainedDates(pid)), sel = ui.histDay && ui.histDay.startsWith(ui.month) ? ui.histDay : (today().startsWith(ui.month) ? today() : `${ui.month}-01`);
+  const days = v2Days(pid), tr = new Set(profSessions(pid).filter(hasDone).map(s => s.date)), sel = ui.histDay && ui.histDay.startsWith(ui.month) ? ui.histDay : (today().startsWith(ui.month) ? today() : `${ui.month}-01`);
   let cells = '', count = 0;
   for (let i = 0; i < lead; i++) cells += '<span></span>';
   for (let d = 1; d <= nDays; d++) {
     const iso = `${ui.month}-${String(d).padStart(2, '0')}`, did = days.has(iso), fut = iso > today(), plan = dayPlan(p, iso).filter(w => w !== CARDIO);
     if (did) count++;
     const cls = [iso === sel ? 'sel' : '', did ? (tr.has(iso) ? 'tr' : 'cd') : missedDay(p, iso) ? 'miss' : '', iso === today() ? 'today' : '', fut ? 'fut' : ''].join(' ');
-    cells += `<button class="${cls}" data-act="v2-cal" data-d="${iso}">${d}${fut && plan.length ? '<span class="l">•</span>' : ''}</button>`;
+    const onlyC = !plan.length && dayPlan(p, iso).includes(CARDIO), tag = plan.length ? plan.map(w => String(w).length <= 2 ? w : '•').join('') : onlyC ? '<i class="cdot"></i>' : '';
+    cells += `<button class="${cls}${fut && (plan.length || onlyC) ? ' pl' : ''}" data-act="v2-cal" data-d="${iso}" aria-label="${fmtDate(iso)}">${d}${fut && tag ? `<span class="l">${tag}</span>` : ''}</button>`;
   }
   const ss = profSessions(pid).filter(s => s.date === sel && hasDone(s)), cm = cardioBetween(sel, sel, pid);
   const nSets = ss.reduce((a, s) => a + s.sets.filter(x => x.done).length, 0), kg = ss.reduce((a, s) => a + sessVol(s), 0);
@@ -3731,7 +3805,7 @@ function renderAgendaV2() {
     <div class="v2-tiles" style="margin-bottom:12px"><div class="v2-tile acc"><b>${count}</b><span>treinos no mês</span></div>
       <div class="v2-tile lil"><b>${v2Streak(pid)} <small>sem.</small></b><span>sequência atual</span></div></div>
     <section class="card v2-calcard"><div class="v2-cal">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(x => `<span class="wd">${x}</span>`).join('')}${cells}</div>
-      <div class="v2-legend"><span><i class="k-tr"></i>Treinou</span><span><i class="k-cd"></i>Só cardio</span><span><i class="k-miss"></i>Faltou</span><span><i class="k-today"></i>Hoje</span></div></section>
+      <div class="v2-legend"><span><i class="k-tr"></i>Treinou</span><span><i class="k-cd"></i>Só cardio</span><span><i class="k-miss"></i>Faltou</span><span><i class="k-pl"></i>Planejado <small>(A, B = treino)</small></span><span><i class="k-rest"></i>Descanso</span><span><i class="k-today"></i>Hoje</span></div></section>
     <section class="card v2-calday"><div class="v2-eyebrow mut">${v2DayLabel(sel)}</div><div class="v2-row">${ss.length || cm ? V2I.check : V2NAV.historico ? `<svg viewBox="0 0 24 24" class="v2i">${V2NAV.historico}</svg>` : ''}<div class="grow">${body}</div></div>
       ${sel <= today() ? `<button class="v2-btn ${sel === today() ? 'pri' : 'line'}" data-act="v2-openday" data-d="${sel}">${sel === today() ? 'Abrir treino de hoje' : ss.length ? 'Ver este treino' : 'Abrir este dia'}</button>` : ''}</section>
     ${weekReportHtml(p)}
@@ -3748,19 +3822,66 @@ function kbCheck() {
   document.body.style.setProperty('--kb', h + 'px'); document.body.classList.toggle('kb', h > 80);
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', kbCheck); visualViewport.addEventListener('scroll', kbCheck); }
+// Recados do professor sem os repetidos (o mesmo texto enviado de novo no mesmo dia aparece uma vez só)
+function stuMsgs(p) {
+  const seen = new Set();
+  return (p.messages || []).filter(m => { const k = m.date + '|' + m.text; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+// Recado lido ou não: fica guardado neste aparelho (quantos recados o aluno já viu)
+const SEEN_KEY = 'pf-recados-vistos';
+function seenOf(p) {
+  let o = {}; try { o = JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch (e) {}
+  if (o[p.id] == null) { const lim = addDays(today(), -2); return stuMsgs(p).filter(m => m.date < lim).length; } // primeira vez: só os dos últimos 2 dias contam como novos
+  return o[p.id];
+}
+function setSeen(p) { try { const o = JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; o[p.id] = stuMsgs(p).length; localStorage.setItem(SEEN_KEY, JSON.stringify(o)); } catch (e) {} }
+const unreadOf = p => p ? Math.max(0, stuMsgs(p).length - seenOf(p)) : 0;
+// texto do WhatsApp na tela: *negrito* vira negrito
+const waFmt = t => esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
+// "Oi, Ana! Seu relatório de *outubro* no PassosFit:" -> mês do relatório (AAAA-MM)
+function repYm(m) {
+  const x = /^Oi, [^!\n]*! Seu relatório de \*([^*]+)\* no PassosFit:/.exec(m.text || ''); if (!x) return null;
+  const i = MONTHS.indexOf(x[1].trim().toLowerCase()); if (i < 0) return null;
+  let y = +m.date.slice(0, 4); if (i + 1 > +m.date.slice(5, 7)) y--;
+  return `${y}-${String(i + 1).padStart(2, '0')}`;
+}
+// Relatório do mês no app do aluno: cartão curto, com barra de progresso, poucos números e incentivo (conta com os dados de agora)
+function repCardHtml(p, ym) {
+  const r = monthReport(p.id, ym), { good, bad } = monthNotes(r), nm = mesNome(ym), nx = mesNome(shiftMonth(ym, 1));
+  const pct = r.planned ? Math.round(r.hit / r.planned * 100) : null, cpct = r.cgoal ? Math.min(100, Math.round(r.cmin / r.cgoal * 100)) : null;
+  const df = r.bw && r.bprev ? Math.round((r.bw.peso - r.bprev.peso) * 10) / 10 : null;
+  const cheer = !r.did ? `Bora voltar com tudo em ${nx}! Seu treino está no app.`
+    : pct == null ? `${r.did} dias ativos em ${nm}. Bora manter o ritmo em ${nx}!`
+    : pct >= 90 ? `Mês de constância! Continue assim em ${nx}.` : pct >= 70 ? `Mandou bem! Dá para chegar aos 100% em ${nx}.` : `Cada treino conta. Em ${nx} a gente sobe essa barra juntos.`;
+  const upTxt = x => { const d = Math.round((x.b.carga - x.a.carga) * 10) / 10; return d > 0 ? `+${fmt(d)} kg` : `+${(x.b.reps || 0) - (x.a.reps || 0)} rep.`; };
+  const lower = t => t.replace(/^./, c => c.toLowerCase());
+  return `<div class="rep-card">
+    <div class="rep-h"><span class="rep-ic"><svg viewBox="0 0 24 24" class="v2i"><path d="M5 19V11M12 19V5M19 19v-6"/></svg></span><div class="grow"><small>Relatório do mês</small><b>${esc(nm.replace(/^./, c => c.toUpperCase()))} de ${ym.slice(0, 4)}</b></div></div>
+    <div class="rep-main"><div class="rep-big"><b>${pct != null ? r.hit : r.did}</b><span>${pct != null ? `de ${r.planned} treinos do plano` : `${r.did === 1 ? 'dia ativo' : 'dias ativos'}`}</span>${pct != null ? `<em>${pct}%</em>` : ''}</div>
+      ${pct != null ? `<div class="rep-bar"><i style="width:${pct}%"></i></div>${r.did > r.hit ? `<small>${r.did} dias ativos no mês (treino ou cardio)</small>` : ''}` : ''}</div>
+    <div class="rep-stats"><div><b>${r.sets}</b><small>séries</small></div>
+      <div><b>${fmtMin(r.cmin)}<small>${r.cgoal ? `/${fmtMin(r.cgoal)}` : ''} min</small></b><small>cardio</small>${cpct != null ? `<span class="rep-mini"><i style="width:${cpct}%"></i></span>` : ''}</div>
+      ${df != null ? `<div><b>${df > 0 ? '+' : ''}${fmtMin(df)}<small> kg</small></b><small>peso</small></div>` : ''}</div>
+    ${r.up.length ? `<div class="rep-ups"><small>Cargas que subiram</small>${r.up.slice(0, 3).map(x => `<span>${esc(x.name)} <b>${upTxt(x)}</b></span>`).join('')}${r.up.length > 3 ? `<span class="more">+${r.up.length - 3}</span>` : ''}</div>` : ''}
+    ${good[0] ? `<p class="rep-good">${V2I.check}${esc(good[0])}</p>` : ''}
+    ${bad[0] ? `<p class="rep-next"><b>Para ${esc(nx)}:</b> ${esc(lower(bad[0]))}</p>` : ''}
+    <p class="rep-cheer">${esc(cheer)}</p></div>`;
+}
 function renderRecadosV2() {
   const p = profile(ui.profile);
-  const all = [...(p.messages || []).map(m => ({ date: m.date, t: m.text, at: m.at || '', me: false })), ...(p.replies || []).map(r => ({ date: r.date, t: r.t, at: r.at || '', me: true }))]
+  const all = [...stuMsgs(p).map(m => ({ date: m.date, t: m.text, at: m.at || '', me: false, rep: repYm(m) })), ...(p.replies || []).map(r => ({ date: r.date, t: r.t, at: r.at || '', me: true }))]
     .sort((a, b) => a.date.localeCompare(b.date) || (a.at || '').localeCompare(b.at || ''));
   const lbl = iso => { const n = daysBetween(iso, today()); return n === 0 ? 'Hoje' : n === 1 ? 'Ontem' : n < 7 ? weekday(iso).replace(/^./, c => c.toUpperCase()).replace('-feira', '') : fmtDate(iso); };
   let prevD = null;
   const rows = all.map(m => { const sep = m.date !== prevD ? `<div class="v2-daysep">${lbl(m.date)}</div>` : ''; prevD = m.date;
-    return `${sep}<div class="v2-msg ${m.me ? 'me' : ''}">${esc(m.t)}<small>${m.me ? 'Você' : esc(v2Coach())}</small></div>`; }).join('');
+    if (m.rep) return `${sep}<div class="v2-msg rep">${repCardHtml(p, m.rep)}<details class="rep-full"><summary>Ver mensagem completa</summary><div>${waFmt(m.t)}</div></details><small>${esc(v2Coach())}</small></div>`;
+    return `${sep}<div class="v2-msg ${m.me ? 'me' : ''}">${waFmt(m.t)}<small>${m.me ? 'Você' : esc(v2Coach())}</small></div>`; }).join('');
   $main.innerHTML = `${v2TopHtml()}<div class="v2-chat">${rows || '<p class="v2-muted" style="text-align:center">Nenhum recado ainda.</p>'}</div>
     <div class="v2-dock"><div class="v2-qr"><button data-act="v2-reply" data-t="Feito!">${V2I.check}Feito</button><button data-act="v2-reply" data-t="Tenho uma dúvida sobre um exercício">${V2NAV.recados ? `<svg viewBox="0 0 24 24" class="v2i">${V2NAV.recados}</svg>` : ''}Dúvida</button><button data-act="v2-reply" data-t="Hoje não vou conseguir ir">✕ Hoje não</button></div>
     <form class="v2-composer" id="v2MsgForm"><input id="v2MsgIn" placeholder="Escreva para ${esc(firstName({ name: v2Coach() }))}" enterkeyhint="send" autocomplete="off" aria-label="Mensagem"><button aria-label="Enviar"><svg viewBox="0 0 24 24" class="v2i"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form></div>`;
   document.body.classList.add('v2-chatv'); kbCheck();
-  const c = $main.querySelector('.v2-chat'); if (c) setTimeout(() => window.scrollTo({ top: document.body.scrollHeight }), 30);
+  const c = $main.querySelector('.v2-chat');
+  if (ui.studentMode) { setSeen(p); document.querySelectorAll('.nav-dot').forEach(x => x.remove()); } if (c) setTimeout(() => window.scrollTo({ top: document.body.scrollHeight }), 30);
 }
 function v2SendReply(t) {
   t = String(t || '').trim(); if (!t) return;
@@ -5629,16 +5750,17 @@ function weekReportHtml(p) {
   if (r.same.length) bad.push(`Mesma carga há 3 treinos em ${r.same.slice(0, 3).map(x => `<b>${esc(x.name)}</b>`).join(', ')}: dá para tentar subir`);
   if (r.half >= 3) bad.push(`${r.half} séries ficaram sem marcar`);
   if (r.kgPrev && r.kg < r.kgPrev * .85 && r.did) bad.push(`Levantou ${fmt(Math.round((r.kgPrev - r.kg) / r.kgPrev * 100))}% menos que na semana anterior`);
-  const li = (a, empty) => a.length ? `<ul class="wk-list">${a.map(x => `<li>${x}</li>`).join('')}</ul>` : `<p class="hint" style="margin:4px 0 0">${empty}</p>`;
+  // só os primeiros pontos à vista; o resto fica em "ver mais" (#390)
+  const li = (a, empty, n) => a.length ? `<ul class="wk-list">${a.slice(0, n).map(x => `<li>${x}</li>`).join('')}</ul>${a.length > n ? `<details class="wk-more"><summary>Ver mais ${a.length - n}</summary><ul class="wk-list">${a.slice(n).map(x => `<li>${x}</li>`).join('')}</ul></details>` : ''}` : `<p class="hint" style="margin:4px 0 0">${empty}</p>`;
   const df = r.bw && r.bprev ? Math.round((r.bw.peso - r.bprev.peso) * 10) / 10 : null;
+  const bar = (lbl, a, b, cls) => `<div class="wkp ${cls}"><div class="wkp-bt"><span>${lbl}</span><b>${a}<small>/${b}</small></b></div><div class="wkp-track"><i style="width:${Math.min(100, Math.round(parseFloat(String(a).replace(',', '.')) / parseFloat(String(b).replace(',', '.')) * 100) || 0)}%"></i></div></div>`;
   return `<section class="card wk-rep"><div class="card-h"><div class="grow"><h3>Resumo da semana</h3><small>Segunda a domingo · ${rangeLabel(r.ws, r.we)}${r.open ? ' · em andamento' : ''}</small></div>
       ${wsNavHtml(off)}</div>
     <div class="wk-verdict ${lvl}"><span>${emo}</span><b>${txt}</b></div>
-    <div class="month-sum"><div><b>${r.planned ? `${r.hit}/${r.planned}` : r.did}</b><span>${r.planned ? 'treinos do plano' : 'dias treinados'}</span></div>
-      <div><b>${r.sets}</b><span>séries</span></div><div><b>${fmt(Math.round(r.kg))}</b><span>kg ${r.kgPrev ? delta(r.kg, r.kgPrev) : ''}</span></div>
-      <div><b>${fmtMin(r.cmin)}${r.cgoal ? `<small>/${fmtMin(r.cgoal)}</small>` : ''}</b><span>min cardio</span></div></div>
-    <h4 class="wk-h up">O que foi bem</h4>${li(good, r.did ? 'Ainda não dá para comparar: faltam treinos anteriores.' : 'Nada marcado nesta semana.')}
-    <h4 class="wk-h down">O que pode melhorar</h4>${li(bad, r.did ? 'Nada a apontar. Continue assim!' : r.open ? 'A semana ainda está rolando.' : 'Voltar a treinar na próxima semana.')}
+    ${r.planned ? bar('Treinos do plano', r.hit, r.planned, 'tr') : ''}${r.cgoal ? bar('Cardio (min)', fmtMin(r.cmin), fmtMin(r.cgoal), 'cd') : ''}
+    <div class="wk-mini">${r.planned ? '' : `<span><b>${r.did}</b> ${r.did === 1 ? 'dia treinado' : 'dias treinados'}</span>`}<span><b>${r.sets}</b> séries</span><span><b>${fmt(Math.round(r.kg))}</b> kg ${r.kgPrev ? delta(r.kg, r.kgPrev) : ''}</span>${r.cgoal ? '' : `<span><b>${fmtMin(r.cmin)}</b> min cardio</span>`}</div>
+    <h4 class="wk-h up">O que foi bem</h4>${li(good, r.did ? 'Ainda não dá para comparar: faltam treinos anteriores.' : 'Nada marcado nesta semana.', 3)}
+    <h4 class="wk-h down">O que pode melhorar</h4>${li(bad, r.did ? 'Nada a apontar. Continue assim!' : r.open ? 'A semana ainda está rolando.' : 'Voltar a treinar na próxima semana.', 2)}
     ${r.did ? `<button class="btn primary" style="width:100%;margin-top:12px" data-act="wk-post" data-pid="${p.id}" data-ws="${ws}"><i class="ic ic-cam"></i> Arte para postar</button>` : ''}
     ${df != null ? `<p class="hint" style="margin:10px 0 0">Peso: ${fmtMin(r.bprev.peso)} → <b>${fmtMin(r.bw.peso)} kg</b> (${df > 0 ? '+' : ''}${fmtMin(df)} kg desde ${fmtDate(r.bprev.date)})</p>` : ''}
   </section>`;
@@ -6514,10 +6636,11 @@ function bodySummaryHtml(p) {
   if (!p) return '';
   const list = bodyOf(p), last = list[list.length - 1];
   const lb = latestBody(list);
-  const bits = last ? BODY_FIELDS.filter(([k]) => lb[k] != null).slice(0, 4).map(([k, l, u]) => `<span class="pill eq">${l}: ${fmtMin(lb[k])} ${u}</span>`).join(' ') : '';
+  // medidas em quadradinhos lado a lado (as etiquetas encavalavam no celular, #391)
+  const bits = last ? BODY_FIELDS.filter(([k]) => lb[k] != null).slice(0, 4).map(([k, l, u]) => `<div><small>${l.split(' / ')[0]}</small><b>${fmtMin(lb[k])}<span> ${u}</span></b></div>`).join('') : '';
   return `<section class="card"><div class="card-h"><div class="grow"><h3>Medidas do corpo</h3>
       <small>${last ? `Última avaliação: ${fmtDateY(last.date)}${imc(lb) ? ` · IMC ${fmt(imc(lb))}` : ''}` : 'Peso, altura, idade e medidas'}</small></div></div>
-    ${bits ? `<div class="tags" style="margin-bottom:6px">${bits}</div>` : ''}
+    ${bits ? `<div class="bm-grid">${bits}</div>` : ''}
     <button class="btn primary" data-act="open-medidas">${last ? 'Ver medidas' : 'Anotar medidas'}</button></section>`;
 }
 function histImportHtml(p, top) {
@@ -8549,7 +8672,9 @@ $main.addEventListener('click', e => {
       const p = profile(ui.profile), text = (ui.msgDraft || '').trim();
       if (!text) { e.preventDefault(); return toast('Escreva a mensagem ou escolha um modelo.'); }
       p.messages = p.messages || [];
-      p.messages.push({ date: today(), text });
+      const lastM = p.messages[p.messages.length - 1];
+      if (lastM && lastM.text === text && lastM.date === today()) toast('Esse recado já está no app do aluno: não foi duplicado.');
+      else p.messages.push({ date: today(), text });
       save(); ui.msgDraft = ''; setTimeout(render, 300); return;
     }
     case 'msg-copy': {
@@ -10912,7 +11037,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '10/12-13:11';
+const APP_VERSION = '13/12-20:35';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
