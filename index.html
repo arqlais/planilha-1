@@ -1412,17 +1412,12 @@ body.v2-stu main{margin-top:0;padding-top:calc(10px + env(safe-area-inset-top))}
 .v2-cal button.tr{background:var(--on-accent);color:var(--accent);font-weight:800}
 .v2-cal button.cd{background:var(--lilac);color:var(--lilac-ink);font-weight:800}
 .v2-cal button.miss{background:rgba(229,96,59,.25);color:#7a1c05;text-decoration:line-through}
-.v2-cal button.fut{background:transparent;box-shadow:none;opacity:.6}
-.v2-cal button.fut.pl{opacity:1;box-shadow:none;outline:1.5px dashed rgba(18,21,15,.45);outline-offset:-3px}
-.v2-cal button .cdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lilac-ink,#5b4b9a)}
+.v2-cal button.fut{background:transparent;box-shadow:inset 0 0 0 1px rgba(18,21,15,.22);opacity:.85}
 .v2-cal button.today{box-shadow:inset 0 0 0 2.5px var(--on-accent)}
-.v2-cal button.sel:not(.today){outline:3px solid var(--on-accent);outline-offset:1px}
-.v2-cal button.today{box-shadow:inset 0 0 0 3px var(--on-accent)}
+.v2-cal button.sel{outline:3px solid var(--on-accent);outline-offset:1px}
 .v2-cal button .l{position:absolute;bottom:1px;font-size:10px;font-weight:800;opacity:.7}
 .v2-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:700;opacity:.75;margin-top:12px}
 .v2-legend i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-1px}
-.v2-legend small{font-weight:600;opacity:.8}
-.v2-legend .k-pl{border-radius:3px;outline:1.5px dashed rgba(18,21,15,.6);outline-offset:-1px}.v2-legend .k-rest{border-radius:3px;background:rgba(18,21,15,.09)}
 .v2-legend .k-tr{background:var(--on-accent)}.v2-legend .k-cd{background:var(--lilac)}.v2-legend .k-miss{background:rgba(229,96,59,.6)}.v2-legend .k-today{box-shadow:inset 0 0 0 2px var(--on-accent)}
 .v2-eyebrow.mut{color:var(--muted);margin-bottom:8px}
 .v2-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
@@ -3782,15 +3777,14 @@ function v2TopHtml() {
 function renderAgendaV2() {
   const p = profile(ui.profile), pid = p.id, [y, m] = ui.month.split('-').map(Number);
   const first = new Date(y, m - 1, 1), nDays = new Date(y, m, 0).getDate(), lead = (first.getDay() + 6) % 7;
-  const days = v2Days(pid), tr = new Set(profSessions(pid).filter(hasDone).map(s => s.date)), sel = ui.histDay && ui.histDay.startsWith(ui.month) ? ui.histDay : (today().startsWith(ui.month) ? today() : `${ui.month}-01`);
+  const days = v2Days(pid), tr = new Set(trainedDates(pid)), sel = ui.histDay && ui.histDay.startsWith(ui.month) ? ui.histDay : (today().startsWith(ui.month) ? today() : `${ui.month}-01`);
   let cells = '', count = 0;
   for (let i = 0; i < lead; i++) cells += '<span></span>';
   for (let d = 1; d <= nDays; d++) {
     const iso = `${ui.month}-${String(d).padStart(2, '0')}`, did = days.has(iso), fut = iso > today(), plan = dayPlan(p, iso).filter(w => w !== CARDIO);
     if (did) count++;
     const cls = [iso === sel ? 'sel' : '', did ? (tr.has(iso) ? 'tr' : 'cd') : missedDay(p, iso) ? 'miss' : '', iso === today() ? 'today' : '', fut ? 'fut' : ''].join(' ');
-    const onlyC = !plan.length && dayPlan(p, iso).includes(CARDIO), tag = plan.length ? plan.map(w => String(w).length <= 2 ? w : '•').join('') : onlyC ? '<i class="cdot"></i>' : '';
-    cells += `<button class="${cls}${fut && (plan.length || onlyC) ? ' pl' : ''}" data-act="v2-cal" data-d="${iso}" aria-label="${fmtDate(iso)}">${d}${fut && tag ? `<span class="l">${tag}</span>` : ''}</button>`;
+    cells += `<button class="${cls}" data-act="v2-cal" data-d="${iso}">${d}${fut && plan.length ? '<span class="l">•</span>' : ''}</button>`;
   }
   const ss = profSessions(pid).filter(s => s.date === sel && hasDone(s)), cm = cardioBetween(sel, sel, pid);
   const nSets = ss.reduce((a, s) => a + s.sets.filter(x => x.done).length, 0), kg = ss.reduce((a, s) => a + sessVol(s), 0);
@@ -3805,7 +3799,7 @@ function renderAgendaV2() {
     <div class="v2-tiles" style="margin-bottom:12px"><div class="v2-tile acc"><b>${count}</b><span>treinos no mês</span></div>
       <div class="v2-tile lil"><b>${v2Streak(pid)} <small>sem.</small></b><span>sequência atual</span></div></div>
     <section class="card v2-calcard"><div class="v2-cal">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(x => `<span class="wd">${x}</span>`).join('')}${cells}</div>
-      <div class="v2-legend"><span><i class="k-tr"></i>Treinou</span><span><i class="k-cd"></i>Só cardio</span><span><i class="k-miss"></i>Faltou</span><span><i class="k-pl"></i>Planejado <small>(A, B = treino)</small></span><span><i class="k-rest"></i>Descanso</span><span><i class="k-today"></i>Hoje</span></div></section>
+      <div class="v2-legend"><span><i class="k-tr"></i>Treinou</span><span><i class="k-cd"></i>Só cardio</span><span><i class="k-miss"></i>Faltou</span><span><i class="k-today"></i>Hoje</span></div></section>
     <section class="card v2-calday"><div class="v2-eyebrow mut">${v2DayLabel(sel)}</div><div class="v2-row">${ss.length || cm ? V2I.check : V2NAV.historico ? `<svg viewBox="0 0 24 24" class="v2i">${V2NAV.historico}</svg>` : ''}<div class="grow">${body}</div></div>
       ${sel <= today() ? `<button class="v2-btn ${sel === today() ? 'pri' : 'line'}" data-act="v2-openday" data-d="${sel}">${sel === today() ? 'Abrir treino de hoje' : ss.length ? 'Ver este treino' : 'Abrir este dia'}</button>` : ''}</section>
     ${weekReportHtml(p)}
@@ -11037,7 +11031,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '13/12-20:35';
+const APP_VERSION = '13/12-20:39';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
