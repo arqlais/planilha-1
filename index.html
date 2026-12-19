@@ -4477,7 +4477,7 @@ function renderPainelV2() {
     <div class="v2-stack">${att.map(p => { const [, t] = v2Status(p), inv = CLOUD && !p.uid;
       return `<div class="v2-att"><button class="av" data-act="open-profile" data-pid="${p.id}" data-v="perfil">${avIn(p)}</button><div class="grow" data-act="open-profile" data-pid="${p.id}" data-v="perfil"><b>${esc(p.name)}</b><small>${t}</small></div>
         <div class="v2-attacts">${inv ? `<a class="v2-btn sm ink" href="${waLink(p, `Oi, ${firstName(p)}! Seu treino já está no app. Crie sua senha por este link: ${inviteLink(p)}`)}">${v2Ico('<path d="M10 14a4.5 4.5 0 0 0 6.4 0l2.8-2.8a4.5 4.5 0 0 0-6.4-6.4L11.5 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-2.8 2.8a4.5 4.5 0 0 0 6.4 6.4l1.3-1.2"/>')}Reenviar</a>`
-          : `<a class="v2-btn sm ink" href="${waLink(p, `Oi, ${firstName(p)}! Sentimos sua falta. Bora voltar hoje? Seu treino está no app.`)}">${v2Ico('<path d="M4 20l1.2-3.6A8 8 0 1 1 8 19z"/>')}Lembrar</a>`}
+          : `<a class="v2-btn sm ink" href="${waLink(p, `Oi, ${firstName(p)}! Sentimos sua falta 😊 Que tal voltar a cuidar de você? Estou aqui pra te ajudar a recomeçar no seu ritmo. Bora?`)}">${v2Ico('<path d="M4 20l1.2-3.6A8 8 0 1 1 8 19z"/>')}Lembrar</a>`}
         <button class="v2-btn sm line v2-pausebtn" data-act="pause-student" data-pid="${p.id}" aria-label="Pausar ${esc(firstName(p))}">${v2Ico(V2_PAUSE)}<span>Pausar</span></button></div></div>`; }).join('') || '<section class="card v2-muted" style="text-align:center;margin:0">Todos em dia ✓</section>'}</div>
     ${nPaused ? `<button class="v2-pausedlink" data-act="v2-paused-list">${v2Ico(V2_PAUSE)}<span class="grow">${nPaused} aluno${nPaused === 1 ? '' : 's'} pausado${nPaused === 1 ? '' : 's'}</span>${v2Ico('<path d="M5 12h14M13 6l6 6-6 6"/>')}</button>` : ''}
     <div class="v2-sec"><h3>Hoje nos treinos</h3><button data-view="alunos">Todos</button></div>
@@ -11031,7 +11031,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '13/12-20:39';
+const APP_VERSION = '19/12-14:53';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
