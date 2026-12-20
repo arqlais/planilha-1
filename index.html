@@ -797,7 +797,7 @@ tr.bsets td{background:transparent!important;border:0!important;padding:6px 4px 
 .bmode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--input);border:1px solid var(--line);margin-bottom:12px;max-width:520px}
 .bmode button{border:0;border-radius:10px;padding:10px 8px;background:transparent;color:var(--muted);font:inherit;font-weight:800;font-size:14px}.bmode button.on{background:var(--acc);color:var(--acc-ink)}
 .wk-how{margin:0 0 12px!important}
-.wk-days{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:6px;align-items:start;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;overscroll-behavior-x:contain}.wk-day{scroll-snap-align:start}
+.wk-days{display:grid;grid-template-columns:repeat(7,minmax(136px,1fr));gap:6px;align-items:start;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;overscroll-behavior-x:contain}.wk-day{scroll-snap-align:start}
 .wk-day{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--input);min-width:0;display:grid;gap:6px}
 .wk-day.empty{border-style:dashed}.wk-day.has{border-color:var(--acc)}
 .wk-dh b{display:block;font-size:15px}.wk-dh small{color:var(--muted);font-size:12px}
@@ -818,6 +818,25 @@ body.desk main:has(.ws[data-active=montar] .wk-days) > *,body.desk main:has(> se
 .wk-day{padding:7px}.wk-exn{padding:6px 7px;font-size:12.5px}.wk-dh b{font-size:14px}.wk-dh small{font-size:11px}.wk-put{font-size:12px;padding:6px 4px}.wk-ed{padding:0 6px 6px}.wk-ed .bw-step{flex-wrap:wrap}.wk-ed .bw-step small{flex-basis:100%}.wk-ed .bw-step button{width:30px;height:30px;font-size:16px}.wk-eda{flex-wrap:wrap}.wk-eda .btn{margin-left:0;white-space:nowrap}
 .wk-save{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 4px}.wk-save .btn{padding:12px 20px;font-size:15px;font-weight:800}.wk-save small{color:var(--muted);font-size:12.5px;flex:1 1 220px}.wk-save small.ok{color:var(--acc);font-weight:700}
 .wk-also{margin:0;font-size:12px;color:var(--muted)}.wk-also .link{font-size:12px;padding:4px 0}
+/* Treino: 3 partes (Semana, Treinos, Volume) */
+.tsec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px;border-radius:16px;background:var(--input);border:1px solid var(--line)}
+.tsec button{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:12px;padding:10px 12px;background:transparent;color:var(--ink);font:inherit;min-width:0;cursor:pointer}
+.tsec button .grow{min-width:0}.tsec button b{display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap}.tsec button small{display:block;color:var(--muted);font-size:12px;line-height:1.3;margin-top:2px}
+.tsec-n{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--line);color:var(--ink)}
+.tsec button.on{background:var(--acc);color:var(--acc-ink)}.tsec button.on small{color:inherit;opacity:.8}.tsec button.on .tsec-n{background:var(--acc-ink);color:var(--acc)}
+@media (max-width:560px){.tsec-n{flex:none;width:22px;height:22px;font-size:12px}.tsec button{flex-direction:column;align-items:center;text-align:center;gap:4px;padding:8px 4px}.tsec button small{display:none}.tsec button b{font-size:14px;justify-content:center}}
+/* no celular os dias ficam um embaixo do outro (sem nada cortado no canto da tela); dia de descanso fica numa linha só */
+@media (max-width:560px){.wk-days{grid-template-columns:minmax(0,1fr);overflow:visible;scroll-snap-type:none}.wk-day.empty{padding:8px 10px}.wk-day.empty .wk-dh small{display:inline;margin-left:6px}.wk-day.empty .wk-dh b{display:inline}.wk-day.empty .wk-dh{text-align:left}}
+.thead{margin-bottom:12px}.thead .card-h{margin-bottom:10px}
+.wk-dh{display:flex;align-items:flex-start;gap:4px}.wk-dh .grow{min-width:0}.wk-day>*{min-width:0}
+.wk-dayed{flex:0 0 30px;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}.wk-dayed svg{width:15px;height:15px}
+.wk-cardio{margin:0;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}.wk-cardio svg{width:14px;height:14px;flex:0 0 14px}
+.wk-bh{margin:2px 0 0;font-size:12px;line-height:1.3}.wk-bh b{display:block;color:var(--acc);font-size:12.5px;overflow-wrap:break-word}.wk-bh small{display:block;color:var(--muted);font-size:11px}
+.wk-blk{display:grid;gap:4px;padding-top:6px;border-top:1px dashed var(--line)}.wk-blk:first-of-type{border-top:0;padding-top:0}.wk-blk+.wk-bh{border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
+.wk-exn.ro{opacity:.92}.wk-blka{display:flex;flex-wrap:wrap;gap:2px 10px}.wk-blka .link{font-size:12px;padding:4px 0}
+.tdates{padding:0}.tdates>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:16px;cursor:pointer}.tdates>summary::-webkit-details-marker{display:none}
+.tdates>summary b{display:flex;align-items:center;gap:6px;font-size:16px}.tdates>summary small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.tdates-c{font-size:22px;color:var(--muted);transition:transform .2s}.tdates[open] .tdates-c{transform:rotate(90deg)}.tdates>#plannerCard{padding:0 16px 16px}
 .wk-src{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.wk-src>small{width:100%;color:var(--muted);font-weight:700}.wk-src button{display:flex;flex-direction:column;align-items:flex-start;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.wk-src button small{color:var(--muted);font-size:11px}.wk-src button.on{border-color:var(--acc);background:var(--acc-soft)}.wk-src button.on b::before{content:'✓ '}
 .lr{margin:0 0 14px}.lr h3{margin:0 0 4px}.lr-it{padding:10px 0;border-top:1px solid var(--line)}.lr-it>small{display:block;color:var(--muted)}
 .wk-plans{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}.wk-plans .lbl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-right:2px}
@@ -4756,7 +4775,7 @@ function v2ProfHead(p) {
       <span class="v2-st ${k}">${t}</span></div></div>
     <div class="v2-grid3"><div><b>${s.weekDays}</b><small>treinos/sem</small></div><div><b>${pc == null ? '–' : `${pc > 0 ? '+' : ''}${pc}%`}</b><small>peso total</small></div><div><b>${fmtMin(cardioWeekOf(p).done)}</b><small>min cardio</small></div></div>
     <div class="v2-rowx" style="gap:8px;margin-top:14px"><a class="v2-btn sm pri" style="flex:1;margin:0" href="${waLink(p, '')}">${v2Ico('<path d="M4 20l1.2-3.6A8 8 0 1 1 8 19z"/>')}WhatsApp</a><button class="v2-btn sm" style="flex:1;margin:0;background:rgba(255,255,255,.12)" data-act="student-mode">${v2Ico('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>')}Ver como aluno</button></div>
-    <div class="v2-pfacts"><button data-act="open-profile" data-pid="${p.id}" data-v="treino">Treino</button><button data-act="open-profile" data-pid="${p.id}" data-v="historico">Histórico</button><button data-act="open-profile" data-pid="${p.id}" data-v="evolucao">Gráficos</button><button data-act="go-montar">Montar detalhado</button>
+    <div class="v2-pfacts"><button data-act="open-profile" data-pid="${p.id}" data-v="treino">Treino</button><button data-act="open-profile" data-pid="${p.id}" data-v="historico">Histórico</button><button data-act="open-profile" data-pid="${p.id}" data-v="evolucao">Gráficos</button><button data-act="go-montar">Montar treino</button>
       <button class="${isConsult(p) ? 'on' : ''}" data-act="consult-toggle">Consultoria: ${isConsult(p) ? 'sim' : 'não'}</button>
       <button class="v2-pfpause" data-act="${isPaused(p) ? 'unpause-student' : 'pause-student'}" data-pid="${p.id}">${v2Ico(isPaused(p) ? V2_PLAY : V2_PAUSE)}${isPaused(p) ? 'Reativar aluno' : 'Pausar aluno'}</button>${CLOUD ? `<button class="v2-pfpause${p.locked ? ' on' : ''}" data-act="student-lock" data-pid="${p.id}"><i class="ic ic-lock"></i>${p.locked ? 'Liberar acesso' : 'Bloquear acesso'}</button>` : ''}${p.test ? '<button data-act="test-sim">Simular semana</button><button data-act="test-clear">Limpar teste</button>' : ''}</div>
     ${p.notes ? `<div class="v2-note2">${esc(p.notes)}</div>` : ''}
@@ -4775,7 +4794,7 @@ function renderMeuPerfilV2() {
     <div class="v2-pf"><div class="v2-pf-a"><section class="v2-hero v2-pfh"><div class="v2-rowx"><span class="av lg">${avIn(p)}</span><div class="grow"><b>${esc(p.name)}</b><small>${esc(s.lastTxt)}</small></div></div>
       <div class="v2-grid3"><div><b>${s.weekDays}</b><small>treinos/sem</small></div><div><b>${pc == null ? '–' : `${pc > 0 ? '+' : ''}${pc}%`}</b><small>peso total</small></div><div><b>${fmtMin(cardioWeekOf(p).done)}</b><small>min cardio</small></div></div>
       <div class="v2-rowx" style="gap:8px;margin-top:14px"><button class="v2-btn sm pri" style="flex:1;margin:0" data-act="v2-mytreino">${v2Ico(V2PNAV.treino)}Treino de hoje</button><button class="v2-btn sm" style="flex:1;margin:0;background:rgba(255,255,255,.12)" data-act="my-student">${v2Ico(V2PNAV.eu)}Perfil de aluno</button></div>
-      <div class="v2-pfacts"><button data-act="open-profile" data-pid="${ME}" data-v="historico">Histórico</button><button data-act="open-profile" data-pid="${ME}" data-v="evolucao">Evolução</button><button data-act="go-montar">Montar detalhado</button></div></section>
+      <div class="v2-pfacts"><button data-act="open-profile" data-pid="${ME}" data-v="historico">Histórico</button><button data-act="open-profile" data-pid="${ME}" data-v="evolucao">Evolução</button><button data-act="go-montar">Montar treino</button></div></section>
       ${CLOUD && cloud ? inviteCoachHtml() : ''}${cardioWeekHtml(p)}</div><div class="v2-pf-b">${perfilHtml(p, true)}</div></div>`;
 }
 function renderAjustesV2() {
@@ -4998,7 +5017,7 @@ function cardioGoalHtml(p) {
         ${full ? '<span class="pill up">✓ Concluído</span>' : ''}</div>
       ${bar}
       <div class="goal-txt"><span>${done ? `<b>${fmtMin(done)}</b> min realizados${today_.every(c => c.by === 'aluno') ? ' pelo aluno' : ''}${cardioExtraTxt(today_[today_.length - 1]) ? ' · ' + cardioExtraTxt(today_[today_.length - 1]) : ''}` : 'Nenhum cardio marcado neste dia'}</span>
-        <span>Meta: <b>${goal ? fmtMin(goal) + ' min' : '—'}</b> <button class="link" data-act="goal-montar" data-pid="${p.id}">mudar em Montar</button></span></div>
+        <span>Meta: <b>${goal ? fmtMin(goal) + ' min' : '—'}</b> <button class="link" data-act="goal-montar" data-pid="${p.id}">mudar em Treino</button></span></div>
       <label class="plan-g" for="cardioDone" style="display:block;margin:12px 0 6px">Marcar o cardio por ${esc(firstName(p))} (${ui.date === today() ? 'hoje' : 'dia ' + fmtDate(ui.date)})</label>
       <div class="modes sm">${MODES.map(([id, label]) => `<button class="${mode === id ? 'on' : ''}" data-act="mode" data-m="${id}">${label}</button>`).join('')}</div>
       ${cardioExtraHtml(p, mode, today_)}
@@ -5023,7 +5042,7 @@ function cardioGoalHtml(p) {
       <div class="modes sm">${MODES.map(([id, label]) => `<button class="${mode === id ? 'on' : ''}" data-act="mode" data-m="${id}">${label}</button>`).join('')}</div>
       ${bar}
       <div class="goal-txt"><span>${done ? `<b>${fmtMin(done)}</b> min feitos${timing ? '' : ' <button class="link" data-act="cardio-zero">zerar</button>'}` : 'Nada feito ainda'}</span>
-        <span>Meta: <b>${goal ? fmtMin(goal) + ' min' : 'livre'}</b>${p.id === ME && !ui.studentMode ? ` <button class="link" data-act="goal-montar" data-pid="${p.id}">mudar em Montar</button>` : ''}</span></div>
+        <span>Meta: <b>${goal ? fmtMin(goal) + ' min' : 'livre'}</b>${p.id === ME && !ui.studentMode ? ` <button class="link" data-act="goal-montar" data-pid="${p.id}">mudar em Treino</button>` : ''}</span></div>
       ${timing ? '' : cardioExtraHtml(p, mode, today_)}
       ${ctHtml(p, goal, done)}
     </section>`;
@@ -5053,7 +5072,7 @@ function cardioWeekBar(w, sm) {
 function cardioWeekHtml(p, title) {
   const w = cardioWeekOf(p), coach = !ui.studentMode;
   if (!w.goal && !coach) return '';
-  const goalTxt = `<span>Meta: <b>${w.goal ? fmtMin(w.goal) + ' min' : 'sem meta'}</b>${coach ? ` <button class="link" data-act="goal-montar" data-pid="${p.id}">mudar em Montar</button>` : ''}</span>`;
+  const goalTxt = `<span>Meta: <b>${w.goal ? fmtMin(w.goal) + ' min' : 'sem meta'}</b>${coach ? ` <button class="link" data-act="goal-montar" data-pid="${p.id}">mudar em Treino</button>` : ''}</span>`;
   return `<section class="card wk-card ${w.goal && w.done >= w.goal ? 'complete' : ''}">
       <div class="card-h"><div class="grow"><h3>${title || 'Meta de cardio da semana'}</h3><small>${rangeLabel(w.ws, w.we)} · domingo a sábado</small></div>
         ${w.goal && w.done >= w.goal ? '<span class="pill up">✓ Meta cumprida</span>' : ''}</div>
@@ -5081,7 +5100,7 @@ function cardioDaysHtml(p, title) {
           <span class="ok">${x.goal && x.min >= x.goal ? '✓' : '&nbsp;'}</span>
           <small>${x.d === t ? 'hoje' : weekday(x.d).slice(0, 3)}</small></button>`).join('')}</div>
       <div class="goal-txt" style="margin-top:10px"><span>Minutos por dia${days.some(x => x.goal) ? ' · tracejado = meta do dia' : ''}</span>
-        <span>Meta: <b>${w.goal ? fmtMin(w.goal) + ' min' : 'sem meta'}</b> <button class="link" data-act="goal-montar" data-pid="${p.id}">mudar em Montar</button></span></div>
+        <span>Meta: <b>${w.goal ? fmtMin(w.goal) + ' min' : 'sem meta'}</b> <button class="link" data-act="goal-montar" data-pid="${p.id}">mudar em Treino</button></span></div>
       ${cardioDaysPickHtml(p)}
       <small class="cd-hint">Toque em um dia para ver, corrigir ou marcar ${p.id === ME ? 'o seu cardio' : `o cardio de ${esc(firstName(p))}`}.</small>
     </section>`;
@@ -7109,7 +7128,7 @@ function prunePlans(p) { const lim = addDays(today(), -60); for (const k in p.pl
 document.getElementById('dayCancel').onclick = () => $dayDlg.close();
 
 // Séries por grupo muscular na semana: o que a divisão manda fazer (planejado) e o que o aluno já fez nesta semana
-function weekSetsHtml(p) {
+function weekSetsHtml(p, title) {
   let realPlan = 0, realDone = 0; const plan = {}, help = {}, done = {}, why = {}, off = ui.wsOff || 0, t = today();
   const ws = addDays(weekStart(t), 7 * off), we = addDays(ws, 6);
   // o que estava planejado em cada dia (exercício por exercício)
@@ -7150,7 +7169,7 @@ function weekSetsHtml(p) {
   const head = total ? `<b>${total} séries</b> planejadas · ${fmtDate(ws)} a ${fmtDate(we)}${off < 1 ? ' · barra = feitas' : ''}`
     : doneTotal ? `<b>${doneTotal} séries</b> feitas · ${fmtDate(ws)} a ${fmtDate(we)}` : `${ui.studentMode ? 'Nenhuma série feita' : 'Nada planejado'} de ${fmtDate(ws)} a ${fmtDate(we)}`;
   const doneBy = {}; profSessions(p.id).filter(x => x.date >= ws && x.date <= we).forEach(x => { const e = exById(x.exId), n = x.sets.filter(y => y.done).length; if (!e || !n) return; Object.entries(groupWeights(e)).forEach(([g, k]) => { (doneBy[g] = doneBy[g] || []).push({ d: x.date, name: e.name, n: n * k, half: k < 1 ? n : 0 }); }); });
-  return `<section class="card"><div class="card-h wsh"><div class="grow"><h3>Séries por grupo na semana</h3>
+  return `<section class="card"><div class="card-h wsh"><div class="grow"><h3>${title || 'Séries por grupo na semana'}</h3>
       <small>${head}</small></div>
       <div class="wsnav"><button data-act="ws-week" data-d="-1" aria-label="Semana anterior">‹</button><span>${wl}</span><button data-act="ws-week" data-d="1" aria-label="Próxima semana" ${off >= 8 ? 'disabled' : ''}>›</button></div></div>
     ${groups.length ? `<div class="wsets">${groups.map(g => {
@@ -7167,7 +7186,7 @@ function weekSetsHtml(p) {
       ${[...new Set(why[ui.wsOpen].map(x => x.d))].map(d => { const xs = why[ui.wsOpen].filter(x => x.d === d);
         return `<div class="plan-row"><div class="grow"><b>${weekday(d).replace(/^./, c => c.toUpperCase())} ${fmtDate(d)}</b> <span class="ws-when ${d > t ? 'fut' : ''}">${d < t ? 'feito' : d === t ? 'hoje' : 'ainda vai treinar'}</span> · ${[...new Set(xs.map(x => esc(wName(x.w, p.id))))].join(' + ')}${datePlan(p, d) ? ' <small>(planejado só para a data)</small>' : ''}
           <small>${xs.map(x => `${esc(x.name)} (${x.half ? `${x.half} × ½` : x.n})`).join(' · ')}</small></div><b>${fmt(xs.reduce((a, x) => a + x.n, 0))}</b></div>`; }).join('')}
-      <p class="hint" style="margin:8px 2px 0">Conta só as séries do próprio grupo: 4 séries no exercício = 4 séries. Se algum dia não deveria estar aqui, ajuste na <b>Divisão da semana</b> ou no <b>Planejamento</b> (dia que passou sem treino: toque nele para apagar).</p></div>` : ''}
+      <p class="hint" style="margin:8px 2px 0">Conta só as séries do próprio grupo: 4 séries no exercício = 4 séries. Se algum dia não deveria estar aqui, ajuste em <b>Treino › Semana</b> (ou em <b>Mudar só uma data</b>; dia que passou sem treino: toque nele para apagar).</p></div>` : ''}
   </section>`;
 }
 // Planejamento: esta semana e as próximas, dia a dia
@@ -7310,13 +7329,61 @@ function archWorkouts(pid, list) {
   if (P.division) for (const k in P.division) P.division[k] = P.division[k].filter(x => !ids.has(x));
   save();
 }
-function builderHtml(pid) {
-  if (ui.bMode == null) { try { ui.bMode = localStorage.getItem('pf-montar-modo') || 'semana'; } catch (e) { ui.bMode = 'semana'; } }
-  const modes = `<div class="bmode" role="tablist"><button class="${ui.bMode === 'semana' ? 'on' : ''}" data-act="b-mode" data-v="semana"><i class="ic ic-cal"></i> Montar por dia</button><button class="${ui.bMode !== 'semana' ? 'on' : ''}" data-act="b-mode" data-v="treinos"><i class="ic ic-note"></i> Treinos (tabela)</button></div>`;
+// ---------- Treino: tudo da montagem num lugar só, em 3 partes ----------
+// Semana (o que entra em cada dia), Treinos (cada treino em detalhe) e Volume (séries por grupo e músculos).
+// Só muda a arrumação da tela: os dados, as cargas e o histórico são os mesmos de sempre.
+const T_SECS = [['semana', 'Semana', 'ic-cal', 'O que entra em cada dia'], ['treinos', 'Treinos', 'ic-dumb', 'Exercícios em detalhe'], ['volume', 'Volume', 'ic-target', 'Séries por grupo']];
+// treinos de um dia da semana (divisão), sem o cardio
+const dayLetters = (pid, d) => (((profile(pid) || {}).division || {})[d] || []).filter(x => x !== CARDIO && isLetter(x, pid));
+// dias da semana em que o treino entra, em texto curto ("Seg · Qua")
+const wDaysTxt = (pid, w) => WEEK.filter(([d]) => dayLetters(pid, d).includes(w)).map(([d]) => WK_SHORT[d]).join(' · ');
+// uma linha com a semana inteira, para o resumo no celular
+function weekLine(p) {
+  const n = WEEK.filter(([d]) => dayLetters(p.id, d).length).length;
+  return n ? `${n} dia${n === 1 ? '' : 's'} de treino na semana · ${WEEK.filter(([d]) => dayLetters(p.id, d).length).map(([d]) => WK_SHORT[d]).join(', ')}` : 'Nenhum treino na semana ainda';
+}
+function treinoTabHtml(pid) {
+  const p = profile(pid); if (!T_SECS.some(s => s[0] === ui.tSec)) ui.tSec = 'semana';
+  const who = pid === ME ? 'seu treino' : `o treino de ${esc(firstName(p))}`;
+  const nav = `<div class="tsec" role="tablist" aria-label="Partes do treino">${T_SECS.map(([id, l, ic, d], i) => `<button role="tab" aria-selected="${ui.tSec === id}" class="${ui.tSec === id ? 'on' : ''}" data-act="t-sec" data-v="${id}"><span class="tsec-n">${i + 1}</span><span class="grow"><b><i class="ic ${ic}"></i> ${l}</b><small>${d}</small></span></button>`).join('')}</div>`;
+  let body = '';
+  if (ui.tSec === 'semana') body = builderHtml(pid, 'semana') + cardioGoalsMontarHtml(p)
+    + `<details class="card tdates" ${ui.tDates ? 'open' : ''}><summary data-act="t-dates"><span class="grow"><b><i class="ic ic-cal"></i> Mudar só uma data</b><small>Feriado, viagem ou troca de dia: vale só para aquela data. Os outros dias seguem a semana acima.</small></span><span class="tdates-c" aria-hidden="true">›</span></summary>${plannerHtml(p).replace(/^<section class="card" id="plannerCard">/, '<div id="plannerCard">').replace(/<\/section>\s*$/, '</div>')}</details>`;
+  else if (ui.tSec === 'treinos') body = builderHtml(pid, 'treinos');
+  else body = volumeHtml(pid);
+  return `<section class="card thead"><div class="card-h"><div class="grow"><h3>Treino</h3><small>Monte ${who} em 3 partes: os dias da semana, os exercícios de cada treino e o volume.</small></div></div>${nav}</section>${body}`;
+}
+// volume que o treino montado manda fazer numa semana (todos os dias da semana, sem olhar o que já foi feito)
+function planVolHtml(pid) {
+  const st = wkStats(d => dayLetters(pid, d).flatMap(w => letterExs(w, pid))), num = v => String(Math.round(v * 10) / 10).replace('.', ',');
+  const groups = GROUPS.filter(g => st.dir[g] || st.help[g]);
+  if (!groups.length) return `<section class="card"><div class="card-h"><div class="grow"><h3>Volume do treino montado</h3><small>Nenhum treino nos dias da semana ainda. Monte em <b>1 Semana</b>.</small></div></div></section>`;
+  const max = Math.max(...groups.map(g => (st.dir[g] || 0) + (st.help[g] || 0)), 1);
+  return `<section class="card"><div class="card-h"><div class="grow"><h3>Volume do treino montado</h3><small><b>${st.sets} séries</b> por semana · ${st.days} dia${st.days === 1 ? '' : 's'} de treino · ${st.ex} exercícios. É o que o treino manda fazer, toda semana.</small></div></div>
+    <div class="wsets">${groups.map(g => `<div class="wset"><div class="wname"><span class="key" style="background:${COLOR(g)}"></span>${g}</div>
+      <div class="wnum"><b>${num(st.dir[g] || 0)}</b> séries${st.help[g] ? `<span class="whelp">+${num(st.help[g])} de ajuda</span>` : ''}</div>
+      <div class="wbar"><i style="width:${((st.dir[g] || 0) + (st.help[g] || 0)) / max * 100}%;background:${COLOR(g)}"></i></div></div>`).join('')}</div>
+    <p class="hint" style="margin:8px 2px 0">${groups.some(g => st.help[g]) ? 'Número grande: séries em que o grupo é o principal. "De ajuda": exercícios de outro grupo que também trabalham o músculo (cada série conta meia). ' : ''}Logo abaixo: a semana de agora, com o que já foi feito.</p></section>`;
+}
+// Volume: um lugar só para as séries da semana (planejado x feito) e o desenho dos músculos
+function volumeHtml(pid) {
+  const p = profile(pid), W = ui.wk || (ui.wk = { sel: null, q: '', g: GROUPS[0], open: null });
+  const has = WEEK.filter(([d]) => dayLetters(pid, d).length);
+  if (W.mm !== 'all' && !has.some(([d]) => d === W.mm)) W.mm = 'all';
+  const exsOf = d => dayLetters(pid, d).flatMap(w => letterExs(w, pid));
+  const exs = W.mm === 'all' ? has.flatMap(([d]) => exsOf(d)) : exsOf(W.mm);
+  return planVolHtml(pid) + weekSetsHtml(p, 'Semana de agora: feito × planejado')
+    + (has.length ? `<section class="card"><div class="card-h"><div class="grow"><h3>Músculos da semana</h3><small>O desenho soma as séries dos treinos de cada dia. Escolha um dia para ver só ele.</small></div></div>
+      <div class="mm-pick wk-mmd"><button class="${W.mm === 'all' ? 'on' : ''}" data-act="wk-mm" data-d="all">Semana toda</button>${has.map(([d, nm]) => `<button class="${W.mm === d ? 'on' : ''}" data-act="wk-mm" data-d="${d}">${nm}</button>`).join('')}</div>${muscleMapHtml(exs, pid)}</section>` : '')
+    + (wkDrafts(pid).length ? `<section class="card"><div class="card-h"><div class="grow"><h3>Comparar semanas</h3><small>A semana em uso ao lado das semanas guardadas como rascunho.</small></div></div>${wkCmpHtml(pid)}</section>` : '');
+}
+function builderHtml(pid, sec) {
+  sec = sec || 'treinos';
   // a barra de baixo (dias para pôr os exercícios marcados) fica fora do cartão: o desfoque do cartão prendia a barra
   // no fim do cartão, e não no pé da tela (por isso era preciso rolar até lá embaixo)
-  if (ui.bMode === 'semana') { const h = weekHtml(pid), i = h.indexOf('<div class="wkp-bar">'); return `<section class="card">${modes}${i < 0 ? h : h.slice(0, i)}</section>${i < 0 ? '' : h.slice(i)}`; }
-  const all = workoutsOf(pid).filter(w => w.day == null), nArch = all.filter(w => w.arch).length;
+  if (sec === 'semana') { const h = weekHtml(pid), i = h.indexOf('<div class="wkp-bar">'); return `<section class="card">${i < 0 ? h : h.slice(0, i)}</section>${i < 0 ? '' : h.slice(i)}`; }
+  const modes = '';
+  const all = workoutsOf(pid), nArch = all.filter(w => w.arch).length;
   const ws = all.filter(w => !w.arch || ui.bArch || w.id === ui.bGroup);
   if (!ws.some(w => w.id === ui.bGroup)) ui.bGroup = (ws.find(w => !w.arch) || ws[0] || {}).id || '';
   const L = ui.bGroup, exs = L ? letterExs(L, pid) : [];
@@ -7341,7 +7408,7 @@ function builderHtml(pid) {
         <input data-bs="reps" data-id="${e.id}" data-i="${j}" inputmode="numeric" value="${numVal(x.reps)}" placeholder="${isTimed(e) ? 'seg' : 'reps'}">${isTimed(e) ? ' seg' : noLoadOf(e) ? ' reps' : ''}</div>`).join('')}</div></td></tr>` : ''}`;
   }).join('');
   return `<section class="card">${modes}
-    <div class="wchips">${ws.map(w => `<button class="${w.id === L ? 'on' : ''}" data-act="b-w" data-id="${w.id}">${esc(w.name)}${w.arch ? ' <small>(arquivado)</small>' : w.hold ? ' <small>(escondido)</small>' : ''}${w.own ? ' <small>(do aluno)</small>' : ''}</button>`).join('')}
+    <div class="wchips">${ws.map(w => `<button class="${w.id === L ? 'on' : ''}" data-act="b-w" data-id="${w.id}">${esc(w.name)}${wDaysTxt(pid, w.id) ? ` <small>${wDaysTxt(pid, w.id)}</small>` : ''}${w.arch ? ' <small>(arquivado)</small>' : w.hold ? ' <small>(escondido)</small>' : ''}${w.own ? ' <small>(do aluno)</small>' : ''}</button>`).join('')}
       <button data-act="b-neww">＋ Novo treino</button>${nArch ? `<button data-act="b-showarch">${ui.bArch ? 'Esconder arquivados' : `Arquivados (${nArch})`}</button>` : ''}</div>
     ${L ? `<div class="card-h"><div class="grow"><h3>${esc(wName(L, pid))}</h3><small>${esc(letterDesc(L, pid)) || 'Sem exercícios ainda'} · ${exs.reduce((a, e) => a + e.sets.length, 0)} séries no total. Ao terminar, toque em <b>✓ Salvar treino</b> para confirmar.</small></div></div>
       <div class="hold-bar ${isHeld(L, pid) ? 'held' : ''}">${isArch(L, pid)
@@ -7367,6 +7434,9 @@ function builderHtml(pid) {
 // Cada dia vira um treino com o nome do dia (marcado com "day") e entra sozinho na divisão da semana. Os treinos
 // de antes continuam como estão, na aba Treinos. Os exercícios são os de sempre: histórico e comparação de cargas iguais.
 const WK_SHORT = { 1: 'Seg', 2: 'Ter', 3: 'Qua', 4: 'Qui', 5: 'Sex', 6: 'Sáb', 0: 'Dom' };
+const oldWorkouts = pid => { const P = profile(pid), inWeek = new Set(Object.values(P.division || {}).flat()), t0 = today();
+  Object.entries(P.plans || {}).forEach(([d, o]) => { if (d >= t0) ((o && o.w) || []).forEach(x => inWeek.add(x)); });
+  return workoutsOf(pid).filter(w => w.day == null && !w.arch && !w.own && !inWeek.has(w.id)); };
 const dayWorkout = (pid, d) => workoutsOf(pid).find(w => w.day === d);
 const wkExs = (pid, d) => { const w = dayWorkout(pid, d); return w ? letterExs(w.id, pid) : []; };
 const wkDaysOf = (pid, name) => WEEK.filter(([d]) => wkDayExs(pid, d).some(e => sameName(e.name, name))).map(([d]) => d);
@@ -7476,11 +7546,24 @@ function weekHtml(pid) {
   if (W.cmp && !wkDrafts(pid).length) W.cmp = false;
   if (W.cmp) return wkPlansHtml(pid) + wkCmpHtml(pid);
   const days = WEEK.map(([d, nm]) => {
-    const exs = wkDayExs(pid, d), w = dr ? null : dayWorkout(pid, d), also = dr ? [] : ((P.division || {})[d] || []).filter(x => x !== (w || {}).id && x !== CARDIO && isLetter(x, pid));
+    const exs = wkDayExs(pid, d), w = dr ? null : dayWorkout(pid, d), also = dr ? [] : dayLetters(pid, d).filter(x => x !== (w || {}).id);
     const pick = wkSels().length > 0, inSel = wkAllIn(pid, d);
-    return `<div class="wk-day ${exs.length || also.length ? '' : 'empty'} ${pick ? 'pick' : ''} ${inSel ? 'has' : ''}">
-      <div class="wk-dh"><b>${nm}</b><small>${exs.length ? `${exs.length} exercício${exs.length === 1 ? '' : 's'}<br>${(n => `${n} série${n === 1 ? '' : 's'}`)(exs.reduce((a, e) => a + e.sets.length, 0))}` : also.length ? 'Nada novo ainda' : 'Descanso'}</small></div>
+    // conta tudo o que o dia tem (treinos do dia + exercícios colocados aqui)
+    const allEx = [...exs, ...also.flatMap(x => letterExs(x, pid))], nS = allEx.reduce((a, e) => a + e.sets.length, 0);
+    const cmin = dr ? 0 : ((P.cardioGoal || {})[d] || 0), hasC = !dr && ((P.division || {})[d] || []).includes(CARDIO);
+    const alsoH = l => l.map(x => { const le = letterExs(x, pid), oth = WEEK.filter(([k]) => k !== d && dayLetters(pid, k).includes(x)).map(([k]) => WK_SHORT[k]);
+        return `<div class="wk-blk">${blkH(wName(x, pid), oth.length ? `também ${oth.join(' · ')}` : '')}
+          ${le.map(e => `<button class="wk-exn ro" data-act="t-open" data-w="${x}"><span class="grow" lang="pt-BR">${esc(e.name)}</span><small>${e.sets.length} série${e.sets.length === 1 ? '' : 's'}</small></button>`).join('') || '<p class="wk-also">Sem exercícios ainda</p>'}
+          <div class="wk-blka"><button class="link" data-act="t-open" data-w="${x}">Editar treino</button><button class="link" data-act="wk-unalso" data-d="${d}" data-w="${x}">Tirar do dia</button></div></div>`; }).join('');
+    // ordem da divisão: treinos que vêm antes dos exercícios do dia aparecem em cima (ex.: Manhã antes da Noite)
+    const dl = dayLetters(pid, d), wi = w ? dl.indexOf(w.id) : -1, cut = wi < 0 ? 0 : also.filter(x => dl.indexOf(x) < wi).length;
+    const blkH = (name, days) => `<p class="wk-bh"><b lang="pt-BR">${esc(name)}</b>${days ? `<small>${days}</small>` : ''}</p>`;
+    return `<div class="wk-day ${allEx.length ? '' : 'empty'} ${pick ? 'pick' : ''} ${inSel ? 'has' : ''}">
+      <div class="wk-dh"><div class="grow"><b>${nm}</b><small>${allEx.length ? `${allEx.length} exercício${allEx.length === 1 ? '' : 's'} · ${nS} série${nS === 1 ? '' : 's'}` : 'Descanso'}</small></div>${dr ? '' : `<button class="wk-dayed" data-act="edit-day" data-d="${d}" aria-label="Escolher os treinos de ${nm}" title="Escolher os treinos deste dia">${v2Ico('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>')}</button>`}</div>
+      ${hasC || cmin ? `<p class="wk-cardio">${v2Ico('<path d="M13 4a1.6 1.6 0 1 0 0 .1M9 20l2.5-5 2.5 2V21M7 11l3-3 3 1 2 3 3 1"/>')}Cardio${cmin ? ` ${fmtMin(cmin)} min` : ''}</p>` : ''}
       ${pick ? `<button class="wk-put ${inSel ? 'on' : ''}" data-act="wk-put" data-d="${d}">${inSel ? (wkSels().length > 1 ? '✓ Estão aqui' : '✓ Está aqui') : '＋ Colocar aqui'}</button>` : ''}
+      ${alsoH(also.slice(0, cut))}
+      ${exs.length && also.length ? blkH(w ? (WEEK.some(x => x[1] === w.name) ? 'Só deste dia' : w.name) : 'Só deste dia', '') : ''}
       ${exs.map((e, i) => `<div class="wk-ex ${W.open === e.id ? 'open' : ''}"><button class="wk-exn" data-act="wk-open" data-id="${e.id}"><span class="grow" lang="pt-BR">${esc(e.name)}${!dr && wkSrcLabel(pid, e) ? ` <small class="wk-mine">${wkSrcLabel(pid, e)}</small>` : ''}${!dr && subAsk(e) ? `<small class="wk-subq">${v2Ico(SUB_ICO)}Substitui?</small>` : ''}</span><small>${e.sets.length} série${e.sets.length === 1 ? '' : 's'}</small></button>
         ${W.open === e.id ? `<div class="wk-ed"><div class="bw-step"><small>Séries</small><button data-act="wk-st" data-id="${e.id}" data-f="n" data-d="-1" aria-label="Menos séries">−</button><b>${e.sets.length}</b><button data-act="wk-st" data-id="${e.id}" data-f="n" data-d="1" aria-label="Mais séries">＋</button></div>
           ${(src => src.length && !dr ? `<div class="wk-src"><small>Comparar cargas com</small>${src.map(x => { const top = x.last.sets.filter(y => y.done)[0] || x.last.sets[0];
@@ -7488,16 +7571,13 @@ function weekHtml(pid) {
           ${dr ? '' : subPickHtml(e, 'Substitui qual?')}
           <div class="wk-eda"><button class="bw-mv" data-act="wk-mv" data-id="${e.id}" data-d="-1" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="bw-mv" data-act="wk-mv" data-id="${e.id}" data-d="1" aria-label="Descer" ${i < exs.length - 1 ? '' : 'disabled'}>↓</button>
           <button class="btn danger" data-act="wk-del" data-id="${e.id}">Tirar do dia</button></div></div>` : ''}</div>`).join('')}
-      ${also.map(x => `<p class="wk-also">Também neste dia: <b>${esc(wName(x, pid))}</b><br><button class="link" data-act="wk-unalso" data-d="${d}" data-w="${x}">Tirar deste dia</button></p>`).join('')}</div>`;
+      ${alsoH(also.slice(cut))}</div>`;
   }).join('');
-  return `${wkPlansHtml(pid)}<p class="hint wk-how"><b>1.</b> Toque em um ou mais exercícios da lista. <b>2.</b> Toque em <b>＋ Colocar</b> nos dias em que eles entram. Toque num exercício do dia para mudar séries e repetições.</p>
+  return `${wkPlansHtml(pid)}<p class="hint wk-how">${dr ? '' : 'Cada dia mostra tudo o que a pessoa treina nele. O lápis escolhe os treinos do dia. '}Para pôr exercícios: toque neles na lista lá embaixo e depois em <b>＋ Colocar aqui</b> nos dias.</p>
     <div class="wk-wrap"><div class="wk-days">${days}</div></div>
     ${dr ? '' : `<div class="wk-save"><button class="btn primary" data-act="wk-save">✓ Salvar semana</button>
       ${ui.wkSaved && ui.wkSaved.pid === pid ? `<small class="ok">✓ Semana salva às ${ui.wkSaved.hora}. Ela já aparece em Hoje, em cada dia.</small>` : '<small>Cada mudança já fica guardada sozinha. O botão confere se está tudo salvo na nuvem.</small>'}</div>`}
-    ${dr ? '' : (old => old.length ? `<div class="wk-old"><span class="grow"><b>${old.length} treino${old.length === 1 ? '' : 's'} antigo${old.length === 1 ? '' : 's'}</b> (${old.map(w => esc(w.name)).join(', ')}). Arquive para limpar a tela: as cargas e o histórico continuam valendo.</span><button class="btn" data-act="wk-arch">Arquivar antigos</button></div>` : '')(workoutsOf(pid).filter(w => w.day == null && !w.arch))}
-    ${(() => { const has = WEEK.filter(([d]) => wkDayExs(pid, d).length); if (!has.length) return '';
-      if (!has.some(([d]) => d === W.mm)) W.mm = has[0][0];
-      return `<h4 class="mm-h">Músculos que o dia trabalha</h4><div class="mm-pick wk-mmd">${has.map(([d, nm]) => `<button class="${W.mm === d ? 'on' : ''}" data-act="wk-mm" data-d="${d}">${nm}</button>`).join('')}</div>${muscleMapHtml(wkDayExs(pid, W.mm), pid)}`; })()}
+    ${dr ? '' : (old => old.length ? `<div class="wk-old"><span class="grow"><b>${old.length} treino${old.length === 1 ? '' : 's'} fora da semana</b> (${old.map(w => esc(w.name)).join(', ')}). Não entra${old.length === 1 ? '' : 'm'} em nenhum dia. Arquive para limpar a tela: as cargas e o histórico continuam valendo.</span><button class="btn" data-act="wk-arch">Arquivar</button></div>` : '')(oldWorkouts(pid))}
     <h4 class="mm-h" id="wkLib">Exercícios</h4>
     <input class="search" id="wkSearch" placeholder="Buscar exercício" value="${esc(W.q || '')}" autocomplete="off">
     ${W.q ? '' : `<div class="chips own-groups">${GROUPS.map(x => `<button class="${x === W.g ? 'on' : ''}" data-act="wk-g" data-g="${x}">${x}</button>`).join('')}</div>`}
@@ -7729,26 +7809,25 @@ function wkAct(act, b) {
     case 'wk-mv': { if (!ex) return; const list = letterExs(ex.letter, pid), i = list.indexOf(ex), j = i + +b.dataset.d; if (j < 0 || j >= list.length) return;
       [list[i], list[j]] = [list[j], list[i]]; list.forEach((e, k) => { e.order = k + 1; }); save(); return re(); }
     case 'wk-del': if (ex) wkRemove(pid, ex); return re();
-    case 'wk-mm': W.mm = +b.dataset.d; ui.mmPick = []; ui.mmSel = null; return re();
+    case 'wk-mm': W.mm = b.dataset.d === 'all' ? 'all' : +b.dataset.d; ui.mmPick = []; ui.mmSel = null; return re();
     case 'wk-save': return saveWeekNow(pid, b);
-    case 'wk-arch': { const old = workoutsOf(pid).filter(w => w.day == null && !w.arch);
-      confirmAsk(`Arquivar ${old.length} treino${old.length === 1 ? '' : 's'} antigo${old.length === 1 ? '' : 's'}?`, `${old.map(w => w.name).join(', ')}. Eles somem das listas e do app, ficando só a semana do Montar por dia. Nada é apagado: as cargas e o histórico continuam valendo para a comparação. Dá para desarquivar em Treinos (tabela).`, 'Arquivar').then(ok => {
+    case 'wk-arch': { const old = oldWorkouts(pid); if (!old.length) return re();
+      confirmAsk(`Arquivar ${old.length} treino${old.length === 1 ? '' : 's'} fora da semana?`, `${old.map(w => w.name).join(', ')}. ${old.length === 1 ? 'Ele some' : 'Eles somem'} das listas e do app. Nada é apagado: as cargas e o histórico continuam valendo para a comparação. Dá para desarquivar em Treinos.`, 'Arquivar').then(ok => {
         if (!ok) return; archWorkouts(pid, old); re(); toast(`${old.length} treino${old.length === 1 ? '' : 's'} arquivado${old.length === 1 ? '' : 's'}. As cargas continuam guardadas.`); });
       return; }
     case 'wk-unalso': { // só tira o treino antigo deste dia da semana; o treino e as cargas continuam guardados na aba Treinos
       const P = profile(pid), d = +b.dataset.d; if (P.division && P.division[d]) P.division[d] = P.division[d].filter(x => x !== b.dataset.w);
-      save(); toast(`<b>${esc(wName(b.dataset.w, pid))}</b> saiu de ${WEEK.find(x => x[0] === d)[1]}. Ele continua guardado em Treinos (tabela).`); return re(); }
+      save(); toast(`<b>${esc(wName(b.dataset.w, pid))}</b> saiu de ${WEEK.find(x => x[0] === d)[1]}. Ele continua guardado em Treinos.`); return re(); }
   }
 }
 function renderMontar() {
   const students = db.profiles.filter(p => p.id !== ME).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   const p = profile(ui.profile) || profile(ME);
-  $main.innerHTML = `<section class="card"><div class="card-h"><div class="grow"><h3>Montar treinos</h3><small>Escolha de quem é o treino e monte cada exercício em detalhe.</small></div></div>
+  $main.innerHTML = `<section class="card"><div class="card-h"><div class="grow"><h3>Montar treinos</h3><small>Escolha de quem é o treino.</small></div></div>
       <label class="f" style="max-width:420px;margin:0">De quem é o treino<select class="sel" id="bWho"><option value="${ME}" ${p.id === ME ? 'selected' : ''}>Meu treino (${esc(profile(ME).name)})</option>
         ${students.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
-      ${p.id !== ME ? `<div class="actions"><button class="btn" data-act="desk-pick" data-pid="${p.id}" data-t="plano">Planejar semanas de ${esc(firstName(p))}</button></div>` : ''}</section>
-    ${cardioGoalsMontarHtml(p)}
-    ${builderHtml(p.id)}`;
+</section>
+    ${treinoTabHtml(p.id)}`;
 }
 // grava a mudança e redesenha mantendo o cursor no campo em que a pessoa estava
 function bRender(full) {
@@ -8445,7 +8524,7 @@ function pzAct(b) {
     return pzForm(nw ? 'Novo objetivo' : 'Editar objetivo', pzIn('Objetivo', 'name', c.name, 'required maxlength="40" placeholder="Ex.: competição, prova, meta"') + `<div class="pz-2">${pzIn('Sigla (até 3 letras)', 'tag', c.tag, 'maxlength="3" placeholder="OBJ"')}${pzIn('Data', 'date', c.date, 'type="date" required')}</div>`,
       { del: nw ? '' : 'Excluir objetivo', onSave: f => { c.name = f.name.value.trim() || c.name; c.tag = f.tag.value.trim().toUpperCase() || normName(c.name).replace(/[^a-z]/g, '').slice(0, 3).toUpperCase(); if (f.date.value) c.date = f.date.value; if (nw) P.comps.push(c); }, onDel: () => { P.comps = P.comps.filter(x => x !== c); } }); }
 }
-const ST_TABS = [['resumo', 'Resumo'], ['montar', 'Montar treino'], ['plano', 'Planejamento'], ['marcacoes', 'Marcações'], ['medidas', 'Medidas'], ['mensagens', 'Mensagens'], ['pagamento', 'Pagamento']];
+const ST_TABS = [['resumo', 'Resumo'], ['montar', 'Treino'], ['marcacoes', 'Marcações'], ['medidas', 'Medidas'], ['mensagens', 'Mensagens'], ['pagamento', 'Pagamento']];
 function perfilHtml(p, desk) {
   const s = profileSummary(p.id), ws = weekStart(today()), noHist = !trainedDates(p.id).length;
   const cm = cardioBetween(ws, addDays(ws, 6), p.id);
@@ -8499,7 +8578,7 @@ function perfilHtml(p, desk) {
   const log = (p.messages || []).slice().reverse().slice(0, 10), mine = p.id === ME;
   // cartões do Resumo: cada um tem um nome curto para o professor mudar de lugar (rsResumoHtml)
   const rsHtml = {
-    sem: weekReportHtml(p), mes: monthReportHtml(p), series: weekSetsHtml(p), cardio: cardioDaysHtml(p),
+    sem: weekReportHtml(p), mes: monthReportHtml(p), series: '', cardio: cardioDaysHtml(p),
     acomp: `
     <section class="card">
       <div class="card-h"><div class="grow"><h3>Acompanhamento</h3><small><span class="dot ${s.last === today() ? 'on' : ''}"></span>${s.lastTxt}</small></div></div>
@@ -8521,6 +8600,7 @@ function perfilHtml(p, desk) {
     hist: histImportHtml(p, noHist)
   };
   const tabs = mine ? [...ST_TABS.filter(t => !['mensagens', 'pagamento'].includes(t[0]))].concat([['periodo', 'Periodização']]) : ST_TABS;
+  if (ui.stTab === 'plano') { ui.stTab = 'montar'; ui.tSec = 'semana'; } // aba antiga Planejamento: agora fica dentro de Treino
   const tab = tabs.some(t => t[0] === ui.stTab) ? ui.stTab : 'resumo';
   return `<div class="ws" data-active="${desk ? tab : 'all'}">
     <section class="card">
@@ -8544,7 +8624,7 @@ function perfilHtml(p, desk) {
         ${mine || p.test ? '' : `<button class="btn pf-pausebtn" data-act="${isPaused(p) ? 'unpause-student' : 'pause-student'}" data-pid="${p.id}">${v2Ico(isPaused(p) ? V2_PLAY : V2_PAUSE)} ${isPaused(p) ? 'Reativar aluno' : 'Pausar aluno'}</button>`}
         ${p.test ? '<button class="btn" data-act="test-sim">Simular semana feita</button>' : ''}
         ${p.test ? '<button class="btn danger" data-act="test-clear">Limpar teste</button>' : ''}
-        ${desk ? '' : `<button class="btn" data-act="go-montar">Montar treino detalhado</button>${p.test ? '' : readyBtn(p)}`}
+        ${desk ? '' : `<button class="btn" data-act="go-montar">Montar treino</button>${p.test ? '' : readyBtn(p)}`}
       </div>
     </section>
     ${desk ? `<div class="tabs">${tabs.map(([id, l]) => `<button class="${id === tab ? 'on' : ''}" data-act="st-tab" data-t="${id}">${l}</button>`).join('')}${p.test || mine ? '' : readyBtn(p)}</div>` : ''}
@@ -8552,18 +8632,10 @@ function perfilHtml(p, desk) {
     <div data-tab="medidas">${bodySummaryHtml(p)}</div>
     ${mine && desk ? `<div data-tab="periodo">${periodHtml()}</div>` : ''}
     <div data-tab="marcacoes">${marcacoesHtml(p)}</div>
-    <div data-tab="plano">${plannerHtml(p)}
-    <section class="card">
-      <div class="card-h"><div class="grow"><h3><i class="ic ic-cal"></i> Divisão da semana</h3>
-        <small>${mine ? 'Escolha o que você treina em cada dia.' : `Você escolhe o que ${esc(firstName(p))} treina em cada dia. O aluno vê só o treino do dia, sem escolher.`}</small></div></div>
-      <p class="hint" style="margin:0 0 4px"><b>Metas de cardio:</b> ${p.cardioDaily ? `${fmtMin(p.cardioDaily)} min por dia · ` : ''}${cardioWeekGoal(p) ? `${fmtMin(cardioWeekGoal(p))} min por semana` : 'sem meta semanal'} · <button class="link" data-act="goal-montar" data-pid="${p.id}">mudar em Montar</button></p>
-      <p class="hint" style="margin:0 0 4px"><b>Hoje:</b> ${todayPlan.length ? todayPlan.map(x => planLabel(x, p.id)).join(' + ') : 'descanso'}${cardioGoalOf(p, today()) ? ` · cardio ${fmtMin(cardioGoalOf(p, today()))} min` : ''}</p>
-      ${division}
-    </section></div>
-    <div data-tab="montar">${desk ? builderHtml(p.id) : `<section class="card">
-      <div class="card-h"><div class="grow"><h3>Treinos do aluno</h3><small>Crie os treinos com o nome que quiser e monte os exercícios: toque em ⋯ para mudar séries, carga, repetições ou o treino</small></div></div>
+    <div data-tab="montar">${desk ? treinoTabHtml(p.id) : `<section class="card">
+      <div class="card-h"><div class="grow"><h3>Treino da semana</h3><small>${esc(weekLine(p))}</small></div></div>
+      <button class="btn primary" style="margin:4px 0 12px" data-act="go-montar">Abrir Treino (semana, treinos e volume)</button>
       ${plan}
-      <button class="btn" style="margin-top:10px" data-act="go-montar">Montar treino detalhado</button>
       ${savePlanHtml(p, true)}
     </section>`}</div>
     <div data-tab="mensagens"><section class="card" id="msgCard">
@@ -8799,6 +8871,9 @@ $main.addEventListener('click', e => {
     case 'mm-ex': ui.mmEx = b.dataset.n; ui.mmPick = []; render(); return mmShowSide('.mm-fxc');
     case 'wk-g': case 'wk-pick': case 'wk-unpick': case 'wk-put': case 'wk-open': case 'wk-st': case 'wk-mv': case 'wk-del': case 'wk-src': case 'wk-nolink': case 'wk-unalso': case 'wk-save': case 'wk-arch': case 'wk-mm': case 'wk-dv': case 'wk-cmp': case 'wk-dnew': case 'wk-dren': case 'wk-ddel': case 'wk-duse': return wkAct(act, b);
     case 'b-mode': ui.bMode = b.dataset.v; try { localStorage.setItem('pf-montar-modo', ui.bMode); } catch (e) {} ui.wk = null; return render();
+    case 't-sec': ui.tSec = b.dataset.v; render(); { const h = $main.querySelector('.thead'); if (h && h.getBoundingClientRect().top < 0) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return;
+    case 't-open': ui.tSec = 'treinos'; ui.bGroup = b.dataset.w; render(); { const h = $main.querySelector('.thead'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return;
+    case 't-dates': ui.tDates = !b.parentNode.open; return;
     case 'mm-sex': { const p = profile(b.dataset.pid); if (!p) return; if (b.dataset.v === 'f') p.bodyF = true; else delete p.bodyF; ui.mmSel = null; save(); return render(); }
     case 'new': return isLetter(ui.group) ? openExLib(ui.profile, ui.group) : openDialog(null); // lista de exercícios (igual ao Montar)
     case 'export': return exportData();
@@ -8992,7 +9067,7 @@ $main.addEventListener('click', e => {
     case 'm-post-go': { const o = ui.mPost, l = v2Students().map(x => x.id), i = (l.indexOf(o.pid) + +b.dataset.d + l.length) % l.length; ui.mPost = { ...o, pid: l[i] }; ensureFull(l[i]); render(); return window.scrollTo({ top: 0 }); }
     case 'm-post-ym': ui.mPost = { ...ui.mPost, ym: shiftMonth(ui.mPost.ym, +b.dataset.d) }; return render();
     case 'm-share': return monthShare(b.dataset.pid, b.dataset.ym);
-    case 'go-montar': return go('montar');
+    case 'go-montar': if (isDesk() && ui.profile) { ui.stTab = 'montar'; return go(ui.profile === ME ? 'eu' : 'alunos'); } return go('montar');
     case 'go-view': if (b.dataset.v === 'montar' && ui.profile === ME) ui.profile = ME; return go(b.dataset.v);
     case 'b-w': case 'b-neww': case 'b-ren': case 'b-delw': case 'b-dupw': case 'b-copyw': case 'b-add':
     case 'b-sets': case 'b-up': case 'b-down': case 'b-dup': case 'b-del': case 'b-save': case 'b-hold': case 'b-arch': case 'b-showarch': return builderAct(act, b);
@@ -9250,7 +9325,7 @@ $main.addEventListener('click', e => {
       save(); render();
       return toast(cd.size ? `Cardio em ${cd.size} dia${cd.size === 1 ? '' : 's'}: <b>${fmtMin(cardioShare(p))} min</b> por dia` : 'Dias do cardio desmarcados: volta a meta de antes.');
     }
-    case 'goal-montar': ui.profile = b.dataset.pid || ME; return go('montar');
+    case 'goal-montar': ui.profile = b.dataset.pid || ME; ui.tSec = 'semana'; if (isDesk()) { ui.stTab = 'montar'; return go(ui.profile === ME ? 'eu' : 'alunos'); } return go('montar');
     case 'mg-save': {
       const p = profile(b.dataset.pid); if (!p || ui.studentMode) return;
       const d = parseNum(document.getElementById('mgDay').value), wr = document.getElementById('mgWeek').value.trim(), wv = parseNum(wr);
@@ -9573,9 +9648,9 @@ const IA_GUIDE = `Como o app funciona (versão nova, celular):
 - Barra de baixo do professor: Painel, Alunos, Pagamentos, Meu perfil. No computador há menu lateral com as mesmas áreas e Ajustes e backup.
 - Painel: alunos que treinaram hoje, ativos na semana, "Precisa de atenção" (convite não aceito ou muitos dias sem treinar, com botão para lembrar pelo WhatsApp), cardio da semana, atalhos (Novo aluno, Link de cadastro, QR code do app). O sino abre Acessos (quem entrou, quem treinou, pedidos de conta). A foto abre Ajustes e backup.
 - Pausar aluno: aluno parado que pode voltar. No Painel (Precisa de atenção) ou no perfil do aluno, botão Pausar: sai da lista de atenção e os dias sem treinar param de contar; nada é apagado. Reativar no perfil, ou sai da pausa sozinho quando voltar a treinar.
-- Alunos: lista com busca e filtros (Todos, Hoje, Sumidos, Convite, Pausados). Tocar no aluno abre o perfil: WhatsApp, Ver como aluno, Treino, Histórico, Gráficos, Montar detalhado, Consultoria sim/não, divisão da semana, planejamento das próximas semanas, meta de cardio, medidas, recados e conta do aluno.
-- Montar treino: no perfil do aluno, "Montar detalhado". Cada treino tem nome livre (ex.: Superiores). Adiciona exercícios da biblioteca, com séries, repetições, carga, descanso, técnica e observação. Treino novo fica escondido do aluno até tocar em "Liberar no app" ou colocar no planejamento. Dá para duplicar e copiar o treino para outro aluno.
-- Divisão da semana: escolhe o que o aluno faz em cada dia. Planejamento: treino só para uma data. Copiar para a semana seguinte repete a semana.
+- Alunos: lista com busca e filtros (Todos, Hoje, Sumidos, Convite, Pausados). Tocar no aluno abre o perfil: WhatsApp, Ver como aluno, Treino, Histórico, Gráficos, Treino (semana, treinos e volume), Consultoria sim/não, meta de cardio, medidas, recados e conta do aluno.
+- Treino (aba do perfil do aluno, também em Meu perfil): tudo da montagem num lugar só, em 3 partes. 1 Semana: os 7 dias com todos os treinos e exercícios de cada dia, lápis para escolher os treinos do dia, cardio, metas de cardio e "Mudar só uma data" (treino só para uma data, copiar para a semana seguinte, versões salvas). 2 Treinos: cada treino em detalhe. 3 Volume: séries por grupo da semana (planejado e feito), desenho dos músculos e comparar semanas.
+- Montar treino (parte Treinos). Cada treino tem nome livre (ex.: Superiores). Adiciona exercícios da biblioteca, com séries, repetições, carga, descanso, técnica e observação. Treino novo fica escondido do aluno até tocar em "Liberar no app" ou colocar no planejamento. Dá para duplicar e copiar o treino para outro aluno.
 - Cardio: meta por dia ou por semana no perfil do aluno; o aluno marca o tempo (corrida, bicicleta, escada, elíptico).
 - Novo aluno: Painel > Novo aluno (nome, WhatsApp, objetivo). Depois mandar o convite pelo WhatsApp para ele criar a senha. Ou mandar o Link de cadastro: a pessoa cria a conta e o pedido aparece para aceitar.
 - Pagamentos: plano, valor e vencimento de cada aluno; Marcar pago e Cobrar (mensagem pronta com Pix para o WhatsApp).
@@ -9686,7 +9761,7 @@ function importHistory(file) {
     if (other && pid === ME) return toast(`Este arquivo é de <b>${esc(d.aluno)}</b>. Abra o perfil de ${esc(firstName({ name: d.aluno }))} na aba Alunos e importe lá.`);
     const ready = !d.sessions.length && d.workouts && d.workouts.length; // só treinos prontos, sem histórico
     if (!await confirmAsk(ready ? `Colocar os treinos prontos em ${firstName(profile(pid))}?` : `Importar histórico para ${firstName(profile(pid))}?`, ready
-      ? `${other}Treinos: ${d.workouts.map(w => w.name).join(', ')}.${d.workouts.some(w => w.hold) ? ' Eles chegam escondidos do aluno: revise e, quando estiver bom, coloque nos dias em Divisão da semana para liberar.' : ''} Nada do que já existe é apagado.`
+      ? `${other}Treinos: ${d.workouts.map(w => w.name).join(', ')}.${d.workouts.some(w => w.hold) ? ' Eles chegam escondidos do aluno: revise e, quando estiver bom, coloque nos dias em Treino › Semana para liberar.' : ''} Nada do que já existe é apagado.`
       : `${other}${d.sessions.length} exercícios treinados${d.body && d.body.length ? `, ${d.body.length} avaliação de medidas` : ''}${d.workouts && d.workouts.length ? ` e os treinos ${d.workouts.map(w => w.name).join(', ')}` : ''}. Nada do que já existe é apagado.`, 'Importar')) return;
     if (CLOUD) { toast('Carregando o histórico antigo…'); await ensureFull(pid); }
     const p = profile(pid); // pega de novo: a nuvem pode ter atualizado os dados enquanto a pergunta estava aberta
@@ -11279,7 +11354,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '20/12-07:45';
+const APP_VERSION = '20/12-08:12';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
