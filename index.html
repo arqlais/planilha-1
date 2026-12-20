@@ -1221,6 +1221,17 @@ body.v2-full main{margin-top:0}
 .v2-grows b{display:block;font-family:'Outfit','Archivo',sans-serif;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
 .v2-grows small{color:var(--muted);font-weight:700;font-size:11.5px}
 .v2-grows .due b{color:var(--coral)}.v2-grows .ok b{color:var(--good)}
+.v2-wpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.v2-wp{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;padding:11px 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}
+.v2-wp .grow{min-width:0}
+.v2-wp b{display:block;font-size:14px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.v2-wp small{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}
+.v2-wp-n{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:rgba(255,255,255,.08)}
+.v2-wp-n .v2i{width:15px;height:15px;stroke-width:3}
+.v2-wp.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.v2-wp.on .v2-wp-n{background:var(--accent);color:var(--on-accent)}
+.v2-wp.ok .v2-wp-n{background:var(--good);color:#0A1330}
+.v2-wp.ok small{color:var(--good)}
 .v2-wbar{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 10px}
 .v2-wbar b{font-weight:800;font-size:15px}
 .v2-gtitle{margin:16px 4px 10px;font-size:17px}
@@ -3550,8 +3561,29 @@ function dayExsOf(p, date) {
   const extra = profSessions(p.id).filter(s => s.date === date && hasDone(s) && !exs.some(e => e.id === s.exId)).map(s => exById(s.exId)).filter(Boolean);
   return [...exs, ...extra.filter((e, i) => extra.indexOf(e) === i)];
 }
+// Dois (ou mais) treinos no mesmo dia (ex.: Manhã e Noite): o aluno escolhe um de cada vez, anota e envia cada um separado.
+// As séries continuam guardadas por exercício e por dia, como sempre: nada muda nas cargas já salvas.
+const dayGroupsOf = (p, date = ui.date) => [...new Set(dayExsOf(p, date).map(e => e.letter).filter(Boolean))];
+const wGroupExs = (p, g, date = ui.date) => { const all = dayExsOf(p, date), gs = [...new Set(all.map(e => e.letter).filter(Boolean))];
+  return all.filter(e => e.letter === g || (g === gs[0] && !gs.includes(e.letter))); };
+const wSent = (p, g, date = ui.date) => { const l = wGroupExs(p, g, date); return l.length > 0 && l.every(e => sentAt(e.id, date)); };
+// treino escolhido no dia (só quando há mais de um); sem escolha, abre o primeiro que ainda falta
+function v2Sel(p) {
+  if (!p || (ui.studentMode && selfTab() === 'own')) return null;
+  const gs = dayGroupsOf(p); if (gs.length < 2) return null;
+  if (ui.v2w && ui.v2w.d === ui.date && ui.v2w.pid === p.id && gs.includes(ui.v2w.g)) return ui.v2w.g;
+  return gs.find(g => !wSent(p, g)) || gs[gs.length - 1];
+}
+function v2WPickHtml(p, sel) {
+  const gs = dayGroupsOf(p); if (gs.length < 2) return '';
+  return `<div class="v2-wpick" role="tablist" aria-label="Treinos do dia">${gs.map((g, i) => {
+    const l = wGroupExs(p, g), sets = l.map(e => (sessionOn(e.id, ui.date) || blankSession(e, ui.date)).sets), n = sets.reduce((a, x) => a + x.length, 0), dn = sets.reduce((a, x) => a + x.filter(y => y.done).length, 0);
+    const ok = wSent(p, g), st = ok ? 'Feito' : dn ? `${dn}/${n} séries` : `${l.length} exercício${l.length === 1 ? '' : 's'}`;
+    return `<button class="v2-wp${g === sel ? ' on' : ''}${ok ? ' ok' : ''}" role="tab" aria-selected="${g === sel}" data-act="v2-w" data-w="${esc(g)}">
+      <span class="v2-wp-n">${ok ? V2I.check : i + 1}</span><span class="grow"><b>${esc(wName(g))}</b><small>${st}</small></span></button>`; }).join('')}</div>`;
+}
 function v2Day(p) {
-  const plan = dayPlan(p, ui.date), exs = dayExsOf(p, ui.date), groups = [...new Set(exs.map(e => e.letter).filter(Boolean))];
+  const sel = v2Sel(p), plan = dayPlan(p, ui.date), exs = sel ? wGroupExs(p, sel) : dayExsOf(p, ui.date), groups = [...new Set(exs.map(e => e.letter).filter(Boolean))];
   const sets = exs.map(e => (sessionOn(e.id, ui.date) || blankSession(e, ui.date)).sets);
   const total = sets.reduce((a, l) => a + l.length, 0), done = sets.reduce((a, l) => a + l.filter(x => x.done).length, 0);
   const goal = cardioGoalOf(p, ui.date), cmin = cardioBetween(ui.date, ui.date, p.id);
@@ -3562,7 +3594,7 @@ function v2Day(p) {
   // o cardio fica à parte: a porcentagem e o tempo do treino são só da musculação (dia só de cardio: o cardio)
   const prog = total ? frac : goal ? cfrac : cmin > 0 ? 1 : 0;
   const wDone = total > 0 && (done >= total || exs.some(e => sentAt(e.id, ui.date)));
-  return { plan, groups, exs, total, done, goal, cmin, t0, exDone, prog, wDone, cardio: plan.includes(CARDIO) || goal > 0 };
+  return { plan, groups, exs, total, done, goal, cmin, t0, exDone, prog, wDone, sel, cardio: plan.includes(CARDIO) || goal > 0 };
 }
 function v2WeekHtml(p) {
   const ws = weekStart(today()), trained = new Set(trainedDates(p.id)), cdays = new Set(profCardio(p.id).filter(c => c.min > 0).map(c => c.date));
@@ -3616,9 +3648,10 @@ function v2HomeHtml(p, d, isToday) {
     ${v2WeekHtml(p)}
     ${payNoticeHtml(p)}
     ${installTipHtml()}
+    ${d.sel ? `<div class="v2-sec"><h3>${dayGroupsOf(p).length} treinos ${isToday ? 'hoje' : 'neste dia'}</h3></div>${v2WPickHtml(p, d.sel)}` : ''}
     ${show ? `<section class="v2-hero">
       ${v2Art(first ? v2Key(first) : 'esteira', `<div class="v2-over"><span class="v2-chip">${V2I.clock}~${Math.max(10, Math.round((d.total * 2.5 + (d.goal || 0)) / 5) * 5)} min</span>${d.exs.length ? `<span class="v2-chip">${d.exs.length} exercício${d.exs.length === 1 ? '' : 's'}</span>` : ''}</div>
-        <div class="v2-ph-title"><div class="v2-eyebrow">${isToday ? 'Treino de hoje' : 'Treino do dia'}</div><h1>${esc(v2Names(d))}</h1></div>`, 'v2-hero-ph')}
+        <div class="v2-ph-title"><div class="v2-eyebrow">${d.sel ? `Treino ${dayGroupsOf(p).indexOf(d.sel) + 1} de ${dayGroupsOf(p).length}` : isToday ? 'Treino de hoje' : 'Treino do dia'}</div><h1>${esc(v2Names(d))}</h1></div>`, 'v2-hero-ph')}
       <div class="v2-hero-sub">${esc(d.groups.map(g => letterDesc(g)).filter(Boolean).join(' · '))}${d.cardio ? (d.groups.length ? ' + Cardio' : 'Cardio') : ''}</div>
       <div class="v2-meta">${d.total ? `<span>${d.total} séries</span>` : ''}${d.goal ? `<span>${V2I.run} + ${fmtMin(d.goal)} min cardio</span>` : ''}</div>
       ${d.exs.length ? `<div class="v2-thumbs">${d.exs.slice(0, 6).map(e => PFA.animHtml(v2Key(e), 'v2-th')).join('')}</div>` : ''}
@@ -3657,6 +3690,7 @@ function v2RunHtml(p, d, isToday) {
       <button class="icon" data-act="shiftday" data-d="1" aria-label="Próximo dia" ${isToday ? 'disabled' : ''}>›</button>
     </div></div><div class="v2-tw-b">
     ${unlockNotesHtml(p)}
+    ${v2WPickHtml(p, d.sel)}
     ${d.exs.length || d.plan.includes(CARDIO) ? `<div class="v2-wbar"><b>${d.exs.length} exercício${d.exs.length === 1 ? '' : 's'}${d.cardio ? ' + cardio' : ''}</b></div>
       ${blocks}${d.cardio || isToday || d.cmin ? cardioGoalHtml(p) : ''}${sendHtml()}`
       : `${d.goal || isToday || d.cmin ? cardioGoalHtml(p) : ''}<section class="card"><p class="empty"><i class="ic ic-moon"></i> Dia de descanso.<br>${meStu() ? 'Nenhum treino seu marcado para' : 'Seu professor não passou treino para'} ${isToday ? 'hoje' : 'este dia'}.</p></section>`}
@@ -5160,7 +5194,7 @@ const cardioLockMsg = () => LOCK_MSG.past;
 // Exercícios que contam para "Enviar treino": os do treino aberto (professor) ou os do dia (aluno)
 function sendableExs() {
   if (ui.studentMode && selfTab() === 'own') return ui.ownW ? letterExs(ui.ownW) : [];
-  if (ui.studentMode) return dayExsOf(profile(ui.profile), ui.date);
+  if (ui.studentMode) { const p = profile(ui.profile), sel = skinOn() ? v2Sel(p) : null; return sel ? wGroupExs(p, sel) : dayExsOf(p, ui.date); }
   return isLetter(ui.group) ? letterExs(ui.group) : [];
 }
 // Professor vendo o treino de um aluno: mostra se o aluno já enviou (bloqueado) ou ainda não
@@ -5186,13 +5220,14 @@ function sendHtml() {
   if ((ui.date !== today() && !dayUnlocked(ui.date)) || (ui.profile !== ME && !ui.studentMode)) return '';
   if (ui.studentMode && !meStu() && CLOUD && isProf() && !(profile(ui.profile) || {}).test) return `<p class="hint" style="text-align:center;margin:14px 0">No app do aluno aparece aqui o botão <b>✓ Enviar treino</b>. Na pré-visualização ele fica desligado.</p>`;
   const exs = sendableExs(); if (!exs.length) return '';
+  const sel = ui.studentMode && skinOn() ? v2Sel(profile(ui.profile)) : null, rest = sel ? dayGroupsOf(profile(ui.profile)).filter(g => g !== sel && !wSent(profile(ui.profile), g)) : [];
   const sent = exs.map(e => sentAt(e.id)).filter(Boolean).sort();
-  if (sent.length === exs.length) return `<section class="card sent-card"><div class="card-h"><span class="pill up" style="font-size:14px">✓</span><div class="grow"><h3>Treino enviado</h3>
-      <small>Enviado às ${new Date(sent[sent.length - 1]).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. Está salvo e registrado${ui.studentMode ? ' para você e seu professor' : ''}; as cargas não mudam mais. O cardio continua liberado hoje.</small></div></div>
+  if (sent.length === exs.length) return `<section class="card sent-card"><div class="card-h"><span class="pill up" style="font-size:14px">✓</span><div class="grow"><h3>${sel ? `${esc(wName(sel))} enviado` : 'Treino enviado'}</h3>
+      <small>Enviado às ${new Date(sent[sent.length - 1]).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. Está salvo e registrado${ui.studentMode ? ' para você e seu professor' : ''}; as cargas não mudam mais. O cardio continua liberado hoje.${rest.length ? ` Ainda falta ${esc(rest.map(g => wName(g)).join(' e '))}: toque nele lá em cima.` : ''}</small></div></div>
       ${canCheckin() ? '<button class="btn primary" style="width:100%;padding:12px;margin-top:10px" data-act="checkin"><i class="ic ic-cam"></i> Postar ou salvar a arte do treino</button>' : ''}</section>`;
   const open = exs.filter(e => !sentAt(e.id)), ready = open.every(e => isComplete(e.id));
   const missing = open.filter(e => !isComplete(e.id)).length;
-  return `<section class="card send-card"><button class="btn primary" style="width:100%;padding:14px;font-size:16px" data-act="send-workout" ${ready ? '' : 'disabled'}>✓ Enviar treino</button>
+  return `<section class="card send-card"><button class="btn primary" style="width:100%;padding:14px;font-size:16px" data-act="send-workout" ${ready ? '' : 'disabled'}>✓ Enviar ${sel ? esc(wName(sel)) : 'treino'}</button>
     <p class="hint" style="margin:8px 0 0;text-align:center">${ready ? 'Tudo confirmado. Ao enviar, o treino fica salvo e registrado e ninguém consegue mais alterar.' : `Confirme todas as séries (carga e repetições) para enviar. Falta${missing === 1 ? '' : 'm'} ${missing} exercício${missing === 1 ? '' : 's'}.`}</p></section>`;
 }
 // Aluno confirmou a última série do treino do dia: o app já pergunta se quer enviar
@@ -5200,7 +5235,7 @@ const askedSend = new Set();
 function maybeAskSend() {
   const mine = !ui.studentMode && ui.profile === ME, student = ui.studentMode && (meStu() || !(CLOUD && isProf()) || (profile(ui.profile) || {}).test);
   if ((!mine && !student) || (ui.date !== today() && !dayUnlocked(ui.date))) return;
-  const exs = sendableExs(), key = ui.profile + today();
+  const exs = sendableExs(), key = ui.profile + today() + (v2Sel(profile(ui.profile)) || '');
   if (!exs.length || askedSend.has(key) || exs.every(e => sentAt(e.id)) || !exs.filter(e => !sentAt(e.id)).every(e => isComplete(e.id))) return;
   askedSend.add(key);
   setTimeout(() => sendWorkout(true), 900);
@@ -5213,6 +5248,7 @@ async function sendWorkout(auto) {
   if (!await confirmAsk(auto ? 'Treino completo! Enviar agora?' : 'Enviar treino?', `${ui.date !== today() ? `Este treino fica no dia ${fmtDate(ui.date)} (${weekday(ui.date)}), não hoje. ` : ''}Depois de enviado, o treino fica registrado e ninguém${ui.studentMode && !meStu() ? ' (nem você, nem o professor)' : ''} consegue alterar as cargas e repetições.${noCardio ? ' O cardio fica à parte: dá para fazer depois, até o fim do dia.' : ''}`, 'Enviar')) return;
   const at = new Date().toISOString();
   exs.forEach(e => { const s = sessionOn(e.id, ui.date); s.fin = at; if (ui.studentMode && !meStu()) s.by = 'aluno'; });
+  ui.v2w = null; // dois treinos no dia: depois de enviar um, o app já mostra o que falta
   if (dayUnlocked(ui.date) && !(CLOUD && cloud && cloud.role === 'student')) delete profile(ui.profile).unlocks[ui.date]; // enviado: o dia trava de novo
   if (lastAct && lastAct.d === ui.date) clearActivity(); // treino enviado: à meia-noite já entra o treino do dia seguinte
   save(); render();
@@ -5238,12 +5274,19 @@ function trainTime(pid, d) {
   // fim da musculação: a última mudança nas séries (antes de enviar); registro antigo sem essa marca: a hora de enviar
   const ends = ss.map(x => x.up && (!x.fin || x.up <= x.fin) ? x.up : x.fin).filter(Boolean).sort(), t1 = ends.pop();
   const ms = t => new Date(t).getTime();
-  let treino = t0 && t1 && sets ? Math.round((ms(t1) - ms(t0)) / 6e4) : 0, est = false;
+  // dois treinos no mesmo dia (ex.: manhã e noite): cada treino conta o próprio tempo; o intervalo entre eles não entra.
+  // Treinos feitos juntos (um logo depois do outro, menos de 1 hora entre eles) continuam somando como um só, igual antes.
+  const endOf = x => x.up && (!x.fin || x.up <= x.fin) ? x.up : x.fin, byW = {};
+  ss.forEach(x => { const L = (exById(x.exId) || {}).letter || ''; (byW[L] = byW[L] || []).push(x); });
+  let iv = Object.values(byW).map(g => { const a0 = g.map(x => x.t0).filter(Boolean).sort()[0], b0 = g.map(endOf).filter(Boolean).sort().pop(); return a0 && b0 ? [ms(a0), ms(b0)] : null; });
+  if (iv.length < 2 || iv.some(v => !v || v[1] < v[0])) iv = t0 && t1 ? [[ms(t0), ms(t1)]] : [];
+  else { iv.sort((x, y) => x[0] - y[0]); iv = iv.reduce((acc, v) => { const l = acc[acc.length - 1]; if (l && v[0] - l[1] < 36e5) l[1] = Math.max(l[1], v[1]); else acc.push([...v]); return acc; }, []); }
+  let treino = iv.length && sets ? Math.round(iv.reduce((a, v) => a + v[1] - v[0], 0) / 6e4) : 0, est = false;
   // cardio feito NO MEIO da musculação (entre as séries) sai da conta da musculação, para não contar duas vezes
-  if (treino > 0) { const a = ms(t0), b = ms(t1), noUp = ss.every(x => !x.up);
+  if (treino > 0) { const noUp = ss.every(x => !x.up);
     const over = cs.reduce((acc, c) => { if (!(c.min > 0)) return acc;
       if (!c.at) return acc + (noUp && treino > c.min ? c.min : 0); // registro antigo sem horário: como era antes
-      const ce = ms(c.at), cb = ce - c.min * 6e4; return acc + Math.max(0, Math.min(b, ce) - Math.max(a, cb)) / 6e4; }, 0);
+      const ce = ms(c.at), cb = ce - c.min * 6e4; return acc + iv.reduce((o, [a, b]) => o + Math.max(0, Math.min(b, ce) - Math.max(a, cb)), 0) / 6e4; }, 0);
     treino = Math.max(0, Math.round(treino - over)); }
   if (sets && (treino < 5 || treino > 240)) { treino = Math.max(5, Math.round(sets * 2.5 / 5) * 5); est = true; }
   // chegada: o começo do cardio (se foi antes da primeira série) ou a primeira série
@@ -8849,6 +8892,7 @@ $main.addEventListener('click', e => {
     case 'ia-sug': return iaAsk(b.dataset.t);
     case 'ia-new': if (iaChat().busy) return; ui.ia = null; return render();
     case 'ia-retry': ui.iaOff = false; ui.iaModel = 0; return render();
+    case 'v2-w': ui.v2w = { g: b.dataset.w, d: ui.date, pid: ui.profile }; ui.v2open = null; render(); return;
     case 'v2-start': ui.v2run = true; render(); return window.scrollTo({ top: 0, behavior: 'smooth' });
     case 'v2-home': ui.v2run = false; render(); return window.scrollTo({ top: 0, behavior: 'smooth' });
     case 'goto-day': ui.date = b.dataset.d; ui.month = ui.date.slice(0, 7); render(); return window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -11031,7 +11075,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '19/12-14:53';
+const APP_VERSION = '20/12-07:44';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
