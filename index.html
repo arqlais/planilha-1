@@ -10537,6 +10537,18 @@ async function fixOnce() {
   const me = profile(ME); if (!me) return;
   const done = new Set(me.fixes || []), msgs = [];
   const mark = id => { const cur = profile(ME); cur.fixes = [...new Set([...(cur.fixes || []), id])]; };
+  // Treino do professor do zero (pedido em 22/12/2026): todos os treinos montados dele vão para Arquivados (nada é
+  // apagado), a semana fica vazia e saem as datas futuras e as semanas guardadas. Cargas, repetições e histórico ficam.
+  // Roda primeiro e separado: se outro ajuste der erro, este não deixa de rodar.
+  if (!done.has('treino-do-zero-2212')) try {
+    const P = profile(ME), live = (P.workouts || []).filter(w => !w.arch);
+    live.forEach(w => { w.arch = true; delete w.day; delete w.hold; });
+    P.division = {};
+    if (P.plans) for (const d in P.plans) if (d >= today()) delete P.plans[d];
+    P.weekDrafts = [];
+    mark('treino-do-zero-2212'); save(); render();
+    msgs.push(`Seu treino montado foi zerado: ${live.length} treino${live.length === 1 ? '' : 's'} foram para Arquivados. Cargas e histórico continuam. Monte do zero em Meu perfil › Treino › Treinos.`);
+  } catch (e) { console.warn('treino do zero:', e); }
   // 1) Rosca martelo do professor com halteres: cargas antigas (acima de 15 kg) viram a metade
   if (!done.has('martelo-halteres')) {
     await ensureFull(ME);
@@ -10784,17 +10796,6 @@ async function fixOnce() {
     const old = profExs(ME).filter(e => /^remada unilateral/.test(normName(e.name)) && last(e)).sort((a, c) => last(c) - last(a))[0];
     if (dy && old && !dy.subOf) { subSet(dy, twinKey(old)); save(); msgs.push(`✓ Remada DY ligada à ${esc(old.name)} no gráfico da Evolução.`); }
     if ((dy && old) || today() > '2026-11-30') mark('remada-dy-troca-1311');
-  }
-  // Treino do professor do zero (pedido em 22/12/2026): todos os treinos montados dele vão para Arquivados (nada é
-  // apagado), a semana fica vazia e saem as datas futuras e as semanas guardadas. Cargas, repetições e histórico ficam.
-  if (!done.has('treino-do-zero-2212')) {
-    const P = profile(ME), live = (P.workouts || []).filter(w => !w.arch);
-    live.forEach(w => { w.arch = true; delete w.day; delete w.hold; });
-    P.division = {};
-    if (P.plans) for (const d in P.plans) if (d >= today()) delete P.plans[d];
-    P.weekDrafts = [];
-    mark('treino-do-zero-2212'); save(); render();
-    msgs.push(`Seu treino montado foi zerado: ${live.length} treino${live.length === 1 ? '' : 's'} foram para Arquivados. Cargas e histórico continuam. Monte do zero em Meu perfil › Treino › Treinos.`);
   }
   if (msgs.length) toast(msgs.join('<br>'));
 }
@@ -11637,7 +11638,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '21/12-23:39';
+const APP_VERSION = '21/12-23:46';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
