@@ -3996,7 +3996,7 @@ function dayExsOf(p, date) {
   const extra = profSessions(p.id).filter(s => s.date === date && hasDone(s) && !exs.some(e => e.id === s.exId)).map(s => exById(s.exId)).filter(Boolean);
   return [...exs, ...extra.filter((e, i) => extra.indexOf(e) === i)];
 }
-// Dois (ou mais) treinos no mesmo dia (ex.: Manhã e Noite): o aluno escolhe um de cada vez, anota e envia cada um separado.
+// Dois (ou mais) treinos no mesmo dia (ex.: Treino 1 e Treino 2): o aluno escolhe um de cada vez, anota e envia cada um separado.
 // As séries continuam guardadas por exercício e por dia, como sempre: nada muda nas cargas já salvas.
 const dayGroupsOf = (p, date = ui.date) => [...new Set(dayExsOf(p, date).map(e => e.letter).filter(Boolean))];
 const wGroupExs = (p, g, date = ui.date) => { const all = dayExsOf(p, date), gs = [...new Set(all.map(e => e.letter).filter(Boolean))];
@@ -5709,7 +5709,7 @@ function trainTime(pid, d) {
   // fim da musculação: a última mudança nas séries (antes de enviar); registro antigo sem essa marca: a hora de enviar
   const ends = ss.map(x => x.up && (!x.fin || x.up <= x.fin) ? x.up : x.fin).filter(Boolean).sort(), t1 = ends.pop();
   const ms = t => new Date(t).getTime();
-  // dois treinos no mesmo dia (ex.: manhã e noite): cada treino conta o próprio tempo; o intervalo entre eles não entra.
+  // dois treinos no mesmo dia (ex.: treino 1 e treino 2): cada treino conta o próprio tempo; o intervalo entre eles não entra.
   // Treinos feitos juntos (um logo depois do outro, menos de 1 hora entre eles) continuam somando como um só, igual antes.
   const endOf = x => x.up && (!x.fin || x.up <= x.fin) ? x.up : x.fin, byW = {};
   ss.forEach(x => { const L = (exById(x.exId) || {}).letter || ''; (byW[L] = byW[L] || []).push(x); });
@@ -7555,7 +7555,7 @@ function semanaHtml(pid) {
       <div class="sd-ws">${items || '<span class="sd-rest">Descanso</span>'}${c || cmin ? `<span class="sd-c">${v2Ico('<path d="M13 4a1.6 1.6 0 1 0 0 .1M9 20l2.5-5 2.5 2V21M7 11l3-3 3 1 2 3 3 1"/>')}Cardio${cmin ? ` ${fmtMin(cmin)} min` : ''}</span>` : ''}</div>
       <button class="wk-dayed" data-act="edit-day" data-d="${d}" aria-label="Escolher o treino de ${nm}" title="Escolher o treino deste dia">${v2Ico('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>')}</button></div>`;
   }).join('');
-  return `<section class="card"><div class="card-h"><div class="grow"><h3>Semana</h3><small>${has ? 'Toque no lápis para escolher o treino de cada dia (pode ser mais de um, como Manhã e Noite). Toque num treino para ver ou mudar os exercícios dele.' : 'Primeiro crie os treinos em <b>Treinos</b>. Depois volte aqui e toque no lápis de cada dia.'}</small></div></div>
+  return `<section class="card"><div class="card-h"><div class="grow"><h3>Semana</h3><small>${has ? 'Toque no lápis para escolher o treino de cada dia (pode ser mais de um, como Treino 1 e Treino 2). Toque num treino para ver ou mudar os exercícios dele.' : 'Primeiro crie os treinos em <b>Treinos</b>. Depois volte aqui e toque no lápis de cada dia.'}</small></div></div>
     <div class="sd-list">${rows}</div></section>`;
 }
 // ---------- Treino: tudo da montagem num lugar só, em 3 partes ----------
@@ -7786,7 +7786,7 @@ function weekHtml(pid) {
         return `<div class="wk-blk">${blkH(wName(x, pid), oth.length ? `também ${oth.join(' · ')}` : '')}
           ${le.map(e => `<button class="wk-exn ro" data-act="t-open" data-w="${x}"><span class="grow" lang="pt-BR">${esc(e.name)}</span><small>${e.sets.length} série${e.sets.length === 1 ? '' : 's'}</small></button>`).join('') || '<p class="wk-also">Sem exercícios ainda</p>'}
           <div class="wk-blka"><button class="link" data-act="t-open" data-w="${x}">Editar treino</button><button class="link" data-act="wk-unalso" data-d="${d}" data-w="${x}">Tirar do dia</button></div></div>`; }).join('');
-    // ordem da divisão: treinos que vêm antes dos exercícios do dia aparecem em cima (ex.: Manhã antes da Noite)
+    // ordem da divisão: treinos que vêm antes dos exercícios do dia aparecem em cima (ex.: Treino 1 antes do Treino 2)
     const dl = dayLetters(pid, d), wi = w ? dl.indexOf(w.id) : -1, cut = wi < 0 ? 0 : also.filter(x => dl.indexOf(x) < wi).length;
     const blkH = (name, days) => `<p class="wk-bh"><b lang="pt-BR">${esc(name)}</b>${days ? `<small>${days}</small>` : ''}</p>`;
     return `<div class="wk-day ${allEx.length ? '' : 'empty'} ${pick ? 'pick' : ''} ${inSel ? 'has' : ''}">
@@ -11626,7 +11626,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '21/12-23:34';
+const APP_VERSION = '21/12-23:37';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
