@@ -897,6 +897,31 @@ body.desk main:has(.ws[data-active=montar] .wk-days) > *,body.desk main:has(> se
 /* no celular os dias ficam um embaixo do outro (sem nada cortado no canto da tela); dia de descanso fica numa linha só */
 @media (max-width:560px){.wk-days{grid-template-columns:minmax(0,1fr);overflow:visible;scroll-snap-type:none}.wk-day.empty{padding:8px 10px}.wk-day.empty .wk-dh small{display:inline;margin-left:6px}.wk-day.empty .wk-dh b{display:inline}.wk-day.empty .wk-dh{text-align:left}}
 /* Semana (só ver e escolher o treino do dia) */
+.sw-steps{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;color:var(--muted);font-size:12.5px}.sw-steps span{display:flex;align-items:center;gap:6px}
+.sw-steps i{font-style:normal;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.08);color:var(--ink);font-size:11px;font-weight:700}
+.sw-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.sw-d{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 9px;border:1px solid var(--line);border-radius:14px;background:var(--input);color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.sw-d:hover{transform:translateY(-2px)}.sw-d b{font-size:14px}.sw-d small{font-size:11px;color:var(--muted);white-space:nowrap}
+.sw-d.rest{background:transparent;border-style:dashed}
+.sw-d.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.sw-d.on small{color:var(--acc-ink);opacity:.75}
+.sw-i{display:flex;gap:4px;height:14px;align-items:center}.sw-i i{width:8px;height:8px;border-radius:50%;background:var(--acc)}.sw-d.on .sw-i i{background:var(--acc-ink)}
+.sw-i svg{width:14px;height:14px;opacity:.6}
+.sw-d em{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--acc-ink);color:var(--acc);border:1px solid var(--acc)}
+.sw-day{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--input);animation:swIn .22s ease}
+@keyframes swIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sw-dh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.sw-dh h4{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}.sw-dh small{color:var(--muted);font-size:12.5px}
+.sw-pick{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.sw-pick svg{width:15px;height:15px}
+.sw-ws{display:grid;gap:8px}
+.sw-w{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.03);color:var(--ink);font:inherit;cursor:pointer;min-width:0;transition:border-color .15s,background .15s}
+.sw-w:hover{border-color:var(--acc);background:rgba(255,255,255,.06)}
+.sw-n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-weight:800;font-size:13px}
+.sw-b{display:grid;gap:4px;min-width:0}.sw-b b{color:var(--acc);font-size:15px;overflow-wrap:break-word}.sw-b small{color:var(--muted);font-size:12px}
+.sw-ex{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}.sw-ex span{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.07);overflow-wrap:anywhere}
+.sw-go{font-size:12.5px;color:var(--acc);font-weight:600;margin-top:2px}
+.sw-rest{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13.5px;padding:6px 2px}.sw-rest svg{width:22px;height:22px;flex:none;opacity:.6}
+.sw-day .sd-c{margin-top:10px}
+@media (max-width:560px){.sw-strip{gap:4px}.sw-d{padding:9px 2px 8px;border-radius:12px}.sw-d small{display:none}.sw-d b{font-size:13px}
+.sw-dh{flex-wrap:wrap}.sw-pick{width:100%;justify-content:center}.sw-day{padding:12px}.sw-steps{font-size:12px}}
 .sd-list{display:grid;gap:6px}
 .sd-row{display:grid;grid-template-columns:104px minmax(0,1fr) 30px;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--input)}
 .sd-row.rest{border-style:dashed;background:transparent}
@@ -7569,18 +7594,37 @@ function archWorkouts(pid, list) {
   save();
 }
 // Semana: só mostra o treino de cada dia e deixa escolher (lápis). Exercício se põe e se tira só em Treinos.
+// Semana: faixa com os 7 dias (toque num dia) e, embaixo, o dia escolhido em detalhe.
+// Só mostra e escolhe os treinos de cada dia (division); os exercícios continuam só em Treinos.
 function semanaHtml(pid) {
-  const P = profile(pid), has = workoutsOf(pid).some(w => !w.arch);
-  const rows = WEEK.map(([d, nm]) => {
-    const ws = dayLetters(pid, d), c = ((P.division || {})[d] || []).includes(CARDIO), cmin = (P.cardioGoal || {})[d] || 0, isT = toDate(today()).getDay() === d;
-    const items = ws.map(w => { const le = letterExs(w, pid), n = le.reduce((a, e) => a + e.sets.length, 0);
-      return `<button class="sd-w" data-act="t-open" data-w="${w}"><b lang="pt-BR">${esc(wName(w, pid))}</b><small>${le.length ? `${le.length} exercício${le.length === 1 ? '' : 's'} · ${n} série${n === 1 ? '' : 's'}` : 'sem exercícios ainda'}${isHeld(w, pid) ? ' · escondido do app' : ''}</small>${le.length ? `<span lang="pt-BR">${le.map(e => esc(e.name)).join(' · ')}</span>` : ''}</button>`; }).join('');
-    return `<div class="sd-row ${ws.length ? '' : 'rest'}"><div class="sd-day"><b>${nm}</b>${isT ? '<span class="pill up">hoje</span>' : ''}</div>
-      <div class="sd-ws">${items || '<span class="sd-rest">Descanso</span>'}${c || cmin ? `<span class="sd-c">${v2Ico('<path d="M13 4a1.6 1.6 0 1 0 0 .1M9 20l2.5-5 2.5 2V21M7 11l3-3 3 1 2 3 3 1"/>')}Cardio${cmin ? ` ${fmtMin(cmin)} min` : ''}</span>` : ''}</div>
-      <button class="wk-dayed" data-act="edit-day" data-d="${d}" aria-label="Escolher o treino de ${nm}" title="Escolher o treino deste dia">${v2Ico('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>')}</button></div>`;
-  }).join('');
-  return `<section class="card"><div class="card-h"><div class="grow"><h3>Semana</h3><small>${has ? 'Toque no lápis para escolher o treino de cada dia (pode ser mais de um, como Treino 1 e Treino 2). Toque num treino para ver ou mudar os exercícios dele.' : 'Primeiro crie os treinos em <b>Treinos</b>. Depois volte aqui e toque no lápis de cada dia.'}</small></div></div>
-    <div class="sd-list">${rows}</div></section>`;
+  const P = profile(pid), has = workoutsOf(pid).some(w => !w.arch), td = toDate(today()).getDay();
+  if (!WEEK.some(([d]) => d === ui.sdDay)) ui.sdDay = td;
+  const sets = w => letterExs(w, pid).reduce((a, e) => a + e.sets.length, 0);
+  const moon = v2Ico('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>');
+  const pen = v2Ico('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>');
+  const run = v2Ico('<path d="M13 4a1.6 1.6 0 1 0 0 .1M9 20l2.5-5 2.5 2V21M7 11l3-3 3 1 2 3 3 1"/>');
+  const strip = WEEK.map(([d]) => { const ws = dayLetters(pid, d), n = ws.length;
+    return `<button class="sw-d ${ui.sdDay === d ? 'on' : ''} ${n ? '' : 'rest'}" data-act="sd-day" data-d="${d}" aria-pressed="${ui.sdDay === d}">
+      <b>${WK_SHORT[d]}</b><span class="sw-i">${n ? Array.from({ length: Math.min(n, 3) }, () => '<i></i>').join('') : moon}</span>
+      <small>${n ? `${n} treino${n === 1 ? '' : 's'}` : 'Descanso'}</small>${d === td ? '<em>hoje</em>' : ''}</button>`; }).join('');
+  const d = ui.sdDay, nm = WEEK.find(w => w[0] === d)[1], ws = dayLetters(pid, d);
+  const c = ((P.division || {})[d] || []).includes(CARDIO), cmin = (P.cardioGoal || {})[d] || 0;
+  const cards = ws.map((w, i) => { const le = letterExs(w, pid), n = sets(w);
+    return `<button class="sw-w" data-act="t-open" data-w="${w}">
+      <span class="sw-n">${i + 1}</span>
+      <span class="sw-b"><b lang="pt-BR">${esc(wName(w, pid))}</b>
+      <small>${le.length ? `${le.length} exercício${le.length === 1 ? '' : 's'} · ${n} série${n === 1 ? '' : 's'}` : 'sem exercícios ainda'}${isHeld(w, pid) ? ' · escondido do app' : ''}</small>
+      ${le.length ? `<span class="sw-ex">${le.map(e => `<span lang="pt-BR">${esc(e.name)}</span>`).join('')}</span>` : ''}
+      <span class="sw-go">Ver ou mudar exercícios ›</span></span></button>`; }).join('');
+  const day = `<div class="sw-day">
+    <div class="sw-dh"><div class="grow"><h4>${nm}${d === td ? ' <span class="pill up">hoje</span>' : ''}</h4>
+      <small>${ws.length ? `${ws.length} treino${ws.length === 1 ? '' : 's'} neste dia` : 'Dia de descanso'}</small></div>
+      <button class="btn ${ws.length ? "" : "primary"} sw-pick" data-act="edit-day" data-d="${d}">${ws.length ? pen + ' Trocar treinos' : '＋ Colocar treino'}</button></div>
+    ${ws.length ? `<div class="sw-ws">${cards}</div>` : `<div class="sw-rest">${moon}<span>Sem treino em ${nm.toLowerCase()}. ${has ? 'Toque em <b>Colocar treino</b> para escolher.' : 'Primeiro crie um treino em <b>Treinos</b>.'}</span></div>`}
+    ${c || cmin ? `<div class="sd-c">${run}Cardio${cmin ? ` ${fmtMin(cmin)} min` : ''}</div>` : ''}</div>`;
+  return `<section class="card"><div class="card-h"><div class="grow"><h3>Semana</h3>
+    <div class="sw-steps"><span><i>1</i>Toque num dia</span><span><i>2</i>${has ? 'Coloque ou troque o treino' : 'Crie treinos em Treinos'}</span><span><i>3</i>Toque no treino para ver os exercícios</span></div></div></div>
+    <div class="sw-strip" role="group" aria-label="Dias da semana">${strip}</div>${day}</section>`;
 }
 // ---------- Treino: tudo da montagem num lugar só, em 3 partes ----------
 // Semana (o que entra em cada dia), Treinos (cada treino em detalhe) e Volume (séries por grupo e músculos).
@@ -9178,6 +9222,7 @@ $main.addEventListener('click', e => {
     case 'mm-ex': ui.mmEx = b.dataset.n; ui.mmPick = []; render(); return mmShowSide('.mm-fxc');
     case 'wk-g': case 'wk-pick': case 'wk-unpick': case 'wk-put': case 'wk-open': case 'wk-st': case 'wk-mv': case 'wk-del': case 'wk-src': case 'wk-nolink': case 'wk-unalso': case 'wk-save': case 'wk-arch': case 'wk-mm': case 'wk-dv': case 'wk-cmp': case 'wk-dnew': case 'wk-dren': case 'wk-ddel': case 'wk-duse': return wkAct(act, b);
     case 'b-mode': ui.bMode = b.dataset.v; try { localStorage.setItem('pf-montar-modo', ui.bMode); } catch (e) {} ui.wk = null; return render();
+    case 'sd-day': ui.sdDay = +b.dataset.d; render(); return;
     case 't-sec': ui.tSec = b.dataset.v; render(); { const h = $main.querySelector('.thead'); if (h && h.getBoundingClientRect().top < 0) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return;
     case 't-open': ui.tSec = 'treinos'; ui.bGroup = b.dataset.w; render(); { const h = $main.querySelector('.thead'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return;
     case 't-dates': ui.tDates = !b.parentNode.open; return;
@@ -11673,7 +11718,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '22/12-00:28';
+const APP_VERSION = '22/12-00:37';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
