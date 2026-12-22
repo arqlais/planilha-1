@@ -771,7 +771,7 @@ body:not(.desk) .rs-side{display:none}
 .mm-chips button:hover,.mm-chips button:focus-visible{border-color:var(--acc);color:var(--text)}
 .mm-tap{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:12.5px;color:var(--muted)}.mm-tap .mm-ico{width:16px;height:16px;color:var(--acc)}
 .mm-see{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;margin:0 0 10px;padding:8px 10px;border:1px solid var(--acc);border-radius:10px;background:var(--acc-soft);color:var(--text);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}.mm-see .mm-ico{color:var(--acc)}
-/* músculo de perto: imagem anatômica (musculos/*.webp) */
+/* músculo de perto: imagem anatômica (musculos/*-2.webp) */
 #mzDlg,:root[data-skin="v2"] #mzDlg{width:min(480px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:14px;border-radius:22px;overflow-y:auto}
 .mz-h{display:flex;align-items:center;gap:10px;margin:0 0 10px}.mz-h h2{flex:1;min-width:0;margin:0;font-size:19px;line-height:1.2}
 .mz-h .mm-x{width:40px;height:40px;cursor:pointer}
@@ -2402,7 +2402,7 @@ function mmSideHtml(fx, sel, pid) {
 function mmShowSide(q = '.mm-side') { const el = document.querySelector(`.mmap ${q}`) || document.querySelector('.mm-side'); if (!el) return;
   const r = el.getBoundingClientRect(); if (r.top > innerHeight - 80 || r.bottom < 60) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 // ---------- Músculo de perto (pedido do Igor, 21/12/2026): tocar no nome abre a imagem anatômica ----------
-// Imagens em musculos/<chave>.webp (crédito e licença em musculos/LEIA.txt). v: vista do corpinho (F frente, B costas); w: o que cada lado da imagem mostra;
+// Imagens em musculos/<chave>-2.webp (crédito e licença em musculos/LEIA.txt). v: vista do corpinho (F frente, B costas); w: o que cada lado da imagem mostra;
 // f: o que o músculo faz; p: partes [cor na imagem, nome, detalhe]. Cores: MZ_C, iguais às da imagem.
 const MZ_C = { v: '#c8f03c', t: '#2fc4a0', l: '#ffab3d', a: '#5cb8ff' };
 const MZ = {
@@ -2437,11 +2437,11 @@ function openMuscleZoom(k, pid) {
     <g class="mm-base">${B['b' + z.v].map(d => d[0] === 'H' ? `<path class="mm-hair" d="${d.slice(1)}"/>` : `<path d="${d}"/>`).join('')}</g>
     ${B[z.v].map(x => `<g class="mm-m mm-l${mzKeys(x).includes(k) ? 2 : 0}"><path d="${x[2]}"/><path d="${x[3]}"/></g>`).join('')}</svg></div>`;
   dlg.innerHTML = `<div class="mz-h"><h2 id="mzTitle">${MUSC[k]}</h2><button class="mm-x" type="button" data-mz="x" aria-label="Fechar">${mmIco('x')}</button></div>
-    <div class="mz-stage"><div class="mz-pan" data-mz="pan"><img src="musculos/${k}.webp" width="860" height="860" alt="${MUSC[k]} em destaque no corpo"></div>
+    <div class="mz-stage"><div class="mz-pan" data-mz="pan"><img src="musculos/${k}-2.webp" width="1400" height="1400" alt="${MUSC[k]} em destaque no corpo"></div>
       <div class="mz-vw">${z.w.map(t => `<span>${t}</span>`).join('')}</div></div>
     <p class="mz-tip">${mmIco('zoom')}<span>Toque na imagem para aproximar</span></p>
     <div class="mz-inf">${body}<div><p class="mz-do">${z.f}</p>
-      <ul class="mz-pt">${z.p.map(([c, n, d]) => `<li><i style="${c ? `background:${MZ_C[c]}` : 'border:2px dashed var(--muted)'}"></i><span>${n}${d ? ` <small>(${d})</small>` : ''}</span></li>`).join('')}</ul></div></div>
+      <ul class="mz-pt">${z.p.map(([c, n, d]) => `<li><i style="${c ? `background:${MZ_C[c]}` : 'border:2px dashed var(--muted)'}"></i><span>${n}${d ? ` <small>(${d})</small>` : ''}</span></li>`).join('')}<li><i style="background:#e6dfd2"></i><span>Tendões e ossos <small>(parte clara)</small></span></li></ul></div></div>
     <p class="mz-cr">Imagem feita com <a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a> e BodyParts3D © DBCLS, licença <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>`;
   dlg.querySelector('img').onerror = () => { dlg.querySelector('.mz-stage').innerHTML = '<p class="mz-off">A imagem não carregou. Confira a internet e abra de novo.</p>'; dlg.querySelector('.mz-tip').remove(); };
   if (!dlg.open) dlg.showModal();
@@ -11443,7 +11443,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '21/12-21:57';
+const APP_VERSION = '21/12-22:55';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
