@@ -1,0 +1,10 @@
+Imagens dos músculos (mapa muscular do PassosFit).
+
+Feitas a partir do modelo 3D "Z-Anatomy - The libre 3D atlas of anatomy" (z-anatomy.com), licença CC BY-SA 4.0,
+baseado em "BodyParts3D, (c) The Database Center for Life Science", licença CC Attribution 4.0 International.
+Malhas usadas: pacote npm @authorod/svitylo-3d-anatomy-data 1.2.0 (Svitylo 3D Anatomy Atlas).
+Mudanças: escolha do ângulo, cores do PassosFit, músculos vizinhos apagados ou escondidos e linhas das fibras desenhadas.
+
+Estas imagens ficam com a mesma licença: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br).
+O crédito aparece embaixo da imagem no app: não tirar.
+Se trocar uma imagem, use um nome de arquivo novo (o celular guarda a antiga).
