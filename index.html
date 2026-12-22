@@ -777,6 +777,11 @@ button.mm-top-n{cursor:pointer}.mm-top-n b{flex:1;min-width:0}.mm-top-n em{flex:
 @media (max-width:359px){.mm-top{padding:9px}.mm-top-n{flex-wrap:wrap;padding:8px 9px;font-size:14px;gap:2px 6px}.mm-top-n b{flex:1 1 0}.mm-top-n em{flex:1 0 100%}.mm-wrap .mm-card h4{font-size:15px}.mm-wrap .mm-card,.mm-wrap .mmap{padding:9px}}
 @media (max-width:299px){.mm-exlist button{flex-wrap:wrap}.mm-exlist .grow{flex:1 1 100%}}
 @media (max-width:259px){.mm-wrap .mm-card,.mm-wrap .mmap,.mm-top{padding:6px}.mm-wrap .mm-card h4{font-size:11.5px}.mm-top,.mm-wrap .mm-card p,.mm-wrap .mm-card li,.mm-exlist button,.mm-see{font-size:11px!important}.mm-top-n{font-size:11.5px;padding:7px 6px}.mm-top-n .mm-ico{display:none}.mm-figs figcaption{font-size:9px;letter-spacing:0}.mm-exlist button{flex-wrap:wrap}.mm-exlist .grow{flex:1 1 100%}}
+.mm-put{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:8px 0 0;padding:8px 12px;border:1.5px solid var(--acc);border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:800;line-height:1.25;cursor:pointer}
+.mm-put .mm-ico{color:var(--acc)}.mm-put small{display:block;font-size:12px;font-weight:700;color:var(--muted)}.mm-put:not(.in):hover{background:var(--acc-soft)}
+.mm-put.in{border-color:var(--line);cursor:default;opacity:1}.mm-put.mini{flex:none;width:44px;min-width:44px;margin:0;padding:0}
+.mm-fxc>.mm-put{margin:0 0 12px}.mm-exr{display:flex;align-items:stretch;gap:6px;min-width:0}.mm-exlist .mm-exr>button:first-child{flex:1;min-width:0}.mm-exlist .mm-exr>.mm-put{width:44px;justify-content:center;padding:0;border:1.5px solid var(--acc)}.mm-exlist .mm-exr>.mm-put.in{border-color:var(--line)}
+.mm-alt{display:flex;align-items:center;gap:8px;margin-top:8px}.mm-top .mm-alt p{flex:1;min-width:0;margin:0}
 .mm-top .mm-evt{background:transparent}.mm-top .mm-evt.hip{background:var(--acc)}.mm-alt{color:var(--muted)}.mm-alt b{color:var(--text)}
 .mm-sub{margin:0 0 6px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
 .mm-exlist{display:grid;gap:6px}
@@ -2480,31 +2485,41 @@ const MM_ICO = {
   ev: 'M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h6',
   ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
   x: 'M6 6l12 12M18 6L6 18',
+  plus: 'M12 5v14M5 12h14',
+  ok: 'M5 12.5l4.5 4.5L19 7.5',
   star: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z',
   zoom: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M11 8v6M8 11h6',
 };
 const mmIco = k => `<svg viewBox="0 0 24 24" class="mm-ico" aria-hidden="true"><path d="${MM_ICO[k]}"/></svg>`;
 // cartão do exercício mais eficaz da parte tocada; se ele tem ficha, tocar abre a ficha
-function mmTopHtml([, n, why, ev, ref, alt], fx) {
+function mmTopHtml([, n, why, ev, ref, alt], fx, pid, L) {
   const has = exInfoBy(n), tag = has ? 'button' : 'div';
   return `<div class="mm-top"><p class="mm-sub">Mais eficaz para esta parte</p>
     <${tag} class="mm-top-n${fx && fx.n === n ? ' on' : ''}"${has ? ` data-act="mm-ex" data-n="${esc(n)}"` : ''}>${mmIco('star')}<b>${esc(n)}</b>${has ? '<em>Ver ficha</em>' : ''}</${tag}>
+    ${mmPutHtml(n, pid, L)}
     <p>${esc(why)}</p><p><span class="mm-evt ${ev}">${EV_T[ev]}</span></p>
     ${ref ? `<ul class="mm-refs"><li><a href="${esc(ref[1])}" target="_blank" rel="noopener">${esc(ref[0])}${mmIco('ext')}</a></li></ul>` : ''}
-    ${alt ? `<p class="mm-alt">Segunda opção: <b>${esc(alt)}</b></p>` : ''}</div>`;
+    ${alt ? `<div class="mm-alt"><p>Segunda opção: <b>${esc(alt)}</b></p>${mmPutHtml(alt, pid, L, 1)}</div>` : ''}</div>`;
 }
-function mmSideHtml(fx, sel, pid) {
+// botão de pôr no treino aberto: grande (cartão e ficha) ou só o + (lista). Se já está no treino, só avisa
+function mmPutHtml(n, pid, L, mini) {
+  if (!L) return '';
+  const w = wName(L, pid), on = letterExs(L, pid).some(e => sameName(e.name, n)), lb = on ? `${n} já está em ${w}` : `Colocar ${n} em ${w}`;
+  return `<button class="mm-put${mini ? ' mini' : ''}${on ? ' in' : ''}" data-act="mm-put" data-n="${esc(n)}" data-w="${L}" data-pid="${pid}" title="${esc(lb)}" aria-label="${esc(lb)}"${on ? ' disabled' : ''}>${mmIco(on ? 'ok' : 'plus')}${mini ? '' : `<span>${on ? 'Já está no treino' : 'Colocar no treino'} <small>${esc(w)}</small></span>`}</button>`;
+}
+function mmSideHtml(fx, sel, pid, L) {
   const opts = `<option value="">Escolha um exercício</option>${EXINFO.map(x => `<option value="${esc(x.n)}"${fx === x ? ' selected' : ''}>${esc(x.n)}${x.alt ? ` (${esc(x.alt)})` : ''}</option>`).join('')}`;
   const mus = sel ? (() => { const top = topOf(sel[1]), list = exForMuscle(sel[0]).filter(([x]) => !top || x.n !== top[1]), parts = corpoParts(pid), sib = sel[0] ? parts.filter(([ks]) => ks.split(' ')[0] === sel[0].split(' ')[0]) : [];
     return `<div class="mm-card mm-mus"><div class="mm-card-h"><div class="grow"><small>Parte tocada</small><h4>${esc(sel[1])}</h4></div><button class="mm-x" data-act="mm-name" data-i="-1" data-pid="${pid}" aria-label="Fechar">${mmIco('x')}</button></div>
       ${sib.length > 1 ? `<div class="mm-sib" role="group" aria-label="Partes do músculo">${sib.map(([, nm, i]) => `<button class="${nm === sel[1] ? 'on' : ''}" data-act="mm-name" data-i="${i}" data-keep="1" data-pid="${pid}">${esc(partShort(nm))}</button>`).join('')}</div>` : ''}
-      ${top ? mmTopHtml(top, fx) : ''}
+      ${top ? mmTopHtml(top, fx, pid, L) : ''}
       ${(ks => ks.map(k => `<button class="mm-see" data-act="mm-zoom" data-k="${k}" data-pid="${pid}">${mmIco('zoom')}<span>${ks.length > 1 ? `Ver de perto: ${MUSC[k]}` : 'Ver o músculo de perto'}</span></button>`).join(''))(mzKeys(sel))}
       ${list.length ? `<p class="mm-sub">${top ? 'Outros que trabalham o músculo' : 'Exercícios que mais trabalham ele'}</p><div class="mm-exlist">${list.map(([x, t]) =>
-        `<button class="${fx === x ? 'on' : ''}" data-act="mm-ex" data-n="${esc(x.n)}"><span class="grow">${esc(x.n)}</span><em class="${t === 'Principal' ? 'p' : 's'}">${t}</em></button>`).join('')}</div>`
+        `<div class="mm-exr"><button class="${fx === x ? 'on' : ''}" data-act="mm-ex" data-n="${esc(x.n)}"><span class="grow">${esc(x.n)}</span><em class="${t === 'Principal' ? 'p' : 's'}">${t}</em></button>${mmPutHtml(x.n, pid, L, 1)}</div>`).join('')}</div>`
       : top ? '' : '<p class="hint" style="margin:0">Nenhum exercício da lista trabalha este músculo como principal ou secundário ainda.</p>'}</div>`; })() : '';
   const row = (cls, t, main, extra) => `<div class="mm-tier"><i class="mm-dot ${cls}"></i><div><b>${t}</b><p>${esc(main)}</p>${extra || ''}</div></div>`;
   const card = fx ? `<div class="mm-card mm-fxc"><h4>${esc(fx.n)}${fx.alt ? ` <span>(${esc(fx.alt)})</span>` : ''}</h4>
+      ${mmPutHtml(fx.n, pid, L)}
       ${row('l2', 'Principal', fx.ps, `<p class="mm-reg"><b>Pega mais:</b> ${esc(fx.reg)}</p>`)}
       ${row('l1', 'Secundários', fx.ss)}${row('le', 'Estabilizadores', fx.es)}
       <div class="mm-blk">${mmIco('tip')}<div><b>Dica de execução</b><p>${esc(fx.dica)}</p></div></div>
@@ -2598,7 +2613,8 @@ function corpoSvg(pid, v, lvOf, { title = '', off = null, sel = '', zone = '' } 
     ${off == null ? '' : `<g class="mm-halo">${L.map((x, i) => `<path d="${x[2]}${x[3]}"${tap(i)}/>`).join('')}</g>`}
     ${ord.map(([x, i]) => part(x, i)).join('')}</svg>`;
 }
-function muscleMapHtml(all, pid) {
+// L: treino aberto (aba Treinos); com ele, o painel ganha o botão de pôr o exercício direto nesse treino
+function muscleMapHtml(all, pid, L = '') {
   // exercícios escolhidos no desenho (sem tirar do treino): só eles acendem, com a região dominante de cada um
   const pick = (ui.mmPick || []).filter(id => all.some(e => e.id === id)), exs = pick.length ? all.filter(e => pick.includes(e.id)) : all;
   const lv = {}, sets = {}, zw = {}, zl = {}, B = bodyMapOf(pid), fem = B === BODY.f; // 2 = principal, 1 = ajuda; zw = músculo todo, zl = por região
@@ -2625,7 +2641,7 @@ function muscleMapHtml(all, pid) {
     <div class="mmap ${exs.length || fx ? 'on' : ''}${fx ? ' mm-fx' : ''}"><div class="mm-sex"><span>Corpo</span><button class="${fem ? '' : 'on'}" data-act="mm-sex" data-v="m" data-pid="${pid}">Masculino</button><button class="${fem ? 'on' : ''}" data-act="mm-sex" data-v="f" data-pid="${pid}">Feminino</button></div>
     <div class="mm-body"><div class="mm-sex"><span>Aproximar</span>${[['', 'Tudo'], ['sup', 'Tronco'], ['inf', 'Pernas']].map(([z, t]) => `<button class="${zone === z ? 'on' : ''}" data-act="mm-zone" data-v="${z}">${t}</button>`).join('')}</div>
       <div class="mm-figs${zone === 'sup' ? ' mm-near' : ''}${sel ? ' mm-has' : ''}">${view('F', 'Vista anterior', 0)}${view('B', 'Vista posterior', B.F.length)}</div></div>
-    ${mmSideHtml(fx, sel, pid)}
+    ${mmSideHtml(fx, sel, pid, L)}
     ${fx ? '' : `<div class="mm-leg">${exLines}${exs.length ? `<p class="mm-tap">${mmIco('zoom')}<span>Toque no nome para ver o músculo de perto.</span></p><p class="mm-k"><i class="mm-dot l2"></i>Trabalha mais</p><div class="mm-chips">${main.map(k => chip(k, ` <b>${fmt(sets[k])}</b>`)).join('')}</div>
       ${help.length ? `<p class="mm-k"><i class="mm-dot l1"></i>Ajuda</p><div class="mm-chips soft">${help.map(k => chip(k, sets[k] ? ` <b>${fmt(sets[k])}</b>` : '')).join('')}</div>` : ''}
       <p class="hint" style="margin:8px 0 0">O número é a quantidade de séries para o músculo. Quando o músculo só ajuda, conta meia série (os que só dão firmeza, como lombar e panturrilha, não contam).</p>`
@@ -7655,7 +7671,7 @@ function builderHtml(pid, sec) {
       <div class="bxs">${rows}</div>
       ${exs.length ? '' : '<p class="empty">Nenhum exercício neste treino ainda.</p>'}
       <button class="add" style="margin-top:8px" data-act="b-add">＋ Adicionar exercício</button>
-      <h4 class="mm-h">Músculos que este treino trabalha</h4>${muscleMapHtml(exs, pid)}
+      <h4 class="mm-h">Músculos que este treino trabalha</h4>${muscleMapHtml(exs, pid, L)}
       ${exs.length ? `<button class="btn primary bsave" data-act="b-save">✓ Salvar ${/^treino/i.test(wName(L, pid)) ? '' : 'treino '}${esc(wName(L, pid))}${pid !== ME ? ` de ${esc(firstName(profile(pid)))}` : ''}</button>
         ${ui.bSaved && ui.bSaved.pid === pid && ui.bSaved.L === L ? `<p class="bsaved">✓ Salvo às ${ui.bSaved.hora}. Se mudar algo, toque em Salvar de novo.</p>` : ''}` : ''}
       <p class="hint" style="margin:10px 0 0">Reps e Kg valem para todas as séries; para mudar uma por uma, use <b>Mudar série por série</b>. Descanso em segundos: o cronômetro do aluno usa esse tempo. O aluno vê a técnica, o descanso e a observação embaixo do nome do exercício.</p>`
@@ -8113,7 +8129,7 @@ function builderChange(t) {
     if (cn) { const g = catGroup(cn); if (g && g !== ex.group) { ex.group = g; const sg = $main.querySelector(`[data-bf="group"][data-id="${ex.id}"]`); if (sg) sg.value = g; } if (NOLOAD_RX.test(normName(cn)) && !noLoadOf(ex)) { ex.noLoad = true; bRender(true); } }
     if (!nearName(old, nn) && splitHistory(ex, old)) { subRenamed(ex, old); toast(`<b>${esc(nn)}</b> começa com histórico novo. O histórico de ${esc(old)} continua guardado${ex.subOf ? ' e aparece antes dele no gráfico da Evolução' : ''}.`); }
     bRender(false);
-    const mm = $main.querySelector('.mm-wrap'); if (mm && ex.letter) mm.outerHTML = muscleMapHtml(letterExs(ex.letter, ex.profileId), ex.profileId); // o desenho acompanha o nome novo
+    const mm = $main.querySelector('.mm-wrap'); if (mm && ex.letter) mm.outerHTML = muscleMapHtml(letterExs(ex.letter, ex.profileId), ex.profileId, ex.letter); // o desenho acompanha o nome novo
     return;
   }
   if (f === 'group') { ex.group = v; return bRender(true); }
@@ -8244,25 +8260,30 @@ function adoptRemoved() {
   return n;
 }
 function exLibAdd(name, group) {
-  const B = ui.lib, list = letterExs(B.L, B.pid), prev = list.slice(-1)[0];
-  if (list.some(e => sameName(e.name, name))) return toast(`<b>${esc(name)}</b> já está neste treino.`);
-  const back = recentRemoved(B.pid, name);
-  if (back) {
-    back.letter = B.L; delete back.archived; back.order = list.length + 1;
-    list.forEach((e, k) => { e.order = k + 1; }); B.n++; save();
-    toast(`<b>${esc(back.name)}</b> voltou com as cargas já anotadas.`);
-    const box = document.querySelector('#exLibBody .exlib-list'), y = box ? box.scrollTop : 0;
-    exLibRender(); const nb = document.querySelector('#exLibBody .exlib-list'); if (nb) nb.scrollTop = y;
-    return;
-  }
-  const reps = prev && !isTimed(prev) ? allSame(prev.sets, 'reps') : 10, n = prev ? prev.sets.length : 3;
-  const tw = letterTwin(B.pid, B.L, name);
-  const ex = { id: uid(), profileId: B.pid, group, letter: B.L, name, ...(tw ? { twin: tw } : {}), sets: Array.from({ length: n }, () => ({ carga: null, reps: isTimed({ name }) ? 30 : typeof reps === 'number' ? reps : 10 })), order: list.length + 1, planDate: today(),
-    ...(noLoadOf({ name }) || NOLOAD_RX.test(normName(name)) ? { noLoad: true } : {}) };
-  list.forEach((e, k) => { e.order = k + 1; });
-  db.exercises.push(ex); B.n++; save();
+  const B = ui.lib, res = putInWorkout(B.pid, B.L, name, group);
+  if (res === 'dup') return toast(`<b>${esc(name)}</b> já está neste treino.`);
+  if (res === 'back') toast(`<b>${esc(name)}</b> voltou com as cargas já anotadas.`);
+  B.n++;
   const box = document.querySelector('#exLibBody .exlib-list'), y = box ? box.scrollTop : 0;
   exLibRender(); const nb = document.querySelector('#exLibBody .exlib-list'); if (nb) nb.scrollTop = y;
+}
+// Põe o exercício no fim do treino L e salva. Devolve 'dup' (já estava), 'back' (voltou o que tinha saído há pouco, com as cargas) ou 'new'
+function putInWorkout(pid, L, name, group) {
+  const list = letterExs(L, pid), prev = list.slice(-1)[0];
+  if (list.some(e => sameName(e.name, name))) return 'dup';
+  const back = recentRemoved(pid, name);
+  if (back) {
+    back.letter = L; delete back.archived; back.order = list.length + 1;
+    list.forEach((e, k) => { e.order = k + 1; }); save();
+    return 'back';
+  }
+  const reps = prev && !isTimed(prev) ? allSame(prev.sets, 'reps') : 10, n = prev ? prev.sets.length : 3;
+  const tw = letterTwin(pid, L, name);
+  const ex = { id: uid(), profileId: pid, group, letter: L, name, ...(tw ? { twin: tw } : {}), sets: Array.from({ length: n }, () => ({ carga: null, reps: isTimed({ name }) ? 30 : typeof reps === 'number' ? reps : 10 })), order: list.length + 1, planDate: today(),
+    ...(noLoadOf({ name }) || NOLOAD_RX.test(normName(name)) ? { noLoad: true } : {}) };
+  list.forEach((e, k) => { e.order = k + 1; });
+  db.exercises.push(ex); save();
+  return 'new';
 }
 $exLib.addEventListener('click', e => {
   const t = e.target.closest('[data-lib]'), B = ui.lib; if (!B) return;
@@ -9138,6 +9159,12 @@ $main.addEventListener('click', e => {
       // um exercício só, que tem ficha: o corpo e o painel mostram a ficha dele
       const one = ui.mmPick.length === 1 && db.exercises.find(e => e.id === ui.mmPick[0]), fx = one && exInfoOf(one.name); ui.mmEx = fx ? fx.n : null;
       return render();
+    }
+    case 'mm-put': { // põe o exercício no treino que está aberto; a tela fica no mesmo lugar (a lista de cima cresceu)
+      const { n, w, pid } = b.dataset, top = () => { const m = $main.querySelector('.mm-wrap .mm-side'); return m ? m.getBoundingClientRect().top : 0; }, y = top();
+      const res = isLetter(w, pid) ? putInWorkout(pid, w, n, catGroup(n) || GROUPS[0]) : ''; if (!res) return render();
+      render(); scrollBy(0, top() - y);
+      return toast(res === 'dup' ? `<b>${esc(n)}</b> já está em ${esc(wName(w, pid))}.` : `<b>${esc(n)}</b> entrou em <b>${esc(wName(w, pid))}</b>${res === 'back' ? ', com as cargas já anotadas' : ''}.`);
     }
     case 'mm-zone': ui.mmZone = b.dataset.v; return render();
     case 'mm-zoom': return openMuscleZoom(b.dataset.k, b.dataset.pid); // nome do músculo: imagem anatômica de perto
@@ -11639,7 +11666,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '21/12-23:53';
+const APP_VERSION = '22/12-00:06';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
