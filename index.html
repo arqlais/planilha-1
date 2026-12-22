@@ -2370,7 +2370,7 @@ const EXINFO = [
     ss: 'Deltoides anterior e posterior e trapézio (parte de cima)', es: 'Manguito rotador (supraespinhal) e abdômen',
     dica: 'Cotovelos levemente dobrados. Suba os braços para o lado até a altura dos ombros, sem encolher o pescoço, e desça devagar.',
     vars: [['Tronco um pouco inclinado à frente', 'entra mais deltoide posterior.'], ['Na polia, com o cabo passando por trás do corpo', 'tensão também no começo do movimento.']],
-    ev: 'emg', refs: [['Campos e colegas, 2020 (EMG): a elevação lateral foi a que mais ativou o deltoide lateral', 'https://pubmed.ncbi.nlm.nih.gov/33312291/']] },
+    ev: 'emg', refs: [['Campos e colegas, 2020 (EMG): elevação lateral e desenvolvimento foram os que mais ativaram o deltoide lateral', 'https://pubmed.ncbi.nlm.nih.gov/33312291/']] },
   { n: 'Crucifixo inverso', rx: /crucifixo inverso|voador inverso/, p: 'deltPost', s: 'meio trap manguito', e: 'abdomen lombar',
     parts: [['Trapézio (parte do meio', 2], ['Trapézio', 0]],
     ps: 'Deltoide posterior', reg: 'Deltoide posterior (a parte de trás do ombro)',
@@ -2460,7 +2460,7 @@ const MM_TOP = [
   [/Adutor longo/, 'Adução na polia', 'No estudo, fechar a perna em pé contra o elástico ficou entre os que mais ativaram. Na polia o movimento é o mesmo.', 'prat', ['Serner e colegas, 2014 (EMG): exercícios de adução', 'https://pubmed.ncbi.nlm.nih.gov/23511698/'], 'Cadeira adutora'],
   [/Adutor magno/, 'Agachamento livre', 'O agachamento fundo fez os adutores crescerem mais que o agachamento pela metade.', 'hip', R_KUBO, 'Levantamento terra sumô'],
   [/Grácil/, 'Levantamento terra sumô', 'Ficou no grupo de maior força para o grácil, em cálculo feito por computador.', 'prat', R_COLL, 'Cadeira adutora'],
-  [/Glúteo médio/, 'Cadeira abdutora', 'Com o tronco inclinado para a frente, pega mais o glúteo médio e menos a lateral da coxa.', 'emg', ['Farias e colegas, 2026 (pré-publicação): posição do tronco na abdutora', 'https://www.researchsquare.com/article/rs-8523653/v1'], 'Abdução deitado com caneleira'],
+  [/Glúteo médio/, 'Cadeira abdutora', 'Com o encosto mais deitado, o glúteo médio trabalhou mais. Com o tronco para a frente, a lateral da coxa ajuda bem menos.', 'emg', ['Farias e colegas, 2026 (pré-publicação): posição do tronco na abdutora', 'https://www.researchsquare.com/article/rs-8523653/v1'], 'Abdução deitado com caneleira'],
   [/Glúteo máximo.*cima/, 'Elevação pélvica', 'Ativou mais todas as partes do glúteo que o agachamento. No crescimento, os dois ficaram parecidos.', 'emg', R_PLOT, 'Glúteo na polia'],
   [/Glúteo máximo.*baixo/, 'Agachamento livre', 'Fundo, fez o glúteo inteiro crescer mais que pela metade. Comparado com a elevação pélvica, a parte de baixo cresceu parecido: os dois servem.', 'hip', [R_KUBO, R_PLOT], 'Elevação pélvica'],
   [/Bíceps femoral.*curta/, 'Flexão nórdica', 'Foi melhor para os músculos que só dobram o joelho, como a cabeça curta.', 'hip', ['Maeo e colegas, 2024: flexão nórdica e treino com o músculo esticado', 'https://pubmed.ncbi.nlm.nih.gov/38857522/'], 'Mesa flexora'],
@@ -11673,7 +11673,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '22/12-00:27';
+const APP_VERSION = '22/12-00:28';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
