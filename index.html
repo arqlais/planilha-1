@@ -837,6 +837,8 @@ button.mm-top-n{cursor:pointer}.mm-top-n b{flex:1;min-width:0}.mm-top-n em{flex:
 .bx-more{display:grid;gap:8px;padding-top:4px;border-top:1px dashed var(--line)}
 .bx-sum{margin:0;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}.bx-lbl{font-size:11px;color:var(--muted);font-weight:700}
 @media (max-width:560px){.bx-row{display:grid}.bx-row .bx-sets{padding-bottom:0}.bx-main{grid-template-columns:repeat(3,minmax(0,1fr))!important}.bx-f3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.bx-f3 .bx-fd:first-child{grid-column:1/3}}
+.own-sel{display:block}.own-pick .wrows,.own-pick>.wchips{margin-bottom:10px}.own-pick .bh{margin:0}
+.own-sel .own-row{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:12px;background:var(--input)}.own-row>b{color:var(--acc);min-width:18px;text-align:center}.own-row small{display:block;color:var(--muted);font-size:12px}.own-row button{background:none;border:0;color:var(--muted);font-size:16px;padding:4px 8px;cursor:pointer}
 .wrows{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.wrows .wchips{margin:0}.wrows>.wchips{grid-column:1/-1}
 .wrow{display:grid;align-content:start;gap:6px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--input)}
 .wrow-k{color:var(--acc);font-size:14px;text-align:center}.wrow .wchips{display:grid;gap:6px}.wrow .wchips button{width:100%;text-align:left}
@@ -5173,10 +5175,9 @@ function renderOwnTreino(p, greet, isToday) {
         <p class="hint" style="margin:0 0 12px">Escolha um treino pronto ou monte o seu escolhendo os exercícios.</p>
         <button class="btn primary big" data-act="own-new" data-step="ready">Treinos prontos</button>
         <button class="btn big" data-act="own-new" data-step="pick">Escolher meus exercícios</button></section>`
-    : `<div class="chips">${ws.map(x => `<button class="${x.id === ui.ownW ? 'on' : ''}" data-act="own-w" data-id="${x.id}">${esc(x.name)}</button>`).join('')}
-        <button class="add-chip" data-act="own-new" data-step="start">＋ Novo treino</button></div>
-      <div class="banner"><div class="grow"><h2>${esc(w.name)}</h2><small>${esc(letterDesc(w.id, p.id)) || 'sem exercícios'} · montado por você</small></div>
-        <button class="btn sm" data-act="own-edit">Editar</button></div>
+    : `<section class="card own-pick">${wRowsHtml(ws, ui.ownW, 'own-w', () => '', '<button data-act="own-new" data-step="start">＋ Novo treino</button>')}
+      <div class="card-h bh"><div class="grow"><h3>${esc(w.name)}</h3><small>${exs.length ? `${exs.length} exercício${exs.length === 1 ? '' : 's'} · ${exs.reduce((a, e) => a + e.sets.length, 0)} séries${letterDesc(w.id, p.id) ? ` · ${esc(letterDesc(w.id, p.id))}` : ''}` : 'sem exercícios'}</small></div>
+        <button class="btn sm" data-act="own-edit">✎ Editar</button></div></section>
       ${cardioGoalHtml(p)}
       ${exs.length ? `<div class="layout">Séries em:
         <button class="${ui.layout === 'tiles' ? 'on' : ''}" data-act="layout" data-l="tiles">▦ Quadrados</button>
@@ -5201,7 +5202,7 @@ function ownBuildHtml(p) {
   return `${top}
     <section class="card">
       <label class="f" style="margin:0 0 10px">Nome do treino<input id="ownName" value="${esc(b.name || '')}" placeholder="ex.: Treino A, Pernas…" autocomplete="off"></label>
-      ${b.sel.length ? `<p class="plan-g" style="margin:0 0 6px">No treino (${b.sel.length})</p><div class="own-sel">${b.sel.map((x, i) => `<button data-act="own-unsel" data-i="${i}">${esc(x.name)} ✕</button>`).join('')}</div>` : '<p class="hint" style="margin:0">Escolha os exercícios abaixo.</p>'}
+      ${b.sel.length ? `<p class="plan-g" style="margin:0 0 6px">No treino (${b.sel.length})</p><div class="own-sel">${b.sel.map((x, i) => `<div class="own-row"><b>${i + 1}</b><span class="grow">${esc(x.name)}<small>${esc(x.group || '')}</small></span><button data-act="own-unsel" data-i="${i}" aria-label="Tirar ${esc(x.name)}">✕</button></div>`).join('')}</div>` : '<p class="hint" style="margin:0">Escolha os exercícios abaixo.</p>'}
     </section>
     <input class="search" id="ownSearch" placeholder="Buscar exercício" value="${esc(b.q || '')}" autocomplete="off">
     ${q ? '' : `<div class="chips own-groups">${GROUPS.map(x => `<button class="${x === g ? 'on' : ''}" data-act="own-g" data-g="${x}">${x} <small>${CATALOG[x].length}</small></button>`).join('')}</div>`}
@@ -7738,6 +7739,16 @@ function volumeHtml(pid) {
       <div class="mm-pick wk-mmd"><button class="${W.mm === 'all' ? 'on' : ''}" data-act="wk-mm" data-d="all">Semana toda</button>${has.map(([d, nm]) => `<button class="${W.mm === d ? 'on' : ''}" data-act="wk-mm" data-d="${d}">${nm}</button>`).join('')}</div>${muscleMapHtml(exs, pid)}</section>` : '')
 ;
 }
+// botões dos treinos: uma coluna para cada grupo do nome ("Treino 1 · Braço A" fica na coluna "Treino 1"); usado pelo professor e pelo aluno
+function wRowsHtml(ws, cur, act, tail = () => '', extra = '') {
+  const key = w => { const i = w.name.indexOf(' · '); return i > 0 ? w.name.slice(0, i) : ''; };
+  const chip = (w, short) => `<button class="${w.id === cur ? 'on' : ''}" data-act="${act}" data-id="${w.id}">${esc(short ? w.name.slice(w.name.indexOf(' · ') + 3) : w.name)}${tail(w)}</button>`;
+  const ks = [...new Set(ws.map(key))];
+  if (!ks.filter(Boolean).length) return `<div class="wchips">${ws.map(w => chip(w)).join('')}${extra}</div>`;
+  return `<div class="wrows">${ks.filter(Boolean).map(k => `<div class="wrow"><b class="wrow-k">${esc(k)}</b><div class="wchips">${ws.filter(w => key(w) === k).map(w => chip(w, true)).join('')}</div></div>`).join('')}
+    ${ks.includes('') ? `<div class="wrow"><b class="wrow-k">Outros</b><div class="wchips">${ws.filter(w => !key(w)).map(w => chip(w)).join('')}</div></div>` : ''}
+    ${extra ? `<div class="wchips">${extra}</div>` : ''}</div>`;
+}
 function builderHtml(pid, sec) {
   sec = sec || 'treinos';
   // a barra de baixo (dias para pôr os exercícios marcados) fica fora do cartão: o desfoque do cartão prendia a barra
@@ -7777,15 +7788,8 @@ function builderHtml(pid, sec) {
     </div>`;
   }).join('');
   return `<section class="card">${modes}
-    ${(() => { // uma fileira para cada grupo do nome ("Treino 1 · Braço A" fica na fileira "Treino 1")
-      const key = w => { const i = w.name.indexOf(' · '); return i > 0 ? w.name.slice(0, i) : ''; };
-      const chip = (w, short) => `<button class="${w.id === L ? 'on' : ''}" data-act="b-w" data-id="${w.id}">${esc(short ? w.name.slice(w.name.indexOf(' · ') + 3) : w.name)}${wDaysTxt(pid, w.id) ? ` <small>${wDaysTxt(pid, w.id)}</small>` : ''}${w.arch ? ' <small>(arquivado)</small>' : w.hold ? ' <small>(escondido)</small>' : ''}${w.own ? ' <small>(do aluno)</small>' : ''}</button>`;
-      const ks = [...new Set(ws.map(key))], multi = ks.filter(Boolean).length > 1 || (ks.filter(Boolean).length === 1 && ks.includes(''));
-      const extra = `<button data-act="b-neww">＋ Novo treino</button>${nArch ? `<button data-act="b-showarch">${ui.bArch ? 'Esconder arquivados' : `Arquivados (${nArch})`}</button>` : ''}`;
-      if (!multi && !ks.filter(Boolean).length) return `<div class="wchips">${ws.map(w => chip(w)).join('')}${extra}</div>`;
-      return `<div class="wrows">${ks.filter(Boolean).map(k => `<div class="wrow"><b class="wrow-k">${esc(k)}</b><div class="wchips">${ws.filter(w => key(w) === k).map(w => chip(w, true)).join('')}</div></div>`).join('')}
-        ${ks.includes('') ? `<div class="wrow"><b class="wrow-k">Outros</b><div class="wchips">${ws.filter(w => !key(w)).map(w => chip(w)).join('')}</div></div>` : ''}
-        <div class="wchips">${extra}</div></div>`; })()}
+    ${wRowsHtml(ws, L, 'b-w', w => `${wDaysTxt(pid, w.id) ? ` <small>${wDaysTxt(pid, w.id)}</small>` : ''}${w.arch ? ' <small>(arquivado)</small>' : w.hold ? ' <small>(escondido)</small>' : ''}${w.own ? ' <small>(do aluno)</small>' : ''}`,
+      `<button data-act="b-neww">＋ Novo treino</button>${nArch ? `<button data-act="b-showarch">${ui.bArch ? 'Esconder arquivados' : `Arquivados (${nArch})`}</button>` : ''}`)}
     ${L ? `<div class="card-h bh"><div class="grow"><h3>${esc(wName(L, pid))}</h3><small>${exs.length} exercício${exs.length === 1 ? '' : 's'} · ${exs.reduce((a, e) => a + e.sets.length, 0)} séries${letterDesc(L, pid) ? ` · ${esc(letterDesc(L, pid))}` : ''}</small></div>
         ${isArch(L, pid) ? '<span class="bst off">Arquivado</span>' : isHeld(L, pid) ? '<span class="bst off">Escondido do app</span>' : '<span class="bst">✓ No app</span>'}</div>
       ${isArch(L, pid) ? `<div class="hold-bar held"><span class="grow">Arquivado: não aparece no app. As cargas continuam guardadas.</span><button class="btn primary" data-act="b-arch">Desarquivar</button></div>`
@@ -11830,7 +11834,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '24/12-02:02';
+const APP_VERSION = '24/12-02:09';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
