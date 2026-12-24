@@ -840,6 +840,26 @@ button.mm-top-n{cursor:pointer}.mm-top-n b{flex:1;min-width:0}.mm-top-n em{flex:
 .wrows{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.wrows .wchips{margin:0}.wrows>.wchips{grid-column:1/-1}
 .wrow{display:grid;align-content:start;gap:6px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--input)}
 .wrow-k{color:var(--acc);font-size:14px;text-align:center}.wrow .wchips{display:grid;gap:6px}.wrow .wchips button{width:100%;text-align:left}
+.bl-tabs{display:flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--input);margin-bottom:10px}
+.bl-tabs button{flex:1;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-weight:800;font-size:15px;padding:10px;cursor:pointer;display:grid;gap:2px}
+.bl-tabs button small{font-size:11px;font-weight:600;color:var(--muted)}.bl-tabs button.on{background:var(--acc);color:var(--acc-ink)}.bl-tabs button.on small{color:var(--acc-ink);opacity:.7}
+.bl-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.bl-tiles button,.bl-cards button{display:grid;gap:3px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--input);color:var(--ink);font:inherit;padding:12px;cursor:pointer}
+.bl-tiles button b,.bl-cards button b{font-size:16px}.bl-tiles button small,.bl-cards button small{font-size:12px;color:var(--muted)}
+.bl-tiles button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.bl-menu{display:flex;align-items:center;gap:8px;margin-bottom:12px}.bl-arw{flex:none;width:44px;height:52px;border:1px solid var(--line);border-radius:12px;background:var(--input);color:var(--ink);font-size:22px;cursor:pointer}
+.bl-dd{flex:1;min-width:0;position:relative}.bl-dd summary{list-style:none;cursor:pointer;display:grid;gap:2px;padding:8px 14px;border:1px solid var(--acc);border-radius:12px;background:rgba(205,240,60,.08)}
+.bl-menu+*{position:relative;z-index:0}.bl-dd[open]{z-index:30}.bl-dd summary::-webkit-details-marker{display:none}.bl-dd summary small{font-size:11px;color:var(--muted)}.bl-dd summary b{font-size:16px;color:var(--acc);overflow-wrap:anywhere}
+.bl-ddl{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#16204a;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.bl-ddl>div{display:grid;gap:4px;align-content:start}.bl-ddl small{font-size:12px;font-weight:700;color:var(--acc)}
+.bl-ddl button{display:flex;justify-content:space-between;gap:8px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:7px 8px;text-align:left;cursor:pointer}.bl-ddl button span{color:var(--muted);font-size:12px}.bl-ddl button:hover,.bl-ddl button.on{background:rgba(255,255,255,.07)}.bl-ddl button.on{color:var(--acc)}
+.bl-new{flex:none;height:52px}
+.bl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:12px}
+.bl-cards button{border-left:4px solid var(--c,var(--acc))}.bl-cards .g0{--c:#cdf03c}.bl-cards .g1{--c:#a98bff}.bl-cards .g2{--c:#5cc8ff}.bl-cards .g3{--c:#ffb35c}
+.bl-cards .bl-g{color:var(--c)!important;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:10.5px!important}.bl-cards span{font-size:12.5px}
+.bl-cards button.on{background:color-mix(in srgb,var(--c) 18%,var(--input));border-color:var(--c)}
+.bl-cards .bl-add{border:1px dashed var(--line);place-items:center;text-align:center;color:var(--muted);font-size:22px}.bl-cards .bl-add span{font-size:13px}
+@media (max-width:560px){.bl-cards{grid-template-columns:1fr 1fr}.bl-tiles{grid-template-columns:1fr 1fr}.bl-ddl{grid-template-columns:1fr 1fr}.bl-new{display:none}}
 .bxs{display:grid;gap:8px}
 .bx{border:1px solid var(--line);border-radius:14px;background:var(--input);padding:10px;display:grid;gap:8px;min-width:0}
 .bx-h{display:flex;align-items:center;gap:8px;min-width:0}
@@ -7780,6 +7800,17 @@ function builderHtml(pid, sec) {
       const ks = [...new Set(ws.map(key))], multi = ks.filter(Boolean).length > 1 || (ks.filter(Boolean).length === 1 && ks.includes(''));
       const extra = `<button data-act="b-neww">＋ Novo treino</button>${nArch ? `<button data-act="b-showarch">${ui.bArch ? 'Esconder arquivados' : `Arquivados (${nArch})`}</button>` : ''}`;
       if (!multi && !ks.filter(Boolean).length) return `<div class="wchips">${ws.map(w => chip(w)).join('')}${extra}</div>`;
+      const short = w => key(w) ? w.name.slice(w.name.indexOf(' · ') + 3) : w.name;
+      const info = w => { const le = letterExs(w.id, pid); return `${le.length} exercício${le.length === 1 ? '' : 's'} · ${le.reduce((a, e) => a + e.sets.length, 0)} séries`; };
+      const gk = ks.filter(Boolean).concat(ks.includes('') ? [''] : []), gName = k => k || 'Outros', cur = ws.find(w => w.id === L);
+      if (ui.bLay === 'abas') { const k0 = cur ? key(cur) : gk[0];
+        return `<div class="bl-tabs" role="tablist">${gk.map(k => { const f = ws.find(w => key(w) === k); return `<button role="tab" class="${k === k0 ? 'on' : ''}" data-act="b-w" data-id="${f.id}">${esc(gName(k))}<small>${ws.filter(w => key(w) === k).length} treinos</small></button>`; }).join('')}</div>
+          <div class="bl-tiles">${ws.filter(w => key(w) === k0).map(w => `<button class="${w.id === L ? 'on' : ''}" data-act="b-w" data-id="${w.id}"><b>${esc(short(w))}</b><small>${wDaysTxt(pid, w.id) || 'sem dia'}</small><small>${info(w)}</small></button>`).join('')}</div><div class="wchips">${extra}</div>`; }
+      if (ui.bLay === 'menu') { const i = ws.indexOf(cur), pv = ws[(i - 1 + ws.length) % ws.length], nx = ws[(i + 1) % ws.length];
+        return `<div class="bl-menu"><button class="bl-arw" data-act="b-w" data-id="${pv.id}" aria-label="Treino anterior">‹</button>
+          <details class="bl-dd"><summary><small>Treino aberto · ${i + 1} de ${ws.length}</small><b>${esc(cur ? cur.name : '')} ▾</b></summary><div class="bl-ddl">${gk.map(k => `<div><small>${esc(gName(k))}</small>${ws.filter(w => key(w) === k).map(w => `<button class="${w.id === L ? 'on' : ''}" data-act="b-w" data-id="${w.id}">${esc(short(w))}<span>${wDaysTxt(pid, w.id)}</span></button>`).join('')}</div>`).join('')}</div></details>
+          <button class="bl-arw" data-act="b-w" data-id="${nx.id}" aria-label="Próximo treino">›</button><button class="btn bl-new" data-act="b-neww">＋ Novo</button></div>`; }
+      if (ui.bLay === 'cards') return `<div class="bl-cards">${gk.flatMap(k => ws.filter(w => key(w) === k)).map(w => `<button class="g${gk.indexOf(key(w)) % 4} ${w.id === L ? 'on' : ''}" data-act="b-w" data-id="${w.id}"><small class="bl-g">${esc(gName(key(w)))}</small><b>${esc(short(w))}</b><span>${wDaysTxt(pid, w.id) || 'sem dia'}</span><small>${info(w)}</small></button>`).join('')}<button class="bl-add" data-act="b-neww">＋<span>Novo treino</span></button></div>${nArch ? `<div class="wchips"><button data-act="b-showarch">${ui.bArch ? 'Esconder arquivados' : `Arquivados (${nArch})`}</button></div>` : ''}`;
       return `<div class="wrows">${ks.filter(Boolean).map(k => `<div class="wrow"><b class="wrow-k">${esc(k)}</b><div class="wchips">${ws.filter(w => key(w) === k).map(w => chip(w, true)).join('')}</div></div>`).join('')}
         ${ks.includes('') ? `<div class="wrow"><b class="wrow-k">Outros</b><div class="wchips">${ws.filter(w => !key(w)).map(w => chip(w)).join('')}</div></div>` : ''}
         <div class="wchips">${extra}</div></div>`; })()}
