@@ -7633,7 +7633,7 @@ function semanaHtml(pid) {
   const strip = WEEK.map(([d]) => { const iso = isoOf(d), ws = letOf(iso), n = ws.length, sw = !!datePlan(P, iso);
     return `<button class="sw-d ${ui.sdDay === d ? 'on' : ''} ${n ? '' : 'rest'}" data-act="sd-day" data-d="${d}" aria-pressed="${ui.sdDay === d}">
       <b>${WK_SHORT[d]}</b><span class="sw-i">${n ? Array.from({ length: Math.min(n, 3) }, () => '<i></i>').join('') : moon}</span>
-      <small>${n ? `${n} treino${n === 1 ? '' : 's'}` : 'Descanso'}</small>${iso === today() ? '<em>hoje</em>' : sw ? '<em class="sw-tr">trocado</em>' : ''}</button>`; }).join('');
+      <small>${n ? `${n} treino${n === 1 ? '' : 's'}` : 'Descanso'}</small>${iso === today() ? '<em>hoje</em>' : ''}</button>`; }).join('');
   const d = ui.sdDay, nm = WEEK.find(w => w[0] === d)[1], dIso = isoOf(d), ws = letOf(dIso), dp = datePlan(P, dIso);
   const c = dayPlan(P, dIso).includes(CARDIO), cmin = dp ? (dp.c || 0) : (P.cardioGoal || {})[d] || 0;
   // data deste dia na semana atual (segunda a domingo) e o que foi feito e marcado nele
@@ -11777,7 +11777,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '23/12-23:49';
+const APP_VERSION = '23/12-23:54';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
