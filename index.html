@@ -840,6 +840,11 @@ button.mm-top-n{cursor:pointer}.mm-top-n b{flex:1;min-width:0}.mm-top-n em{flex:
 .wrows{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.wrows .wchips{margin:0}.wrows>.wchips{grid-column:1/-1}
 .wrow{display:grid;align-content:start;gap:6px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--input)}
 .wrow-k{color:var(--acc);font-size:14px;text-align:center}.wrow .wchips{display:grid;gap:6px}.wrow .wchips button{width:100%;text-align:left}
+.bsplit{container-type:inline-size}
+@container (min-width:640px){.bsp{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:16px;align-items:start}
+.bsp-l{position:sticky;top:12px}.bsp-l .wrows{grid-template-columns:1fr 1fr;gap:8px}.bsp-l .wrow{padding:8px}.bsp-l .wrow .wchips button{font-size:13px;padding:7px 10px}
+.bsp-r{min-width:0;container-type:inline-size}.bsp-r>.card-h:first-child{margin-top:0}}
+@container (max-width:560px){.bsp-r .bx-main{grid-template-columns:repeat(3,minmax(0,78px))!important}.bsp-r .bx-row{gap:10px}.bsp-r .bx{gap:6px}.bsp-r .bx-h{flex-wrap:wrap;row-gap:0}.bsp-r .bx .bx-name{flex:1 1 calc(100% - 40px)}.bsp-r .bx-acts{margin-left:auto}}
 .bxs{display:grid;gap:8px}
 .bx{border:1px solid var(--line);border-radius:14px;background:var(--input);padding:10px;display:grid;gap:8px;min-width:0}
 .bx-h{display:flex;align-items:center;gap:8px;min-width:0}
@@ -7773,7 +7778,7 @@ function builderHtml(pid, sec) {
         <input data-bs="reps" data-id="${e.id}" data-i="${j}" inputmode="numeric" value="${numVal(x.reps)}" placeholder="${isTimed(e) ? 'seg' : 'reps'}">${isTimed(e) ? ' seg' : noLoadOf(e) ? ' reps' : ''}</div>`).join('')}</div></div>` : ''}
     </div>`;
   }).join('');
-  return `<section class="card">${modes}
+  return `<section class="card bsplit">${modes}<div class="bsp"><div class="bsp-l">
     ${(() => { // uma fileira para cada grupo do nome ("Treino 1 · Braço A" fica na fileira "Treino 1")
       const key = w => { const i = w.name.indexOf(' · '); return i > 0 ? w.name.slice(0, i) : ''; };
       const chip = (w, short) => `<button class="${w.id === L ? 'on' : ''}" data-act="b-w" data-id="${w.id}">${esc(short ? w.name.slice(w.name.indexOf(' · ') + 3) : w.name)}${wDaysTxt(pid, w.id) ? ` <small>${wDaysTxt(pid, w.id)}</small>` : ''}${w.arch ? ' <small>(arquivado)</small>' : w.hold ? ' <small>(escondido)</small>' : ''}${w.own ? ' <small>(do aluno)</small>' : ''}</button>`;
@@ -7782,7 +7787,7 @@ function builderHtml(pid, sec) {
       if (!multi && !ks.filter(Boolean).length) return `<div class="wchips">${ws.map(w => chip(w)).join('')}${extra}</div>`;
       return `<div class="wrows">${ks.filter(Boolean).map(k => `<div class="wrow"><b class="wrow-k">${esc(k)}</b><div class="wchips">${ws.filter(w => key(w) === k).map(w => chip(w, true)).join('')}</div></div>`).join('')}
         ${ks.includes('') ? `<div class="wrow"><b class="wrow-k">Outros</b><div class="wchips">${ws.filter(w => !key(w)).map(w => chip(w)).join('')}</div></div>` : ''}
-        <div class="wchips">${extra}</div></div>`; })()}
+        <div class="wchips">${extra}</div></div>`; })()}</div><div class="bsp-r">
     ${L ? `<div class="card-h bh"><div class="grow"><h3>${esc(wName(L, pid))}</h3><small>${exs.length} exercício${exs.length === 1 ? '' : 's'} · ${exs.reduce((a, e) => a + e.sets.length, 0)} séries${letterDesc(L, pid) ? ` · ${esc(letterDesc(L, pid))}` : ''}</small></div>
         ${isArch(L, pid) ? '<span class="bst off">Arquivado</span>' : isHeld(L, pid) ? '<span class="bst off">Escondido do app</span>' : '<span class="bst">✓ No app</span>'}</div>
       ${isArch(L, pid) ? `<div class="hold-bar held"><span class="grow">Arquivado: não aparece no app. As cargas continuam guardadas.</span><button class="btn primary" data-act="b-arch">Desarquivar</button></div>`
@@ -7795,7 +7800,7 @@ function builderHtml(pid, sec) {
       <h4 class="mm-h">Músculos que este treino trabalha</h4>${muscleMapHtml(exs, pid, L)}
       ${exs.length ? `<button class="btn primary bsave" data-act="b-save">✓ Salvar ${/^treino/i.test(wName(L, pid)) ? '' : 'treino '}${esc(wName(L, pid))}${pid !== ME ? ` de ${esc(firstName(profile(pid)))}` : ''}</button>
         ${ui.bSaved && ui.bSaved.pid === pid && ui.bSaved.L === L ? `<p class="bsaved">✓ Salvo às ${ui.bSaved.hora}. Se mudar algo, toque em Salvar de novo.</p>` : ''}` : ''}`
-    : `<p class="empty">Crie o primeiro treino em <b>＋ Novo treino</b>.</p>`}
+    : `<p class="empty">Crie o primeiro treino em <b>＋ Novo treino</b>.</p>`}</div></div>
   </section>`;
 }
 // ---------- Montar por dia da semana: escolhe o exercício e encaixa nos dias ----------
@@ -11827,7 +11832,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '24/12-01:09';
+const APP_VERSION = '24/12-01:42';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
