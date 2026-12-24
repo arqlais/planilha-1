@@ -831,8 +831,9 @@ button.mm-top-n{cursor:pointer}.mm-top-n b{flex:1;min-width:0}.mm-top-n em{flex:
 .bx-more{display:grid;gap:8px;padding-top:4px;border-top:1px dashed var(--line)}
 .bx-sum{margin:0;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}.bx-lbl{font-size:11px;color:var(--muted);font-weight:700}
 @media (max-width:560px){.bx-row{display:grid}.bx-row .bx-sets{padding-bottom:0}.bx-main{grid-template-columns:repeat(3,minmax(0,1fr))!important}.bx-f3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.bx-f3 .bx-fd:first-child{grid-column:1/3}}
-.wrows{display:grid;gap:8px;margin-bottom:12px}.wrows .wchips{margin:0}.wrow{display:flex;align-items:center;gap:10px;min-width:0}.wrow-k{flex:none;width:72px;font-size:13px;color:var(--muted)}.wrow .wchips{flex:1;min-width:0}
-@media (max-width:560px){.wrow{display:grid;gap:4px}.wrow-k{width:auto}}
+.wrows{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.wrows .wchips{margin:0}.wrows>.wchips{grid-column:1/-1}
+.wrow{display:grid;align-content:start;gap:6px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--input)}
+.wrow-k{color:var(--acc);font-size:14px;text-align:center}.wrow .wchips{display:grid;gap:6px}.wrow .wchips button{width:100%;text-align:left}
 .bxs{display:grid;gap:8px}
 .bx{border:1px solid var(--line);border-radius:14px;background:var(--input);padding:10px;display:grid;gap:8px;min-width:0}
 .bx-h{display:flex;align-items:center;gap:8px;min-width:0}
@@ -11796,7 +11797,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '24/12-00:48';
+const APP_VERSION = '24/12-00:53';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
