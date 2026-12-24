@@ -920,6 +920,10 @@ body.desk main:has(.ws[data-active=montar] .wk-days) > *,body.desk main:has(> se
 
 .sw-rest{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13.5px;padding:6px 2px}.sw-rest svg{width:22px;height:22px;flex:none;opacity:.6}
 .sw-day .sd-c{margin-top:10px}
+.sw-wk{display:flex;align-items:center;gap:10px;margin-bottom:10px}.sw-wkt{flex:1;text-align:center;display:grid}.sw-wkt b{font-size:15px}.sw-wkt small{color:var(--muted);font-size:12px}
+.sw-arw{min-width:44px;font-size:20px;line-height:1;padding:6px 12px}.sw-arw:disabled{opacity:.35}
+.sw-d em.sw-tr{background:#0b1020;color:#ffb35c;border-color:#ffb35c}
+.sw-acts{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 12px}
 .sw-dt{font-size:13px;font-weight:500;color:var(--muted)}
 .sw-w{cursor:default}.sw-w:hover{border-color:var(--line);background:rgba(255,255,255,.03)}.sw-w.full{border-color:rgba(111,209,150,.45)}
 .sw-b{flex:1}.sw-st{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-top:4px}.sw-st.on{color:var(--ink)}
@@ -931,7 +935,7 @@ body.desk main:has(.ws[data-active=montar] .wk-days) > *,body.desk main:has(> se
 .sw-sets{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.sw-sets span{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(111,209,150,.14);color:var(--ink)}
 .sw-sets svg{width:12px;height:12px;color:#6fd196}
 @media (max-width:560px){.sw-strip{gap:4px}.sw-d{padding:9px 2px 8px;border-radius:12px}.sw-d small{display:none}.sw-d b{font-size:13px}
-.sw-w{padding:10px;gap:8px}.sw-n{width:22px;height:22px;font-size:11px}.sw-exl li{padding:7px 8px}.sw-sets span{padding:3px 7px;font-size:11.5px}.sw-dh{flex-wrap:wrap}.sw-pick{width:100%;justify-content:center}.sw-day{padding:12px}.sw-steps{font-size:12px}}
+.sw-w{padding:10px;gap:8px}.sw-n{width:22px;height:22px;font-size:11px}.sw-exl li{padding:7px 8px}.sw-sets span{padding:3px 7px;font-size:11.5px}.sw-dh{flex-wrap:wrap}.sw-acts{display:grid;grid-template-columns:1fr 1fr}.sw-pick{justify-content:center}.sw-day{padding:12px}.sw-steps{font-size:12px}}
 .sd-list{display:grid;gap:6px}
 .sd-row{display:grid;grid-template-columns:104px minmax(0,1fr) 30px;gap:10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--input)}
 .sd-row.rest{border-style:dashed;background:transparent}
@@ -2189,7 +2193,7 @@ img,video,canvas{max-width:100%}
     <label class="f" id="dayCardioF">Meta de cardio só neste dia (opcional; se vazio, vale a meta diária do aluno)<input name="cmin" inputmode="decimal" placeholder="ex.: 20" autocomplete="off"></label>
     <div class="dlg-actions">
       <button type="button" class="btn danger" id="dayRest">Descanso</button>
-      <button type="button" class="btn" id="dayDefault" hidden>Usar a divisão</button>
+      <button type="button" class="btn" id="dayDefault" hidden>Voltar ao de sempre</button>
       <span class="grow"></span>
       <button type="button" class="btn" id="dayCancel">Cancelar</button>
       <button type="submit" class="btn primary">Salvar</button>
@@ -7360,7 +7364,7 @@ function openDate(iso) {
   const p = profile(ui.profile), cur = dayPlan(p, iso), o = datePlan(p, iso);
   dayEditing = iso;
   document.getElementById('dayTitle').textContent = `${weekday(iso).replace(/^./, c => c.toUpperCase())}, ${fmtDate(iso)}`;
-  document.getElementById('dayHint').textContent = o ? 'Planejado só para esta data.' : 'Nesta data vale a divisão da semana. O que você salvar aqui vale só para esta data.';
+  document.getElementById('dayHint').textContent = o ? 'Trocado só nesta data. Nas outras semanas continua o treino de sempre.' : 'Escolha o treino só desta data. Nas outras semanas continua o treino de sempre.';
   document.getElementById('dayPick').innerHTML = letterPicker('checkbox', 'g', g => cur.includes(g), true, p.id);
   $dayForm.cmin.value = o ? (o.c || '') : ((p.cardioGoal && p.cardioGoal[toDate(iso).getDay()]) || '');
   document.getElementById('dayCardioF').hidden = false;
@@ -7609,18 +7613,21 @@ function archWorkouts(pid, list) {
 function semanaHtml(pid) {
   const P = profile(pid), has = workoutsOf(pid).some(w => !w.arch), td = toDate(today()).getDay();
   if (!WEEK.some(([d]) => d === ui.sdDay)) ui.sdDay = td;
+  const wk = Math.max(-8, Math.min(8, +ui.sdWk || 0)), w0 = addDays(weekStart(today()), 7 * wk);
+  // data de cada dia na semana mostrada; o treino do dia segue a semana fixa, a não ser que tenha sido trocado só naquela data
+  const isoOf = d => addDays(w0, (d + 6) % 7), letOf = iso => dayPlan(P, iso).filter(x => x !== CARDIO && isLetter(x, pid));
   const sets = w => letterExs(w, pid).reduce((a, e) => a + e.sets.length, 0);
   const moon = v2Ico('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>');
   const pen = v2Ico('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>');
   const run = v2Ico('<path d="M13 4a1.6 1.6 0 1 0 0 .1M9 20l2.5-5 2.5 2V21M7 11l3-3 3 1 2 3 3 1"/>');
-  const strip = WEEK.map(([d]) => { const ws = dayLetters(pid, d), n = ws.length;
+  const strip = WEEK.map(([d]) => { const iso = isoOf(d), ws = letOf(iso), n = ws.length, sw = !!datePlan(P, iso);
     return `<button class="sw-d ${ui.sdDay === d ? 'on' : ''} ${n ? '' : 'rest'}" data-act="sd-day" data-d="${d}" aria-pressed="${ui.sdDay === d}">
       <b>${WK_SHORT[d]}</b><span class="sw-i">${n ? Array.from({ length: Math.min(n, 3) }, () => '<i></i>').join('') : moon}</span>
-      <small>${n ? `${n} treino${n === 1 ? '' : 's'}` : 'Descanso'}</small>${d === td ? '<em>hoje</em>' : ''}</button>`; }).join('');
-  const d = ui.sdDay, nm = WEEK.find(w => w[0] === d)[1], ws = dayLetters(pid, d);
-  const c = ((P.division || {})[d] || []).includes(CARDIO), cmin = (P.cardioGoal || {})[d] || 0;
+      <small>${n ? `${n} treino${n === 1 ? '' : 's'}` : 'Descanso'}</small>${iso === today() ? '<em>hoje</em>' : sw ? '<em class="sw-tr">trocado</em>' : ''}</button>`; }).join('');
+  const d = ui.sdDay, nm = WEEK.find(w => w[0] === d)[1], dIso = isoOf(d), ws = letOf(dIso), dp = datePlan(P, dIso);
+  const c = dayPlan(P, dIso).includes(CARDIO), cmin = dp ? (dp.c || 0) : (P.cardioGoal || {})[d] || 0;
   // data deste dia na semana atual (segunda a domingo) e o que foi feito e marcado nele
-  const dIso = addDays(weekStart(today()), (d + 6) % 7), fut = dIso > today();
+  const fut = dIso > today();
   const num = v => String(v).replace('.', ',');
   const setTxt = x => [x.carga != null && x.carga !== '' ? `${num(x.carga)} kg` : '', x.reps != null && x.reps !== '' ? `${num(x.reps)} rep${+x.reps === 1 ? '' : 's'}` : ''].filter(Boolean).join(' × ') || 'feita';
   const cards = ws.map((w, i) => { const le = letterExs(w, pid), n = sets(w);
@@ -7636,13 +7643,17 @@ function semanaHtml(pid) {
       <small>${le.length ? `${le.length} exercício${le.length === 1 ? '' : 's'} · ${n} série${n === 1 ? '' : 's'}` : 'sem exercícios ainda'}${isHeld(w, pid) ? ' · escondido do app' : ''}</small>
       ${le.length ? `<span class="sw-st ${feitas ? 'on' : ''}"><span class="sw-bar"><i style="width:${pc}%"></i></span>${st}</span><ul class="sw-exl">${rows}</ul>` : ''}</span></div>`; }).join('');
   const day = `<div class="sw-day">
-    <div class="sw-dh"><div class="grow"><h4>${nm} <span class="sw-dt">${dIso.slice(8, 10)}/${dIso.slice(5, 7)}</span>${d === td ? ' <span class="pill up">hoje</span>' : ''}</h4>
-      <small>${ws.length ? `${ws.length} treino${ws.length === 1 ? '' : 's'} neste dia` : 'Dia de descanso'}</small></div>
-      <button class="btn ${ws.length ? "" : "primary"} sw-pick" data-act="edit-day" data-d="${d}">${ws.length ? pen + ' Trocar treinos' : '＋ Colocar treino'}</button></div>
-    ${ws.length ? `<div class="sw-ws">${cards}</div>` : `<div class="sw-rest">${moon}<span>Sem treino em ${nm.toLowerCase()}. ${has ? 'Toque em <b>Colocar treino</b> para escolher.' : 'Primeiro crie um treino em <b>Treinos</b>.'}</span></div>`}
+    <div class="sw-dh"><div class="grow"><h4>${nm} <span class="sw-dt">${dIso.slice(8, 10)}/${dIso.slice(5, 7)}</span>${dIso === today() ? ' <span class="pill up">hoje</span>' : ''}</h4>
+      <small>${dp ? 'Trocado só nesta data · nas outras semanas segue o normal' : ws.length ? `${ws.length} treino${ws.length === 1 ? '' : 's'} toda ${nm.toLowerCase()}` : `Descanso toda ${nm.toLowerCase()}`}</small></div></div>
+    <div class="sw-acts"><button class="btn primary sw-pick" data-act="edit-day" data-d="${d}">${pen} Toda ${nm.toLowerCase()}</button>
+      <button class="btn sw-pick" data-act="plan-day" data-d="${dIso}">${v2Ico('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>')} Só dia ${fmtDate(dIso)}</button></div>
+    ${ws.length ? `<div class="sw-ws">${cards}</div>` : `<div class="sw-rest">${moon}<span>Sem treino em ${nm.toLowerCase()}. ${has ? `Toque em <b>Toda ${nm.toLowerCase()}</b> para fixar um treino, ou em <b>Só dia ${fmtDate(dIso)}</b> para trocar só nesta data.` : 'Primeiro crie um treino em <b>Treinos</b>.'}</span></div>`}
     ${c || cmin ? `<div class="sd-c">${run}Cardio${cmin ? ` ${fmtMin(cmin)} min` : ''}</div>` : ''}</div>`;
   return `<section class="card"><div class="card-h"><div class="grow"><h3>Semana</h3>
-    <div class="sw-steps"><span><i>1</i>Toque num dia</span><span><i>2</i>${has ? 'Coloque ou troque o treino' : 'Crie treinos em Treinos'}</span><span><i>3</i>Veja o que foi feito no dia</span></div></div></div>
+    <div class="sw-steps"><span><i>1</i>Toque num dia</span><span><i>2</i>${has ? 'Escolha o treino: toda semana ou só aquele dia' : 'Crie treinos em Treinos'}</span><span><i>3</i>Veja o que foi feito no dia</span></div></div></div>
+    <div class="sw-wk"><button class="btn sw-arw" data-act="sd-wk" data-v="-1" ${wk <= -8 ? 'disabled' : ''} aria-label="Semana anterior">‹</button>
+      <div class="sw-wkt"><b>${wk === 0 ? 'Esta semana' : wk === 1 ? 'Próxima semana' : wk === -1 ? 'Semana passada' : wk > 0 ? `Daqui a ${wk} semanas` : `${-wk} semanas atrás`}</b><small>${fmtDate(w0)} a ${fmtDate(addDays(w0, 6))}</small></div>
+      <button class="btn sw-arw" data-act="sd-wk" data-v="1" ${wk >= 8 ? 'disabled' : ''} aria-label="Próxima semana">›</button></div>
     <div class="sw-strip" role="group" aria-label="Dias da semana">${strip}</div>${day}</section>`;
 }
 // ---------- Treino: tudo da montagem num lugar só, em 3 partes ----------
@@ -9242,6 +9253,7 @@ $main.addEventListener('click', e => {
     case 'wk-g': case 'wk-pick': case 'wk-unpick': case 'wk-put': case 'wk-open': case 'wk-st': case 'wk-mv': case 'wk-del': case 'wk-src': case 'wk-nolink': case 'wk-unalso': case 'wk-save': case 'wk-arch': case 'wk-mm': case 'wk-dv': case 'wk-cmp': case 'wk-dnew': case 'wk-dren': case 'wk-ddel': case 'wk-duse': return wkAct(act, b);
     case 'b-mode': ui.bMode = b.dataset.v; try { localStorage.setItem('pf-montar-modo', ui.bMode); } catch (e) {} ui.wk = null; return render();
     case 'sd-day': ui.sdDay = +b.dataset.d; render(); return;
+    case 'sd-wk': ui.sdWk = Math.max(-8, Math.min(8, (+ui.sdWk || 0) + +b.dataset.v)); render(); return;
     case 't-sec': ui.tSec = b.dataset.v; render(); { const h = $main.querySelector('.thead'); if (h && h.getBoundingClientRect().top < 0) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return;
     case 't-open': ui.tSec = 'treinos'; ui.bGroup = b.dataset.w; render(); { const h = $main.querySelector('.thead'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return;
     case 't-dates': ui.tDates = !b.parentNode.open; return;
@@ -11737,7 +11749,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '23/12-23:05';
+const APP_VERSION = '23/12-23:13';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
