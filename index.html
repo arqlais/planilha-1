@@ -947,6 +947,8 @@ body.desk main:has(.ws[data-active=montar] .wk-days) > *,body.desk main:has(> se
 .sw-chip{border:1px dashed var(--line);border-radius:99px;padding:6px 12px;background:transparent;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s}
 .sw-chip:hover{border-color:var(--acc)}.sw-chip.on{border-style:solid;border-color:var(--acc);background:rgba(205,240,60,.12);color:var(--acc)}
 .sw-pick.on{border-color:var(--acc);color:var(--acc)}.sw-mv small:last-child{font-size:12px}
+.sw-chip{display:inline-flex;align-items:center;gap:6px}.sw-ok{display:inline-flex;color:#6fd196}.sw-ok svg{width:14px;height:14px;stroke-width:3}
+.sw-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--muted)}.sw-leg span{display:inline-flex;align-items:center;gap:4px}
 .sw-chip.back{color:#ffb35c;border-color:rgba(255,179,92,.5)}
 .sw-fx{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(111,209,150,.15);color:#6fd196;vertical-align:middle}
 .sw-dt{font-size:13px;font-weight:500;color:var(--muted)}
@@ -7678,7 +7680,8 @@ function semanaHtml(pid) {
       ${dayPlan(P, dIso).length ? `<button class="btn sw-pick ${ui.sdMove === dIso ? 'on' : ''}" data-act="sd-move-open" data-d="${dIso}">→ Passar para outro dia</button>` : ''}</div>
     ${ui.sdMove === dIso && dayPlan(P, dIso).length ? `<div class="sw-q sw-mv"><small>Passar o treino de ${nm.toLowerCase()} (${fmtDate(dIso)}) para:</small><div class="sw-qc">${WEEK.filter(([x]) => x !== d).map(([x, xn]) => { const t = isoOf(x);
       return `<button class="sw-chip" data-act="sd-move" data-from="${dIso}" data-to="${t}" data-d="${x}">${xn} ${fmtDate(t)}</button>`; }).join('')}</div><small>Só nesta semana. As outras semanas continuam iguais.</small></div>` : ''}
-    ${has ? `<div class="sw-q"><small>Só neste dia (${fmtDate(dIso)}), toque para colocar ou tirar:</small><div class="sw-qc">${workoutsOf(pid).filter(w => !w.arch).map(w => `<button class="sw-chip ${inPlan.has(w.id) ? 'on' : ''}" data-act="sd-tog" data-w="${w.id}" data-d="${dIso}" aria-pressed="${inPlan.has(w.id)}">${inPlan.has(w.id) ? '✓ ' : '＋ '}${esc(wName(w.id, pid))}</button>`).join('')}<button class="sw-chip ${dayPlan(P, dIso).includes(CARDIO) ? 'on' : ''}" data-act="sd-tog" data-w="${CARDIO}" data-d="${dIso}" aria-pressed="${dayPlan(P, dIso).includes(CARDIO)}">${dayPlan(P, dIso).includes(CARDIO) ? '✓ ' : '＋ '}Cardio</button>${dp ? `<button class="sw-chip back" data-act="sd-reset" data-d="${dIso}">↺ Voltar ao de sempre</button>` : ''}</div></div>` : ''}
+    ${has ? `<div class="sw-q"><small>Só neste dia (${fmtDate(dIso)}), toque para colocar ou tirar:</small><div class="sw-qc">${workoutsOf(pid).filter(w => !w.arch).map(w => { const outros = WEEK.filter(([x]) => x !== d && planOf(isoOf(x)).includes(w.id)).map(([x]) => WK_SHORT[x]);
+      return `<button class="sw-chip ${inPlan.has(w.id) ? 'on' : ''}" data-act="sd-tog" data-w="${w.id}" data-d="${dIso}" aria-pressed="${inPlan.has(w.id)}">${inPlan.has(w.id) ? '✓ ' : '＋ '}${esc(wName(w.id, pid))}${outros.length ? `<span class="sw-ok" title="Já está na semana: ${outros.join(', ')}">${v2Ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}</span>` : ''}</button>`; }).join('')}<button class="sw-chip ${dayPlan(P, dIso).includes(CARDIO) ? 'on' : ''}" data-act="sd-tog" data-w="${CARDIO}" data-d="${dIso}" aria-pressed="${dayPlan(P, dIso).includes(CARDIO)}">${dayPlan(P, dIso).includes(CARDIO) ? '✓ ' : '＋ '}Cardio</button>${dp ? `<button class="sw-chip back" data-act="sd-reset" data-d="${dIso}">↺ Voltar ao de sempre</button>` : ''}</div></div>` : ''}
     ${ws.length ? `<div class="sw-ws">${cards}</div>` : `<div class="sw-rest">${moon}<span>Sem treino em ${nm.toLowerCase()}. ${has ? `Toque em <b>Toda ${nm.toLowerCase()}</b> para fixar um treino, ou escolha abaixo um treino só para esta data.` : 'Primeiro crie um treino em <b>Treinos</b>.'}</span></div>`}
     ${c || cmin ? `<div class="sd-c">${run}Cardio${cmin ? ` ${fmtMin(cmin)} min` : ''}</div>` : ''}</div>`;
   return `<section class="card"><div class="card-h"><div class="grow"><h3>Semana</h3>
@@ -11827,7 +11830,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '24/12-01:09';
+const APP_VERSION = '24/12-02:02';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
