@@ -163,11 +163,17 @@ main{max-width:760px;margin:-40px auto 0;padding:0 16px 150px;position:relative}
 .own-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}.own-top b{font-size:17px}.own-top span{width:70px}
 .ready-card{display:flex;align-items:center;gap:10px}.ready-card h3{margin:0 0 4px}.ready-card small{color:var(--muted)}
 .own-sel{display:flex;flex-wrap:wrap;gap:6px}.own-sel button{border:1px solid var(--acc);background:var(--acc-soft);color:var(--text);border-radius:999px;padding:6px 10px;font-weight:700;font-size:13px}
-.exlib-dlg{width:min(560px,calc(100vw - 24px))}.exlib-list{max-height:min(52vh,460px);overflow:auto;border:1px solid var(--line);border-radius:14px;margin-top:4px}
+.exlib-dlg{width:min(560px,calc(100vw - 24px))}.exlib-list{max-height:min(58vh,520px);overflow:auto;border:1px solid var(--line);border-radius:14px;margin-top:4px}
 .own-groups{margin:8px 0}.own-groups small{opacity:.65;font-size:11px;margin-left:2px}.own-eq{padding-top:0}.own-eq button{padding:6px 12px;font-size:13px}.own-list{padding:4px 8px}
 .own-item{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);padding:13px 6px;font:inherit;font-size:15px;text-align:left}
 .own-item:last-child{border-bottom:0}.own-item small{color:var(--muted);font-size:12px}.own-item b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc)}
 .own-item.on b{background:var(--acc);color:var(--acc-ink)}.own-item.on{font-weight:700}
+/* Escolher exercício: grupos numa linha que corre de lado, bonequinho ao lado do nome, "Ver todos" no fim */
+.lib-groups{display:flex;gap:6px;overflow-x:auto;margin:10px 0 8px;padding-bottom:2px;scrollbar-width:none}.lib-groups::-webkit-scrollbar{display:none}
+.lib-groups button{flex:none;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--text);font:inherit;font-weight:700;font-size:14px;white-space:nowrap}
+.lib-groups button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.lib-item{gap:12px;padding:8px 6px}.lib-fig{width:56px;height:40px;border-radius:10px;background:rgba(127,140,180,.16);--halo:transparent;flex:none}
+.lib-more{display:block;width:100%;margin:6px 0 4px;padding:13px;border-radius:12px;border:1.5px dashed var(--line);background:transparent;color:var(--text);font:inherit;font-weight:700;font-size:14px}
 .own-save{position:sticky;bottom:84px;margin-top:10px;z-index:5}.own-save .btn{width:100%;padding:15px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .install-dlg h2{font-size:22px;line-height:1.25}
 /* QR code de apresentação (professor mostra o celular para quem quer conhecer o app) */
@@ -8324,15 +8330,39 @@ function openExLib(pid, L) {
   ui.lib = { pid, L, q: '', g: last && GROUPS.includes(last.group) ? last.group : GROUPS[0], eq: '', n: 0 };
   document.getElementById('exLibSearch').value = ''; exLibRender(); $exLib.showModal();
 }
+// Os mais comuns de cada grupo: aparecem primeiro, para a lista não assustar (o resto fica em "Ver todos")
+const LIB_BASIC = {
+  Costas: ['Puxada frontal', 'Remada baixa', 'Remada curvada', 'Remada unilateral (serrote)', 'Remada máquina', 'Barra fixa'],
+  Peito: ['Supino reto', 'Supino inclinado', 'Supino com halteres', 'Supino máquina', 'Crucifixo', 'Crossover', 'Peck deck'],
+  Ombros: ['Desenvolvimento com halteres', 'Desenvolvimento máquina', 'Elevação lateral', 'Elevação frontal', 'Crucifixo inverso', 'Encolhimento'],
+  'Bíceps': ['Rosca direta', 'Rosca alternada', 'Rosca martelo', 'Rosca Scott', 'Rosca na polia', 'Rosca concentrada'],
+  'Tríceps': ['Tríceps polia', 'Tríceps corda', 'Tríceps testa', 'Tríceps francês', 'Tríceps banco', 'Tríceps coice'],
+  'Abdômen': ['Abdominal livre', 'Abdominal infra', 'Abdominal prancha', 'Abdominal oblíquo', 'Abdominal na máquina', 'Prancha lateral'],
+  'Quadríceps': ['Agachamento livre', 'Agachamento no Smith', 'Leg press', 'Leg press 45', 'Cadeira extensora', 'Afundo', 'Agachamento búlgaro', 'Hack'],
+  Posteriores: ['Cadeira flexora', 'Mesa flexora', 'Stiff', 'Levantamento terra romeno', 'Stiff com halteres'],
+  'Glúteos': ['Elevação pélvica', 'Cadeira abdutora', 'Glúteo na polia', 'Agachamento sumô', 'Cadeira adutora', 'Ponte de glúteo'],
+  Panturrilha: ['Panturrilha em pé', 'Panturrilha sentado', 'Panturrilha no leg press', 'Panturrilha no Smith'],
+};
+// Comuns do grupo: primeiro os nomes que o professor já usa nos treinos (de qualquer aluno), depois os da lista acima
+function libCommon(g) {
+  const all = CATALOG[g] || [], used = new Map();
+  db.exercises.forEach(e => { const n = catName(e.name); if (n && all.includes(n)) used.set(n, (used.get(n) || 0) + 1); });
+  const mine = [...used.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  return [...new Set([...mine, ...(LIB_BASIC[g] || []).filter(n => all.includes(n))])].slice(0, 8);
+}
+// Bonequinho parado (sem animação) ao lado do nome
+const libFig = (n, g) => { const k = PFA.guessAnim(n, g), D = PFA.POSES[k] || {};
+  return `<span class="anim lib-fig"><svg viewBox="0 0 120 84" aria-hidden="true"><g>${D.st || ''}</g><g>${PFA.figure(k, 1)}</g></svg></span>`; };
 function exLibRender() {
   const B = ui.lib; if (!B) return;
-  const q = normName(B.q), list = catList(q, B.g, B.eq), have = letterExs(B.L, B.pid);
-  const isIn = n => have.some(e => sameName(e.name, n));
-  document.getElementById('exLibBody').innerHTML = `${q ? '' : `<div class="chips own-groups">${GROUPS.map(x => `<button class="${x === B.g ? 'on' : ''}" data-lib="g" data-v="${x}">${x} <small>${CATALOG[x].length}</small></button>`).join('')}</div>`}
-    <div class="chips own-groups own-eq">${EQUIPS.map(([v, l]) => `<button class="${v === B.eq ? 'on' : ''}" data-lib="eq" data-v="${v}">${l}</button>`).join('')}</div>
-    <div class="exlib-list own-list">${list.map(([gr, n]) => `<button class="own-item ${isIn(n) ? 'on' : ''}" data-lib="pick" data-g="${gr}" data-n="${esc(n)}"><span class="grow">${esc(n)}${q ? ` <small>${gr}</small>` : ''}</span><b>${isIn(n) ? '✓' : '＋'}</b></button>`).join('')
-      || '<p class="hint" style="margin:8px 0">Nenhum exercício com esse nome na lista.</p>'}
-      ${q && !list.some(([, n]) => normName(n) === q) ? `<button class="own-item" data-lib="custom"><span class="grow">Usar “${esc(B.q.trim())}” mesmo assim <small>nome fora da lista</small></span><b>＋</b></button>` : ''}</div>`;
+  const q = normName(B.q), have = letterExs(B.L, B.pid), isIn = n => have.some(e => sameName(e.name, n));
+  const full = q ? catList(q, B.g, '') : catList('', B.g, ''), common = libCommon(B.g);
+  const list = q || B.all ? full : common.map(n => [B.g, n]);
+  const item = ([gr, n]) => `<button class="own-item lib-item ${isIn(n) ? 'on' : ''}" data-lib="pick" data-g="${gr}" data-n="${esc(n)}">${libFig(n, gr)}<span class="grow">${esc(n)}</span><b>${isIn(n) ? '✓' : '＋'}</b></button>`;
+  document.getElementById('exLibBody').innerHTML = `${q ? '' : `<div class="lib-groups">${GROUPS.map(x => `<button class="${x === B.g ? 'on' : ''}" data-lib="g" data-v="${x}">${x}</button>`).join('')}</div>`}
+    <div class="exlib-list own-list">${list.map(item).join('') || '<p class="hint" style="margin:8px 0">Nenhum exercício com esse nome.</p>'}
+      ${!q && !B.all && full.length > list.length ? `<button class="lib-more" data-lib="more">Ver todos de ${B.g} (${full.length})</button>` : ''}
+      ${q && !full.some(([, n]) => normName(n) === q) ? `<button class="own-item" data-lib="custom"><span class="grow">Usar “${esc(B.q.trim())}” mesmo assim <small>nome fora da lista</small></span><b>＋</b></button>` : ''}</div>`;
   document.getElementById('exLibInfo').textContent = B.n ? `${B.n} adicionado${B.n === 1 ? '' : 's'}` : '';
 }
 // Exercício tirado do treino há pouco (com séries anotadas nos últimos dias): ao colocar de volta, volta o mesmo,
@@ -8404,8 +8434,8 @@ $exLib.addEventListener('click', e => {
   if (e.target.id === 'exLibClose' || e.target === $exLib) { $exLib.close(); return; }
   if (!t) return;
   const k = t.dataset.lib;
-  if (k === 'g') { B.g = t.dataset.v; return exLibRender(); }
-  if (k === 'eq') { B.eq = t.dataset.v; return exLibRender(); }
+  if (k === 'g') { B.g = t.dataset.v; B.all = false; exLibRender(); const l = document.querySelector('#exLibBody .exlib-list'); if (l) l.scrollTop = 0; return; }
+  if (k === 'more') { B.all = true; return exLibRender(); }
   if (k === 'pick') return exLibAdd(t.dataset.n, t.dataset.g);
   if (k === 'custom') { const n = B.q.trim().slice(0, 60).replace(/^./, c => c.toUpperCase()); B.q = ''; document.getElementById('exLibSearch').value = ''; return exLibAdd(n, B.g); }
 });
@@ -11797,7 +11827,7 @@ document.getElementById('authForgot').onclick = async () => {
 // O celular guarda uma cópia do app. Confere se há versão nova ao abrir, ao voltar para o app e a cada 5 min.
 // Ao abrir ou voltar para o app, sem nada sendo digitado: atualiza sozinho. Com o app em uso: mostra o aviso
 // "Nova versão do app · Toque para atualizar" no alto. Antes de recarregar, salva na nuvem o que estiver pendente (e fica guardado no aparelho).
-const APP_VERSION = '24/12-00:53';
+const APP_VERSION = '24/12-01:09';
 const BOOT_AT = Date.now();
 let updShown = '', updSnooze = 0;
 const UPD_TRY = 'planilha-atualizou';
